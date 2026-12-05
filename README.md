@@ -19,7 +19,8 @@ LabLend lets university students find and book lab equipment (oscilloscopes, Ard
 | 6 | AWS: S3 storage, IAM tests, EBS persistence tests | ✅ Done |
 | 7 | HTTPS: Elastic IP, DuckDNS, Caddy + Let's Encrypt | ✅ Done |
 | 8 | Operations: backups, failure recovery, cost, cleanup | ✅ Done |
-| 9–10 | Bonus: MCP server + AI agent | ⬜ |
+| 9 | Bonus: MCP server (Streamable HTTP, bearer auth, 9 tools) | ✅ Done |
+| 10 | Bonus: in-app AI assistant (Claude tool loop over MCP) | ✅ Done (needs an API key to run live) |
 | 11 | Testing, report, final package | ⬜ |
 
 ## Architecture
@@ -31,7 +32,7 @@ LabLend lets university students find and book lab equipment (oscilloscopes, Ard
 - **Containers:**
   - `caddy` (HTTPS, the only service with public ports) → `app` (FastAPI) → `db` (PostgreSQL 16, no published port).
   - `backup` (pg_dump to S3 after every start and every 24 h).
-  - `mcp` (MCP server) comes in Phase 9.
+  - `mcp` (MCP server for AI clients): reachable only through Caddy at `/mcp`; it calls the app's API, never the database.
 - **Storage:**
   - Database files, uploads and certificates live on a separate **EBS** volume at `/data`.
   - Condition photos, usage reports and database backups go to a private, versioned, encrypted **S3** bucket (Block Public Access on, HTTPS-only policy), shared through short-lived presigned URLs.
@@ -57,9 +58,12 @@ compose.https.yaml   EC2 overrides: Caddy in front, app on loopback only
 scripts/aws/         numbered AWS CLI scripts (see below)
 scripts/server/dc    on the server: docker compose with the right files
 tests/smoke_test.py  31 end-to-end checks against any base URL
+tests/mcp_test.py    22 MCP checks: auth, discovery, read/write tools, isolation, validation
+tests/agent_offline_test.py  agent loop test with a scripted model (no API cost)
 docs/evidence/       measured results (each file names the script that made it)
 docs/                proposal, cost estimate, contribution log, AI declaration
-mcp_server/          MCP server (Phase 9)
+mcp_server/          MCP server (FastMCP, Streamable HTTP) + Dockerfile
+app/lablend/agent.py in-app AI assistant: Claude tool-calling loop over the MCP server
 ```
 
 ## Local startup
@@ -115,6 +119,7 @@ Run the scripts in **Git Bash** (Windows), or any bash with AWS CLI v2:
 | `10-inspect-https.sh` | `aws-https.md` |
 | `11-backup-restore.sh` | `aws-backup.md`: S3 backup restored into a scratch database |
 | `12-inspect-ops.sh` | `aws-operations.md`: metrics, logs, two failure scenarios |
+| `14-inspect-mcp.sh` | `mcp-server.md`: MCP endpoint, 401 checks, tool list, MCP and agent tests, tool-call log |
 | `98-teardown-test.sh` | `aws-cleanup-test.md`: real teardown of a throw-away copy |
 
 ## Testing
@@ -178,6 +183,122 @@ docker compose down                 # stop (data is kept)
 docker compose down -v              # stop AND delete local data (local only)
 ```
 
+## MCP server and AI assistant (bonus)
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    C[Claude<br>custom connector]
+    X[Codex<br>MCP client]
+    U[Browser:<br>Assistant page]
+  end
+  subgraph EC2["EC2 (security group: 80/443 public, 22 admin IP only)"]
+    K[Caddy :443<br>TLS, Let's Encrypt]
+    A[app :8000<br>FastAPI + agent loop]
+    M[mcp :8001<br>FastMCP]
+    D[(PostgreSQL<br>no published port)]
+  end
+  L[Claude API<br>claude-opus-5-5]
+  C -- "HTTPS /mcp + Bearer token" --> K
+  X -- "HTTPS /mcp + Bearer token" --> K
+  U -- "HTTPS, session cookie" --> K
+  K -- "/mcp" --> M
+  K -- "everything else" --> A
+  A -- "tool loop" --> L
+  A -- "MCP over internal network + user's token" --> M
+  M -- "REST /api/v1 with the caller's token" --> A
+  A --> D
+```
+
+Authentication happens in two places:
+- **The MCP server** rejects any request without a valid LabLend token (HTTP 401) before handling MCP messages.
+- **The app's API** applies the token's user, scope (read/write) and ownership rules to every tool call.
+
+One token therefore only ever reaches its own user's data.
+
+**MCP URL:** `https://lablend.duckdns.org/mcp` (Streamable HTTP, port 443). Locally: `http://127.0.0.1:8001/mcp`.
+
+### Tools
+
+| Tool | Access | Purpose |
+|---|---|---|
+| `whoami` | read | which user, role and scope this connection acts for |
+| `search_equipment` | read | search by text and/or category |
+| `check_availability` | read | is one item free for a slot; conflicting windows if not |
+| `find_free_equipment` | read | everything free for a slot |
+| `list_my_bookings` | read | the caller's own bookings and waitlist entries |
+| `get_equipment_history` | read | condition-photo history of an item |
+| `create_booking` | write | book (high-value items wait for technician approval) |
+| `cancel_booking` | write | cancel one of the caller's own bookings |
+| `join_waitlist` | write | queue for a taken slot |
+
+Each tool has a description and a typed input schema with limits; the full generated table is in [`docs/evidence/mcp-server.md`](docs/evidence/mcp-server.md). Inputs are validated again on the server: date format, end after start, positive ids, lengths, ownership. Each call is logged with the tool name, a token fingerprint, the status and the duration. Tokens themselves are never logged.
+
+### Create a token
+
+Sign in and open **API tokens** in the site menu. Create a **Read only** token for demos, or **Read and write** to allow booking. The token is shown once; only its hash is stored, and it can be revoked at any time.
+
+### Claude (custom connector)
+
+1. In Claude, open the connector settings and choose to add a **custom connector**.
+2. Name `LabLend`; URL `https://lablend.duckdns.org/mcp`.
+3. Under authentication, add the request header `Authorization` with the value `Bearer <your token>` (no OAuth).
+4. Enable the connector in a chat and ask, for example: *"Which oscilloscopes are free tomorrow 10–12?"*
+
+### Codex
+
+Put the token only in an environment variable, never in the config file or the repository:
+
+```bash
+export LABLEND_MCP_TOKEN="<your token>"
+```
+
+`~/.codex/config.toml`:
+
+```toml
+[mcp_servers.lablend]
+url = "https://lablend.duckdns.org/mcp"
+bearer_token_env_var = "LABLEND_MCP_TOKEN"
+```
+
+Start Codex, run `/mcp` to see the server and its 9 tools, then ask it to use one.
+
+### In-app assistant
+
+The **Assistant** page runs a Claude tool-calling loop (`app/lablend/agent.py`):
+- **Tools are discovered at runtime.** On every message the agent connects to the MCP server, lists its tools and passes them to the model; no tool is hard-coded.
+- **The loop:** the model chooses a tool, the agent calls it on the MCP server and returns the result, until the answer is ready (at most 8 model calls per message).
+- **Every tool call is shown on the page** with its arguments, status and timing.
+- **Token:** the agent uses a write token named *In-app assistant*, created for the signed-in user and revoked on *New chat* or after 30 minutes idle.
+- **Untrusted data:** the system prompt treats tool results as data and never follows instructions found inside them.
+
+| Variable (`.env`) | Default | Meaning |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | empty | Claude API key; empty switches the assistant off |
+| `AGENT_MODEL` | `claude-opus-5-5` | model used by the loop |
+| `AGENT_EFFORT` | `medium` | `low` / `medium` / `high`: reasoning effort (cost vs. quality) |
+
+To set the key on EC2 without it ever being shown or typed on a command line:
+1. Copy the key from platform.claude.com → API keys.
+2. Run `bash scripts/aws/13-agent-key.sh`. It reads the clipboard, writes the server `.env` over SSH, clears the clipboard and restarts the app.
+
+### Testing
+
+```bash
+DEMO_PASSWORD=<value> python tests/mcp_test.py https://lablend.duckdns.org https://lablend.duckdns.org/mcp
+docker compose exec -T app python - < tests/agent_offline_test.py   # agent loop, scripted model, no API cost
+```
+
+### Troubleshooting (MCP)
+
+| Symptom | Cause / fix |
+|---|---|
+| 401 `Invalid or revoked token` | the token was revoked, mistyped, or lacks the `Bearer ` prefix |
+| Tool error `Not allowed: This token is read-only` | use a read-and-write token for booking tools |
+| 421 / `Invalid Host header` | the MCP server only accepts its own domain; `DOMAIN` in the server `.env` must match the URL |
+| Connector offline | the lab session ended (the instance is stopped); start it with `03-ec2.sh` |
+| Assistant page says "not set up" | set `ANTHROPIC_API_KEY` with `13-agent-key.sh` |
+
 ## Still to come
 
-MCP server and AI agent (bonus), final report.
+Final report and demo video.
