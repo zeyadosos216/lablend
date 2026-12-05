@@ -5,6 +5,10 @@
 {
 	# Admin API only inside the container (used by the health check).
 	admin localhost:2019
+	# Keep the health-check calls to the admin API out of the logs.
+	log default {
+		exclude admin.api
+	}
 }
 
 {$DOMAIN} {
