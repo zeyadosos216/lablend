@@ -1,0 +1,36 @@
+# ---- Secrets: NEVER commit these ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.ppk
+.aws/
+credentials
+*credentials*.json
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- Local runtime data (lives on EBS in production) ----
+data/
+uploads/
+
+# ---- Editor / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ---- Local tooling ----
+.claude/settings.local.json
+
+# ---- Course brief PDFs (kept locally, not part of the project) ----
+/CSE363_*.pdf

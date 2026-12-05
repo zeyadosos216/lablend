@@ -1,0 +1,8 @@
+# AI-Assistance Declaration (working notes)
+
+The project brief (§11) requires declaring and verifying any generative-AI assistance.
+Keep this file updated as work progresses; it feeds the declaration in the final report.
+
+| Date | Tool | What it helped with | How I verified / what I changed |
+|---|---|---|---|
+| 2026-12-05 | Claude (Claude Code) | Environment setup checks, project planning, repository scaffolding | Reviewed the plan against the brief; ran and checked every command |

@@ -1,0 +1,8 @@
+# Use Linux (LF) line endings for all text files.
+# Shell scripts, Dockerfiles and compose files run on Linux (EC2 / containers)
+# and break with Windows (CRLF) line endings.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.pdf binary
