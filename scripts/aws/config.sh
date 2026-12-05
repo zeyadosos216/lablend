@@ -19,6 +19,8 @@ VPC_CIDR="10.0.0.0/16"
 PUBLIC_CIDR="10.0.1.0/24"
 PRIVATE_CIDR="10.0.2.0/24"
 SG_NAME="${PROJECT}-web-sg"
+# S3 bucket names are global, so the account id makes ours unique.
+bucket_name() { echo "${PROJECT}-photos-$(awsq sts get-caller-identity --query Account --output text)"; }
 
 # AWS CLI on Windows prints CRLF line endings; strip them so values compare cleanly.
 awsq() { aws "$@" | tr -d '\r'; }

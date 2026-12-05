@@ -31,7 +31,7 @@ if [[ "$INSTANCE_ID" == "None" ]]; then
   INSTANCE_ID=$(awsq ec2 run-instances --image-id "$AMI_ID" --instance-type "$INSTANCE_TYPE" \
     --key-name "$KEY_NAME" --subnet-id "$SUBNET_ID" --security-group-ids "$SG_ID" \
     --iam-instance-profile "Name=$PROFILE" \
-    --metadata-options "HttpTokens=required,HttpEndpoint=enabled" \
+    --metadata-options "HttpTokens=required,HttpEndpoint=enabled,HttpPutResponseHopLimit=2" \
     --block-device-mappings '[{"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":8,"VolumeType":"gp3","DeleteOnTermination":true}}]' \
     --user-data "file://$USER_DATA" \
     --tag-specifications "$(tags instance ${PROJECT}-host)" "$(tags volume ${PROJECT}-root)" \

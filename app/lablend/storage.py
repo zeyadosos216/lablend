@@ -47,9 +47,15 @@ class Storage:
 class S3Storage(Storage):
     def __init__(self, bucket: str, region: str):
         import boto3  # imported here so local mode does not need AWS at all
+        from botocore.config import Config
 
         self.bucket = bucket
-        self.client = boto3.client("s3", region_name=region)
+        # Credentials come from the EC2 instance role (LabRole) - never from keys in files.
+        # SigV4 + regional endpoint so presigned photo links work in every region.
+        self.client = boto3.client(
+            "s3", region_name=region,
+            config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}, retries={"mode": "standard"}),
+        )
 
     def put(self, key, data, content_type, metadata=None):
         response = self.client.put_object(
