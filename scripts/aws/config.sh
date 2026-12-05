@@ -13,7 +13,7 @@ if ! command -v aws >/dev/null 2>&1 && [[ -x "/c/Program Files/Amazon/AWSCLIV2/a
 fi
 command -v aws >/dev/null 2>&1 || { echo "AWS CLI not found - install AWS CLI v2 first"; exit 1; }
 
-PROJECT="lablend"
+PROJECT="${LABLEND_PROJECT:-lablend}"   # override only for throw-away test stacks (98-teardown-test.sh)
 AZ="${AWS_REGION}a"
 VPC_CIDR="10.0.0.0/16"
 PUBLIC_CIDR="10.0.1.0/24"

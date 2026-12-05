@@ -45,9 +45,19 @@ metric() {  # name statistic unit-label
 }
 METRICS=$( { metric CPUUtilization Maximum; metric NetworkOut Sum; metric StatusCheckFailed Maximum; } )
 DOCKER=$(remote "$DC ps --format 'table {{.Service}}\t{{.Status}}'; echo; docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.NetIO}}'; echo; df -h / /data | sed 's/^/  /'")
-LOGS=$(remote "for s in app db backup; do echo \"--- \$s\"; $DC logs --no-color --tail 4 \$s 2>&1 | cut -c1-260; done
-  echo '--- caddy (access log: time, client, method, path, status, duration)'
-  $DC logs --no-color caddy 2>&1 | grep '\"http.log.access' | tail -4 | sed -E 's/.*\"ts\":([0-9.]+).*\"client_ip\":\"([^\"]+)\".*\"method\":\"([A-Z]+)\".*\"uri\":\"([^\"?]*)[^\"]*\".*\"duration\":([0-9.e-]+).*\"status\":([0-9]+).*/ts= client=   ->  ( s)/'" | mask)
+LOGS=$(remote "for s in app db backup; do echo \"--- \$s\"; $DC logs --no-color --tail 4 \$s 2>&1 | cut -c1-260; done" | mask)
+# Caddy writes JSON access logs; summarise the last requests locally.
+CADDY=$(remote "$DC logs --no-color caddy 2>&1 | grep http.log.access | tail -4" | python -c "
+import json, sys, datetime
+for line in sys.stdin:
+    if '{' not in line: continue
+    e = json.loads(line[line.index('{'):]); r = e.get('request', {})
+    t = datetime.datetime.fromtimestamp(e['ts'], datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
+    print(f\"{t}Z  {r.get('client_ip')}  {r.get('method')} {r.get('uri', '').split('?')[0]} -> {e.get('status')}  {e.get('duration', 0)*1000:.1f} ms\")
+" | mask)
+LOGS="$LOGS
+--- caddy (access log: time, client, request, status, duration)
+$CADDY"
 ok "status, $(echo "$METRICS" | wc -l) metric datapoints, logs collected"
 
 # ---- F1: database outage ------------------------------------------------------------------
