@@ -1,7 +1,7 @@
 # LabLend reverse proxy (R5 HTTPS).
 # Caddy obtains and renews a Let's Encrypt certificate for {$DOMAIN} by itself,
-# redirects every http:// request to https://, and forwards to the app container,
-# which is no longer reachable from the internet directly.
+# redirects every http:// request to https://, and forwards /mcp to the MCP server
+# and everything else to the app; neither is reachable from the internet directly.
 {
 	# Admin API only inside the container (used by the health check).
 	admin localhost:2019
@@ -28,7 +28,17 @@
 		max_size 8MB
 	}
 
-	reverse_proxy app:8000
+	# MCP server for AI clients (Claude, Codex, the in-app agent). Its own port is
+	# never published to the internet; bearer-token auth happens in the MCP server.
+	handle /mcp* {
+		reverse_proxy mcp:8001 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		reverse_proxy app:8000
+	}
 
 	# JSON access log to stdout (docker compose logs caddy). Caddy redacts
 	# Authorization and Cookie headers by default, so tokens are not logged.
