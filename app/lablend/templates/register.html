@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Create a student account</h1>
+  <form method="post" action="/register" class="stack">
+    <label>Full name <input name="full_name" required minlength="2" maxlength="100"></label>
+    <label>Email <input type="email" name="email" required maxlength="254"></label>
+    <label>Password <input type="password" name="password" required minlength="8"></label>
+    <button class="primary">Register</button>
+  </form>
+  <p class="muted">Already registered? <a href="/login">Log in</a></p>
+</section>
+{% endblock %}

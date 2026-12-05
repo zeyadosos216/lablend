@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Log in</h1>
+  <p class="muted">Book lab equipment and return it with a condition photo.</p>
+  <form method="post" action="/login" class="stack">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label>Email <input type="email" name="email" required autofocus maxlength="254"></label>
+    <label>Password <input type="password" name="password" required></label>
+    <button class="primary">Log in</button>
+  </form>
+  <p class="muted">No account? <a href="/register">Register as a student</a></p>
+</section>
+{% endblock %}

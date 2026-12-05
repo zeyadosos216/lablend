@@ -1,0 +1,16 @@
+# Keep the build context small and never send secrets into an image.
+**/__pycache__
+**/*.pyc
+.venv/
+venv/
+.pytest_cache/
+.env
+.env.*
+*.pem
+*.key
+.git
+.gitignore
+Dockerfile*
+.dockerignore
+tests/
+*.md

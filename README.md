@@ -9,8 +9,9 @@ LabLend lets university students find and book lab equipment (oscilloscopes, Ard
 | Phase | Description | Status |
 |---|---|---|
 | 0 | Tooling and repository setup | ✅ Done |
-| 1 | Proposal (Milestone A) | ⏳ In progress |
-| 2–3 | Application + Docker (local) | ⬜ |
+| 1 | Proposal (Milestone A) | ✅ Draft ready |
+| 2 | Application (local, Docker Compose) | ✅ Done |
+| 3 | Docker hardening + measurements | ⏳ Next |
 | 4–6 | AWS: VPC, EC2, EBS, S3, IAM | ⬜ |
 | 7 | HTTPS reverse proxy | ⬜ |
 | 8 | Operations, backup/restore, cost | ⬜ |
@@ -36,6 +37,58 @@ docs/           Proposal, report, diagrams, decision records
 docs/evidence/  Screenshots and command outputs used as evidence
 ```
 
+## Features
+
+- **Find & book** equipment by time slot; high-value items need technician approval; double bookings are blocked by a PostgreSQL exclusion constraint.
+- **Return with a condition photo**; photos of the same item are versions of one storage object, giving a full condition history.
+- **Waitlist** for busy slots, **overdue** detection, **QR labels** per item.
+- **Technician dashboard**: approvals, overdue returns, equipment status, CSV usage report shared via a short-lived link.
+- **JSON API** (`/api/v1`, docs at `/docs`) with personal **read-only or write API tokens**.
+
+## Prerequisites
+
+- Docker Desktop (Docker Engine + Compose v2)
+- Git
+- AWS CLI v2 (for the AWS deployment phases)
+
+## Local startup
+
+```bash
+git clone https://github.com/zeyadosos216/lablend.git
+cd lablend
+cp .env.example .env          # then replace every "change-me" value
+docker compose up -d --build
+docker compose ps             # both services should show "(healthy)"
+```
+
+Open http://localhost:8000. With `SEED_DEMO_DATA=true`, these synthetic accounts exist (password = `DEMO_PASSWORD` from `.env`):
+
+| Account | Role |
+|---|---|
+| nour@lablend.test | student |
+| omar@lablend.test | student |
+| tech@lablend.test | technician |
+
+Locally, photos and reports are stored in a Docker volume (`STORAGE_BACKEND=local`); on AWS they go to S3.
+
+## Testing
+
+```bash
+DEMO_PASSWORD=<value from .env> python tests/smoke_test.py http://localhost:8000
+```
+
+Runs 28 end-to-end checks covering both workflows and the access-control rules.
+
+## Useful commands
+
+```bash
+docker compose logs -f app          # follow application logs
+docker compose ps                   # status and health
+docker compose restart app          # restart one service
+docker compose down                 # stop (data volumes are kept)
+docker compose down -v              # stop AND delete local data
+```
+
 ## Sections to be completed
 
-Prerequisites · Local startup · AWS deployment · Testing · Troubleshooting · Teardown · MCP server and connectors
+AWS deployment · Troubleshooting · Teardown · MCP server and connectors

@@ -1,0 +1,63 @@
+# LabLend — Docker Compose stack
+#
+# Local:  docker compose up -d --build      → http://localhost:8000
+# Values come from the .env file next to this one (copy .env.example to .env).
+
+name: lablend
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-lablend}
+      POSTGRES_USER: ${POSTGRES_USER:-lablend}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    networks: [lablend-net]
+    # No "ports:" on purpose: PostgreSQL is reachable only by other containers
+    # on lablend-net (as host "db"), never from the host or the internet.
+
+  app:
+    build: ./app
+    image: lablend-app:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy     # start only after PostgreSQL is ready
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-lablend}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-lablend}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Africa/Cairo}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+      S3_BUCKET: ${S3_BUCKET:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      PRESIGN_SECONDS: ${PRESIGN_SECONDS:-300}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+    volumes:
+      - uploads:/data/uploads          # local photo storage (when not using S3)
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"   # bound to this computer only
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).status == 200 else 1)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+    networks: [lablend-net]
+
+networks:
+  lablend-net: {}
+
+volumes:
+  pgdata: {}
+  uploads: {}

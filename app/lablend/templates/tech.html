@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Technician{% endblock %}
+{% block content %}
+<h1>Technician dashboard</h1>
+
+{% if report_url %}
+<div class="flash success">Usage report ready: <a href="{{ report_url }}">download CSV</a> (link expires soon).</div>
+{% endif %}
+
+<div class="stats">
+  <div class="stat"><span>{{ pending | length }}</span>pending approval</div>
+  <div class="stat {% if overdue %}warn{% endif %}"><span>{{ overdue | length }}</span>overdue</div>
+  <div class="stat"><span>{{ active | length }}</span>active / upcoming</div>
+</div>
+
+<section class="card">
+  <h2>Pending approval</h2>
+  {% if pending %}
+  <table>
+    <thead><tr><th>#</th><th>Equipment</th><th>Student</th><th>When</th><th>Purpose</th><th></th></tr></thead>
+    <tbody>
+    {% for b in pending %}
+    <tr>
+      <td>{{ b.id }}</td><td>{{ b.equipment.name }}</td><td>{{ b.user.full_name }}</td>
+      <td>{{ b.start_at | dt }} – {{ b.end_at | dt("%H:%M") }}</td><td>{{ b.purpose }}</td>
+      <td class="actions">
+        <form method="post" action="/tech/bookings/{{ b.id }}/approve"><button class="primary small">Approve</button></form>
+        <form method="post" action="/tech/bookings/{{ b.id }}/reject"><button class="small">Reject</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">Nothing waiting.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Overdue returns</h2>
+  {% if overdue %}
+  <table>
+    <thead><tr><th>#</th><th>Equipment</th><th>Student</th><th>Was due</th></tr></thead>
+    <tbody>
+    {% for b in overdue %}
+    <tr><td>{{ b.id }}</td><td>{{ b.equipment.name }}</td><td>{{ b.user.full_name }}</td><td>{{ b.end_at | dt }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">No overdue items.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Usage report</h2>
+  <form method="post" action="/tech/report" class="row">
+    <label>Last <input type="number" name="days" value="7" min="1" max="90" style="width:5em"> days</label>
+    <button class="primary">Export CSV to storage</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Equipment</h2>
+  <table>
+    <thead><tr><th>Name</th><th>Category</th><th>Status</th><th>Change status</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+    <tr>
+      <td><a href="/equipment/{{ item.id }}">{{ item.name }}</a>{% if item.high_value %} <span class="badge pending">approval</span>{% endif %}</td>
+      <td>{{ item.category }}</td>
+      <td><span class="badge {{ item.status }}">{{ item.status }}</span></td>
+      <td>
+        <form method="post" action="/tech/equipment/{{ item.id }}/status" class="row">
+          <select name="status">
+            {% for s in ("available", "repair", "retired") %}<option {% if s == item.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+          </select>
+          <button class="small">Save</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>Add equipment</h3>
+  <form method="post" action="/tech/equipment" class="grid-form">
+    <label>Name <input name="name" required minlength="2" maxlength="100"></label>
+    <label>Category <input name="category" required minlength="2" maxlength="50" placeholder="e.g. oscilloscope"></label>
+    <label>Location <input name="location" maxlength="100"></label>
+    <label>Description <input name="description" maxlength="2000"></label>
+    <label class="check"><input type="checkbox" name="high_value" value="true"> High-value (needs approval)</label>
+    <button class="primary">Add</button>
+  </form>
+</section>
+{% endblock %}

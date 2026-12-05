@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}API tokens{% endblock %}
+{% block content %}
+<h1>API tokens</h1>
+<p class="muted">Tokens let scripts and AI assistants act as you through the API, using the header
+  <code>Authorization: Bearer &lt;token&gt;</code>. A <b>read</b> token can only look things up; a <b>write</b> token can also book, cancel and return.</p>
+
+{% if new_token %}
+<div class="flash success">
+  <p><b>Copy your new token now — it will not be shown again:</b></p>
+  <code class="token">{{ new_token }}</code>
+</div>
+{% endif %}
+
+<section class="card">
+  <h2>Create a token</h2>
+  <form method="post" action="/tokens" class="row">
+    <label>Name <input name="name" required maxlength="60" placeholder="e.g. Claude connector"></label>
+    <label>Scope
+      <select name="scope">
+        <option value="read">read (recommended for demos)</option>
+        <option value="write">write</option>
+      </select>
+    </label>
+    <button class="primary">Create</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Your tokens</h2>
+  {% if tokens %}
+  <table>
+    <thead><tr><th>Name</th><th>Starts with</th><th>Scope</th><th>Created</th><th>Last used</th><th></th></tr></thead>
+    <tbody>
+    {% for t in tokens %}
+    <tr {% if t.revoked_at %}class="revoked"{% endif %}>
+      <td>{{ t.name }}</td><td><code>{{ t.prefix }}…</code></td><td>{{ t.scope }}</td>
+      <td>{{ t.created_at | dt }}</td><td>{{ t.last_used_at | dt if t.last_used_at else "never" }}</td>
+      <td>
+        {% if t.revoked_at %}<span class="badge cancelled">revoked</span>
+        {% else %}<form method="post" action="/tokens/{{ t.id }}/revoke"><button class="small">Revoke</button></form>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">No tokens yet.</p>{% endif %}
+</section>
+{% endblock %}

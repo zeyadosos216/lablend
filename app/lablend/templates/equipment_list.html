@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Equipment{% endblock %}
+{% block content %}
+<h1>Equipment</h1>
+<form method="get" action="/equipment" class="toolbar">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search, e.g. oscilloscope" maxlength="100">
+  <select name="category">
+    <option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <button class="primary">Search</button>
+</form>
+
+{% if items %}
+<div class="grid">
+  {% for item in items %}
+  <a class="card item" href="/equipment/{{ item.id }}">
+    <div class="item-head">
+      <strong>{{ item.name }}</strong>
+      <span class="badge {{ item.status }}">{{ item.status }}</span>
+    </div>
+    <div class="muted">{{ item.category }} · {{ item.location }}</div>
+    <p>{{ item.description }}</p>
+    {% if item.high_value %}<span class="badge pending">needs approval</span>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="muted">No equipment matches your search.</p>
+{% endif %}
+{% endblock %}

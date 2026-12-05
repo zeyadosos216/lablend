@@ -34,3 +34,6 @@ Thumbs.db
 
 # ---- Course brief PDFs (kept locally, not part of the project) ----
 /CSE363_*.pdf
+
+# ---- Office temporary/lock files ----
+~$*

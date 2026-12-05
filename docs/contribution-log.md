@@ -7,4 +7,7 @@ Required by the project brief (§3): member, task, date, commit/evidence.
 | 2026-12-05 | zeyadosos216 | Setup | Installed and verified tooling: Git, Docker Desktop + Compose, Python, AWS CLI v2, GitHub CLI | `docs/evidence/` |
 | 2026-12-05 | zeyadosos216 | Architecture | Selected project topic (LabLend) and feature set | — |
 | 2026-12-05 | zeyadosos216 | Documentation | Created repository structure, .gitignore, README, contribution log | initial commit |
-| 2026-12-05 | zeyadosos216 | Architecture | Milestone A proposal draft and initial architecture diagram | `docs/proposal.md`, `docs/diagrams/architecture-v1.svg` |
+| 2026-12-05 | zeyadosos216 | Architecture | Milestone A proposal (2-page Word) and initial architecture diagram | `docs/LabLend_Proposal_MilestoneA.docx`, `docs/diagrams/architecture-v1.svg` |
+| 2026-12-05 | zeyadosos216 | Application | LabLend app: data model, booking rules, return with photo, waitlist, technician dashboard, API + tokens | `app/lablend/` |
+| 2026-12-05 | zeyadosos216 | Docker | Multi-stage non-root Dockerfile, compose.yaml (app + db, health checks, restart policy, internal DB) | `app/Dockerfile`, `compose.yaml` |
+| 2026-12-05 | zeyadosos216 | Testing | End-to-end smoke test: 28/28 checks passed locally; DB exclusion constraint verified | `tests/smoke_test.py` |
