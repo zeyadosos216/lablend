@@ -85,7 +85,7 @@ log "Starting containers (build on the server)"
 
 log "Checking from the internet: $URL/health"
 for i in $(seq 1 20); do
-  if out=$(curl -fsS --max-time 5 "$URL/health"); then ok "$out"; break; fi; sleep 3
+  if out=$(curl -fsS --max-time 5 ${DOMAIN:+--resolve "$DOMAIN:443:$IP"} "$URL/health"); then ok "$out"; break; fi; sleep 3
 done
 echo
 echo "    Open: $URL"

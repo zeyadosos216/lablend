@@ -45,7 +45,9 @@ fi
 [[ "$DOMAIN" =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$ ]] || { echo "Not a valid host name: $DOMAIN"; exit 1; }
 
 log "DNS: $DOMAIN"
-RESOLVED=$(python -c "import socket,sys; print(socket.gethostbyname(sys.argv[1]))" "$DOMAIN" 2>/dev/null || echo "unresolved")
+# Ask a public resolver (what Let's Encrypt sees), not this computer's DNS cache.
+RESOLVED=$(nslookup -type=A "$DOMAIN" 8.8.8.8 2>/dev/null | tr -d '\r' | awk '/^Name:/ {f=1} f && /^Address/ {print $NF; exit}')
+RESOLVED=${RESOLVED:-unresolved}
 if [[ "$RESOLVED" != "$EIP" ]]; then
   echo "    $DOMAIN resolves to $RESOLVED, not $EIP."
   echo "    Set the IP on duckdns.org (it can take a minute), then run this again."
@@ -71,5 +73,5 @@ REMOTE
 bash scripts/aws/04-deploy.sh
 
 log "HTTPS checks"
-ok "http://$DOMAIN -> $(curl -s -o "$NULLDEV" -w '%{http_code} %{redirect_url}' --max-time 10 "http://$DOMAIN/health" 2>/dev/null || true)"
-ok "certificate: $(echo | openssl s_client -connect "$DOMAIN:443" -servername "$DOMAIN" 2>/dev/null | openssl x509 -noout -issuer -enddate 2>/dev/null | tr '\n' ' ')"
+ok "http://$DOMAIN -> $(curl -s -o "$NULLDEV" -w '%{http_code} %{redirect_url}' --max-time 10 --resolve "$DOMAIN:80:$EIP" "http://$DOMAIN/health" 2>/dev/null || true)"
+ok "certificate: $(echo | openssl s_client -connect "$EIP:443" -servername "$DOMAIN" 2>/dev/null | openssl x509 -noout -issuer -enddate 2>/dev/null | tr '\n' ' ')"
