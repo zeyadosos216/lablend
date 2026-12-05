@@ -8,8 +8,9 @@
 #    - Versioning: enabled (every return keeps the earlier photos as versions)
 #    - Default encryption: SSE-S3 (AES-256)
 #    - Bucket policy: deny any request that is not over HTTPS
-#    - Lifecycle: usage reports (reports/) expire after 30 days; old photo
-#      versions are kept (they ARE the condition history)
+#    - Lifecycle: usage reports (reports/) expire after 30 days, database
+#      backups (backups/) after 14 days; old photo versions are kept (they ARE
+#      the condition history)
 #  server  .env gets STORAGE_BACKEND=s3 and S3_BUCKET; the app container is recreated.
 #          It authenticates with the instance role (LabRole) via IMDSv2 - no keys.
 #
@@ -49,8 +50,10 @@ ok "policy: HTTPS only"
 awsq s3api put-bucket-lifecycle-configuration --bucket "$BUCKET" --lifecycle-configuration \
   '{"Rules":[{"ID":"expire-usage-reports","Status":"Enabled","Filter":{"Prefix":"reports/"},
     "Expiration":{"Days":30},"NoncurrentVersionExpiration":{"NoncurrentDays":1}},
+   {"ID":"expire-db-backups","Status":"Enabled","Filter":{"Prefix":"backups/"},
+    "Expiration":{"Days":14},"NoncurrentVersionExpiration":{"NoncurrentDays":1}},
    {"ID":"abort-incomplete-uploads","Status":"Enabled","Filter":{},"AbortIncompleteMultipartUpload":{"DaysAfterInitiation":1}}]}'  >/dev/null
-ok "lifecycle: reports/ expire after 30 days"
+ok "lifecycle: reports/ expire after 30 days, backups/ after 14 days"
 
 awsq s3api put-bucket-tagging --bucket "$BUCKET" --tagging "TagSet=[{Key=Name,Value=$BUCKET},{Key=Project,Value=$PROJECT}]"
 ok "tagged"

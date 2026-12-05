@@ -16,3 +16,28 @@ services:
   app:
     volumes:
       - /data/uploads:/data/uploads
+
+  # Backup sidecar (R4/R8): pg_dump -> S3 after every start and every 24 h.
+  # Reaches the database over lablend-net, S3 through the instance role.
+  backup:
+    build: ./backup
+    image: lablend-backup:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGDATABASE: ${POSTGRES_DB:-lablend}
+      PGUSER: ${POSTGRES_USER:-lablend}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      S3_BUCKET: ${S3_BUCKET:?Set S3_BUCKET in .env (run 06-s3.sh)}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_DEFAULT_REGION: ${AWS_REGION:-us-east-1}
+      BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+    networks: [lablend-net]
