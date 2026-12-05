@@ -14,7 +14,8 @@ LabLend lets university students find and book lab equipment (oscilloscopes, Ard
 | 3 | Docker hardening + measurements | ✅ Done |
 | 3b | UI polish: responsive design, animations, accessibility | ✅ Done |
 | 4 | AWS network: VPC, subnets, IGW, routes, security group | ✅ Done |
-| 5–6 | AWS: EC2, EBS, S3, IAM | ⬜ |
+| 5 | AWS: EC2 host + EBS data volume, app live on EC2 | ✅ Done |
+| 6 | AWS: S3 storage, IAM tests, EBS persistence tests | ⬜ |
 | 7 | HTTPS reverse proxy | ⬜ |
 | 8 | Operations, backup/restore, cost | ⬜ |
 | 9–10 | Bonus: MCP server + AI agent | ⬜ |
