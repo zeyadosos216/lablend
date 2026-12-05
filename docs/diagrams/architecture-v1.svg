@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <style>.lbl{paint-order:stroke;stroke:#FFFFFF;stroke-width:4px;stroke-linejoin:round}</style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#232F3E"/>
+    </marker>
+    <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="760" fill="#FFFFFF"/>
+  <text x="20" y="30" font-size="18" font-weight="700" fill="#232F3E">LabLend — Initial AWS Architecture (Milestone A)</text>
+
+  <g transform="translate(0,30)">
+    <!-- ===== Left column: external actors ===== -->
+    <rect x="20" y="120" width="170" height="60" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+    <text x="105" y="145" font-size="13" font-weight="700" text-anchor="middle" fill="#232F3E">DuckDNS (DNS)</text>
+    <text x="105" y="163" font-size="11" text-anchor="middle" fill="#374151">lablend.duckdns.org → EC2 IP</text>
+
+    <rect x="20" y="218" width="170" height="70" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+    <text x="105" y="245" font-size="13" font-weight="700" text-anchor="middle" fill="#232F3E">Students &amp; Technicians</text>
+    <text x="105" y="263" font-size="11" text-anchor="middle" fill="#374151">Web browser / phone (QR scan)</text>
+
+    <rect x="20" y="360" width="170" height="86" rx="8" fill="#FFFFFF" stroke="#6B7280" stroke-dasharray="6 4"/>
+    <text x="105" y="385" font-size="13" font-weight="700" text-anchor="middle" fill="#232F3E">AI clients (bonus)</text>
+    <text x="105" y="403" font-size="11" text-anchor="middle" fill="#374151">Claude custom connector</text>
+    <text x="105" y="419" font-size="11" text-anchor="middle" fill="#374151">Codex MCP client</text>
+    <text x="105" y="434" font-size="10" font-style="italic" text-anchor="middle" fill="#6B7280">Authorization: Bearer token</text>
+
+    <rect x="20" y="500" width="170" height="60" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+    <text x="105" y="525" font-size="13" font-weight="700" text-anchor="middle" fill="#232F3E">Admin laptop</text>
+    <text x="105" y="543" font-size="11" text-anchor="middle" fill="#374151">SSH + AWS CLI (my IP only)</text>
+
+    <!-- Legend -->
+    <text x="20" y="610" font-size="12" font-weight="700" fill="#232F3E">Legend</text>
+    <line x1="20" y1="628" x2="60" y2="628" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+    <text x="68" y="632" font-size="11" fill="#374151">request / data flow</text>
+    <line x1="20" y1="650" x2="60" y2="650" stroke="#6B7280" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrg)"/>
+    <text x="68" y="654" font-size="11" fill="#374151">admin / DNS / bonus</text>
+    <rect x="20" y="664" width="40" height="16" fill="none" stroke="#2E73B8" stroke-dasharray="5 3"/>
+    <text x="68" y="676" font-size="11" fill="#374151">bonus component</text>
+
+    <!-- ===== AWS Cloud ===== -->
+    <rect x="220" y="20" width="960" height="680" rx="10" fill="none" stroke="#232F3E" stroke-width="1.5"/>
+    <text x="236" y="42" font-size="13" font-weight="700" fill="#232F3E">AWS Cloud · Region us-east-1 (AWS Academy Learner Lab)</text>
+
+    <!-- VPC -->
+    <rect x="250" y="60" width="640" height="620" rx="8" fill="none" stroke="#8C4FFF" stroke-width="1.8"/>
+    <text x="264" y="82" font-size="13" font-weight="700" fill="#8C4FFF">VPC lablend-vpc · 10.0.0.0/16</text>
+
+    <!-- Public subnet -->
+    <rect x="290" y="100" width="580" height="400" rx="6" fill="#F2F8E6" stroke="#7AA116" stroke-width="1.5"/>
+    <text x="302" y="118" font-size="12" font-weight="700" fill="#4D6B0E">Public subnet 10.0.1.0/24 · us-east-1a · route 0.0.0.0/0 → IGW</text>
+
+    <!-- Security group -->
+    <rect x="310" y="132" width="540" height="288" rx="6" fill="none" stroke="#DD344C" stroke-width="1.5" stroke-dasharray="7 4"/>
+    <text x="322" y="150" font-size="11.5" font-weight="700" fill="#B91C35">Security group lablend-web-sg · in: 443, 80 from anywhere · 22 from admin IP/32 · no DB port</text>
+
+    <!-- EC2 -->
+    <rect x="330" y="165" width="500" height="240" rx="6" fill="#FFF5EB" stroke="#ED7100" stroke-width="1.8"/>
+    <text x="344" y="185" font-size="13" font-weight="700" fill="#B45309">EC2 t3.small · Amazon Linux 2023 · Docker Compose stack</text>
+
+    <!-- Containers row 1 -->
+    <rect x="345" y="225" width="130" height="56" rx="6" fill="#FFFFFF" stroke="#2E73B8" stroke-width="1.5"/>
+    <text x="410" y="248" font-size="13" font-weight="700" text-anchor="middle" fill="#1E3A8A">caddy</text>
+    <text x="410" y="266" font-size="11" text-anchor="middle" fill="#374151">HTTPS · 80/443 published</text>
+
+    <rect x="510" y="225" width="140" height="56" rx="6" fill="#FFFFFF" stroke="#2E73B8" stroke-width="1.5"/>
+    <text x="580" y="248" font-size="13" font-weight="700" text-anchor="middle" fill="#1E3A8A">app (FastAPI)</text>
+    <text x="580" y="266" font-size="11" text-anchor="middle" fill="#374151">UI · REST API · AI agent</text>
+
+    <rect x="680" y="225" width="135" height="56" rx="6" fill="#FFFFFF" stroke="#2E73B8" stroke-width="1.5"/>
+    <text x="747" y="248" font-size="13" font-weight="700" text-anchor="middle" fill="#1E3A8A">db (PostgreSQL)</text>
+    <text x="747" y="266" font-size="11" text-anchor="middle" fill="#B91C35">5432 NOT published</text>
+
+    <!-- Containers row 2 -->
+    <rect x="510" y="315" width="140" height="56" rx="6" fill="#FFFFFF" stroke="#2E73B8" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text x="580" y="338" font-size="13" font-weight="700" text-anchor="middle" fill="#1E3A8A">mcp (bonus)</text>
+    <text x="580" y="356" font-size="11" text-anchor="middle" fill="#374151">Streamable HTTP /mcp</text>
+
+    <rect x="680" y="315" width="135" height="56" rx="6" fill="#FFFFFF" stroke="#2E73B8" stroke-width="1.5"/>
+    <text x="747" y="338" font-size="13" font-weight="700" text-anchor="middle" fill="#1E3A8A">backup</text>
+    <text x="747" y="356" font-size="11" text-anchor="middle" fill="#374151">nightly pg_dump → S3</text>
+
+    <text x="345" y="396" font-size="11" font-style="italic" fill="#6B7280">Compose network lablend-net (containers reach each other by service name)</text>
+
+    <!-- Internal arrows -->
+    <line x1="475" y1="253" x2="508" y2="253" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+    <line x1="650" y1="253" x2="678" y2="253" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+    <path d="M410,281 V343 H508" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+    <text x="418" y="336" class="lbl" font-size="10" fill="#374151">/mcp</text>
+    <line x1="580" y1="315" x2="580" y2="283" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+    <text x="586" y="303" class="lbl" font-size="10" fill="#374151">calls API</text>
+    <line x1="747" y1="315" x2="747" y2="283" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+
+    <!-- EBS -->
+    <rect x="600" y="436" width="250" height="52" rx="6" fill="#FFF5EB" stroke="#ED7100" stroke-width="1.5"/>
+    <text x="725" y="457" font-size="13" font-weight="700" text-anchor="middle" fill="#B45309">Amazon EBS gp3 10 GB → /data</text>
+    <text x="725" y="475" font-size="11" text-anchor="middle" fill="#374151">Postgres files · Caddy certificates</text>
+    <path d="M815,253 H822 V434" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+    <text x="760" y="428" class="lbl" font-size="10" fill="#374151">bind mount</text>
+
+    <!-- IGW -->
+    <rect x="232" y="233" width="40" height="40" rx="4" fill="#8C4FFF"/>
+    <text x="252" y="258" font-size="11" font-weight="700" text-anchor="middle" fill="#FFFFFF">IGW</text>
+
+    <!-- Private subnet -->
+    <rect x="290" y="520" width="580" height="140" rx="6" fill="#EAF3FB" stroke="#147EBA" stroke-width="1.5" stroke-dasharray="7 4"/>
+    <text x="302" y="540" font-size="12" font-weight="700" fill="#0B5A8A">Private subnet 10.0.2.0/24 · us-east-1a · NO route to IGW · no NAT Gateway</text>
+    <text x="580" y="585" font-size="12" text-anchor="middle" fill="#374151">Reserved for the internal tier (created and documented).</text>
+    <text x="580" y="605" font-size="12" text-anchor="middle" fill="#374151">Optional extension: database on a 2nd EC2 with no public IP,</text>
+    <text x="580" y="625" font-size="12" text-anchor="middle" fill="#374151">reachable only from lablend-web-sg.</text>
+
+    <!-- ===== Right column: regional services ===== -->
+    <rect x="920" y="140" width="240" height="120" rx="8" fill="#F2F8E6" stroke="#7AA116" stroke-width="1.5"/>
+    <text x="1040" y="162" font-size="13" font-weight="700" text-anchor="middle" fill="#4D6B0E">Amazon S3 bucket</text>
+    <text x="1040" y="180" font-size="11" text-anchor="middle" fill="#374151">Block Public Access ON · Versioning ON</text>
+    <text x="1040" y="198" font-size="11" text-anchor="middle" fill="#374151">photos/ — condition history (versions)</text>
+    <text x="1040" y="214" font-size="11" text-anchor="middle" fill="#374151">reports/ — CSV exports · backups/</text>
+    <text x="1040" y="236" font-size="11" font-style="italic" text-anchor="middle" fill="#374151">users download via 5-min presigned URL</text>
+
+    <rect x="920" y="320" width="240" height="72" rx="8" fill="#FDECEF" stroke="#DD344C" stroke-width="1.5"/>
+    <text x="1040" y="343" font-size="13" font-weight="700" text-anchor="middle" fill="#B91C35">IAM · LabInstanceProfile</text>
+    <text x="1040" y="361" font-size="11" text-anchor="middle" fill="#374151">LabRole → temporary credentials</text>
+    <text x="1040" y="377" font-size="11" text-anchor="middle" fill="#374151">no access keys on server or in Git</text>
+
+    <rect x="920" y="434" width="240" height="56" rx="8" fill="#FFF5EB" stroke="#ED7100" stroke-width="1.5"/>
+    <text x="1040" y="457" font-size="13" font-weight="700" text-anchor="middle" fill="#B45309">EBS snapshots</text>
+    <text x="1040" y="475" font-size="11" text-anchor="middle" fill="#374151">backup → restore to a new volume</text>
+
+    <rect x="920" y="560" width="240" height="56" rx="8" fill="#FCE7F3" stroke="#BE185D" stroke-width="1.5"/>
+    <text x="1040" y="583" font-size="13" font-weight="700" text-anchor="middle" fill="#9D174D">Monitoring</text>
+    <text x="1040" y="601" font-size="11" text-anchor="middle" fill="#374151">EC2 status checks · CloudWatch metrics</text>
+
+    <!-- ===== Cross-boundary arrows ===== -->
+    <!-- User -> IGW -> caddy -->
+    <line x1="190" y1="253" x2="230" y2="253" stroke="#232F3E" stroke-width="1.8" marker-end="url(#arr)"/>
+    <text x="196" y="244" class="lbl" font-size="10" fill="#374151">HTTPS</text>
+    <line x1="272" y1="253" x2="343" y2="253" stroke="#232F3E" stroke-width="1.8" marker-end="url(#arr)"/>
+    <text x="278" y="244" class="lbl" font-size="10" fill="#374151">:443</text>
+
+    <!-- DNS lookup -->
+    <line x1="105" y1="216" x2="105" y2="182" stroke="#6B7280" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrg)"/>
+    <text x="112" y="204" class="lbl" font-size="10" fill="#6B7280">DNS lookup</text>
+
+    <!-- AI clients -> IGW -->
+    <path d="M190,400 H246 V275" fill="none" stroke="#6B7280" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrg)"/>
+
+    <!-- Admin -> IGW -->
+    <path d="M190,530 H260 V275" fill="none" stroke="#6B7280" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrg)"/>
+    <text x="196" y="524" class="lbl" font-size="10" fill="#6B7280">SSH :22</text>
+
+    <!-- EC2 -> S3 -->
+    <line x1="830" y1="200" x2="918" y2="200" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+    <text x="836" y="190" class="lbl" font-size="10" fill="#374151">put/get objects</text>
+    <text x="836" y="215" class="lbl" font-size="10" fill="#374151">(instance role)</text>
+
+    <!-- IAM -> EC2 -->
+    <line x1="918" y1="356" x2="832" y2="356" stroke="#DD344C" stroke-width="1.6" marker-end="url(#arr)"/>
+    <text x="840" y="348" class="lbl" font-size="10" fill="#B91C35">attached role</text>
+
+    <!-- EBS -> snapshots -->
+    <line x1="850" y1="462" x2="918" y2="462" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+    <text x="856" y="455" class="lbl" font-size="10" fill="#374151">snapshot</text>
+  </g>
+</svg>

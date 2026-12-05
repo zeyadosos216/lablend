@@ -6,3 +6,4 @@ Keep this file updated as work progresses; it feeds the declaration in the final
 | Date | Tool | What it helped with | How I verified / what I changed |
 |---|---|---|---|
 | 2026-12-05 | Claude (Claude Code) | Environment setup checks, project planning, repository scaffolding | Reviewed the plan against the brief; ran and checked every command |
+| 2026-12-05 | Claude (Claude Code) | First draft of the Milestone A proposal and architecture diagram | [Describe what you reviewed, changed and verified — e.g. prices checked in the AWS Pricing Calculator] |
