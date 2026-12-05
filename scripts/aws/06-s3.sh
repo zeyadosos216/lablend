@@ -49,7 +49,7 @@ ok "policy: HTTPS only"
 awsq s3api put-bucket-lifecycle-configuration --bucket "$BUCKET" --lifecycle-configuration \
   '{"Rules":[{"ID":"expire-usage-reports","Status":"Enabled","Filter":{"Prefix":"reports/"},
     "Expiration":{"Days":30},"NoncurrentVersionExpiration":{"NoncurrentDays":1}},
-   {"ID":"abort-incomplete-uploads","Status":"Enabled","Filter":{},"AbortIncompleteMultipartUpload":{"DaysAfterInitiation":1}}]}'
+   {"ID":"abort-incomplete-uploads","Status":"Enabled","Filter":{},"AbortIncompleteMultipartUpload":{"DaysAfterInitiation":1}}]}'  >/dev/null
 ok "lifecycle: reports/ expire after 30 days"
 
 awsq s3api put-bucket-tagging --bucket "$BUCKET" --tagging "TagSet=[{Key=Name,Value=$BUCKET},{Key=Project,Value=$PROJECT}]"
@@ -77,7 +77,7 @@ set -euo pipefail
 cd ~/lablend
 sed -i "s#^STORAGE_BACKEND=.*#STORAGE_BACKEND=s3#; s#^S3_BUCKET=.*#S3_BUCKET=$BUCKET#" .env
 grep -E '^(STORAGE_BACKEND|S3_BUCKET)=' .env | sed 's/^/    /'
-docker compose -f compose.yaml -f compose.ec2.yaml up -d app 2>&1 | tail -1
+scripts/server/dc up -d app 2>&1 | tail -1
 for i in $(seq 1 40); do
   [ "$(docker inspect -f '{{.State.Health.Status}}' lablend-app-1)" = healthy ] && break; sleep 3; done
 curl -fsS localhost/health; echo

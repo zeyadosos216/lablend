@@ -31,3 +31,6 @@ tags() { echo "ResourceType=$1,Tags=[{Key=Name,Value=$2},{Key=Project,Value=${PR
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 ok()  { printf '    \033[32m✓\033[0m %s\n' "$*"; }
+
+# Windows curl.exe cannot write to /dev/null (MSYS_NO_PATHCONV keeps the path as is).
+NULLDEV=/dev/null; [[ "${OSTYPE:-}" == msys* || "${OSTYPE:-}" == cygwin* ]] && NULLDEV=NUL

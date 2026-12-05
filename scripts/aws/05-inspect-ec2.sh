@@ -41,7 +41,7 @@ P80=$(probe 80); P5432=$(probe 5432); P8000=$(probe 8000)
   block "aws ec2 describe-volumes (attached to the instance)" awsq ec2 describe-volumes --filters "Name=attachment.instance-id,Values=$INSTANCE_ID" \
     --query 'Volumes[].{Name:Tags[?Key==`Name`]|[0].Value,VolumeId:VolumeId,SizeGiB:Size,Type:VolumeType,Device:Attachments[0].Device,DeleteOnTermination:Attachments[0].DeleteOnTermination}' --output table
   block "ssh ec2-user@host 'findmnt /data; df -h /data; sudo du -sh /data/*'" "${SSH[@]}" 'findmnt /data; df -h /data; sudo du -sh /data/*'
-  block "ssh ec2-user@host 'docker compose ps'" "${SSH[@]}" 'cd ~/lablend && docker compose -f compose.yaml -f compose.ec2.yaml ps --format "table {{.Service}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"'
+  block "ssh ec2-user@host 'docker compose ps'" "${SSH[@]}" '~/lablend/scripts/server/dc ps --format "table {{.Service}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"'
   block "ssh ec2-user@host 'docker inspect (mounts)'" "${SSH[@]}" 'docker inspect -f "{{.Name}}: {{range .Mounts}}{{.Source}} -> {{.Destination}} {{end}}" lablend-db-1 lablend-app-1'
   block "ssh ec2-user@host: credentials come from the instance role (no access keys on the server)" "${SSH[@]}" \
     'TOKEN=$(curl -sX PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 60"); echo "role: $(curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/iam/security-credentials/)"; ls ~/.aws 2>/dev/null || echo "~/.aws: none"; grep -c AWS_ACCESS_KEY ~/lablend/.env || true'

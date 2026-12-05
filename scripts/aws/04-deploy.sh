@@ -6,8 +6,9 @@
 #  2. copies the repository at HEAD (git archive) to ~/lablend on the server
 #  3. creates ~/lablend/.env ON THE SERVER with fresh random secrets (first deploy
 #     only; secrets never leave the server and are never committed)
-#  4. docker compose up -d --build with compose.ec2.yaml (data on the EBS volume)
-#  5. checks /health from this computer, over the internet
+#  4. docker compose up -d --build via scripts/server/dc (data on the EBS volume;
+#     + Caddy/HTTPS once DOMAIN is set by 09-https.sh)
+#  5. checks /health from this computer, over the internet (https:// when a domain is set)
 #
 # Usage: bash scripts/aws/04-deploy.sh      (SSH key: ~/.ssh/labsuser.pem)
 set -euo pipefail
@@ -59,6 +60,7 @@ STORAGE_BACKEND=local
 S3_BUCKET=
 AWS_REGION=us-east-1
 PRESIGN_SECONDS=300
+DOMAIN=
 SEED_DEMO_DATA=true
 DEMO_PASSWORD=Lab-$(openssl rand -hex 8)
 EOF
@@ -68,18 +70,22 @@ else
 fi
 # Until HTTPS + DNS are set up, links use the current public IP (it changes on restart).
 grep -q '^PUBLIC_BASE_URL=https://' .env || sed -i "s#^PUBLIC_BASE_URL=.*#PUBLIC_BASE_URL=http://$IP#" .env
+grep -q '^DOMAIN=' .env || echo 'DOMAIN=' >> .env
+chmod +x scripts/server/dc
 REMOTE
+DOMAIN=$("${SSH[@]}" "grep '^DOMAIN=' ~/lablend/.env | cut -d= -f2" 2>/dev/null | tr -d '\r')
+URL="http://$IP"; [[ -n "$DOMAIN" ]] && URL="https://$DOMAIN"
 
 log "Starting containers (build on the server)"
-"${SSH[@]}" 'cd ~/lablend && docker compose -f compose.yaml -f compose.ec2.yaml up -d --build --remove-orphans 2>&1 | tail -5'
-"${SSH[@]}" 'cd ~/lablend && for i in $(seq 1 40); do
+"${SSH[@]}" '~/lablend/scripts/server/dc up -d --build --remove-orphans 2>&1 | tail -5'
+"${SSH[@]}" 'for i in $(seq 1 40); do
   s=$(docker inspect -f "{{.State.Health.Status}}" lablend-app-1 2>/dev/null || true)
   [ "$s" = healthy ] && break; sleep 3; done
-  docker compose -f compose.yaml -f compose.ec2.yaml ps --format "table {{.Service}}\t{{.Status}}\t{{.Ports}}"' | sed 's/^/    /'
+  ~/lablend/scripts/server/dc ps --format "table {{.Service}}\t{{.Status}}\t{{.Ports}}"' | sed 's/^/    /'
 
-log "Checking from the internet: http://$IP/health"
-for i in $(seq 1 10); do
-  if out=$(curl -fsS --max-time 5 "http://$IP/health"); then ok "$out"; break; fi; sleep 3
+log "Checking from the internet: $URL/health"
+for i in $(seq 1 20); do
+  if out=$(curl -fsS --max-time 5 "$URL/health"); then ok "$out"; break; fi; sleep 3
 done
 echo
-echo "    Open: http://$IP"
+echo "    Open: $URL"

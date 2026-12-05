@@ -1,0 +1,31 @@
+# HTTPS overrides (R5): Caddy in front of the app, certificates on the EBS volume.
+#
+#   docker compose -f compose.yaml -f compose.ec2.yaml -f compose.https.yaml up -d
+#   (scripts/server/dc picks the right files automatically)
+#
+# With this file the server .env sets APP_BIND=127.0.0.1 and APP_PORT=8000, so the
+# app answers only on the host's loopback; the internet reaches it only through
+# Caddy on 80 (redirect) and 443 (TLS).
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - /data/caddy/data:/data       # certificates + ACME account (survive recreation)
+      - /data/caddy/config:/config
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:2019/config/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    networks: [lablend-net]

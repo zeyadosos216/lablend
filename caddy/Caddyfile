@@ -1,0 +1,35 @@
+# LabLend reverse proxy (R5 HTTPS).
+# Caddy obtains and renews a Let's Encrypt certificate for {$DOMAIN} by itself,
+# redirects every http:// request to https://, and forwards to the app container,
+# which is no longer reachable from the internet directly.
+{
+	# Admin API only inside the container (used by the health check).
+	admin localhost:2019
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(self), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# Photos are up to 5 MB; reject anything far larger before it reaches the app.
+	request_body {
+		max_size 8MB
+	}
+
+	reverse_proxy app:8000
+
+	# JSON access log to stdout (docker compose logs caddy). Caddy redacts
+	# Authorization and Cookie headers by default, so tokens are not logged.
+	log {
+		output stdout
+		format json
+	}
+}
