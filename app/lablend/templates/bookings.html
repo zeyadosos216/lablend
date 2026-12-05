@@ -1,67 +1,86 @@
 {% extends "base.html" %}
 {% block title %}My bookings{% endblock %}
 {% block content %}
-<h1>My bookings</h1>
+<div class="page-head">
+  <div>
+    <h1>My bookings</h1>
+    <p class="muted" style="margin:0">Upcoming and past reservations, newest first.</p>
+  </div>
+  <a class="btn primary" href="/equipment">{{ icon("plus", 18) }} New booking</a>
+</div>
 
 {% for w in waitlist if w.status == "notified" %}
-<div class="flash success">Good news: a slot you were waiting for ({{ w.equipment.name }}, {{ w.start_at | dt }}) may be free now.
-  <a href="/equipment/{{ w.equipment_id }}?start={{ w.start_at | dt('%Y-%m-%dT%H:%M') }}&end={{ w.end_at | dt('%Y-%m-%dT%H:%M') }}">Check and book it</a>.</div>
+<div class="notice success">{{ icon("bell", 20) }}
+  <div><strong>Good news!</strong> A slot you were waiting for ({{ w.equipment.name }}, {{ w.start_at | dt }}) may be free now.
+    <a href="/equipment/{{ w.equipment_id }}?start={{ w.start_at | dt('%Y-%m-%dT%H:%M') }}&end={{ w.end_at | dt('%Y-%m-%dT%H:%M') }}">Check and book it →</a></div>
+</div>
 {% endfor %}
 
 {% if bookings %}
-<table>
-  <thead><tr><th>#</th><th>Equipment</th><th>When</th><th>Status</th><th>Actions</th></tr></thead>
-  <tbody>
+<div class="stagger">
   {% for b in bookings %}
-  <tr>
-    <td>{{ b.id }}</td>
-    <td><a href="/equipment/{{ b.equipment_id }}">{{ b.equipment.name }}</a>{% if b.purpose %}<br><small class="muted">{{ b.purpose }}</small>{% endif %}</td>
-    <td>{{ b.start_at | dt }}<br><small class="muted">until {{ b.end_at | dt("%H:%M") }}</small></td>
-    <td>
+  {% set overdue = is_overdue(b) %}
+  <article class="card booking {{ b.status }} {% if overdue %}is-overdue{% endif %}">
+    <span class="cat cat-{{ b.equipment.category | slug }}">{{ cat_icon(b.equipment.category) }}</span>
+    <div>
+      <h3><a href="/equipment/{{ b.equipment_id }}">{{ b.equipment.name }}</a> <small class="muted">#{{ b.id }}</small></h3>
+      <div class="when">{{ icon("clock", 15) }} {{ b.start_at | dt }} → {{ b.end_at | dt("%H:%M") }}</div>
+      {% if b.purpose %}<div class="muted"><small>{{ b.purpose }}</small></div>{% endif %}
+      {% if b.status == "returned" %}<div class="muted"><small>Returned {{ b.returned_at | dt }}{% if b.condition_note %} · “{{ b.condition_note }}”{% endif %}</small></div>{% endif %}
+    </div>
+    <div class="actions">
       <span class="badge {{ b.status }}">{{ b.status }}</span>
-      {% if is_overdue(b) %}<span class="badge overdue">overdue</span>{% endif %}
-    </td>
-    <td>
+      {% if overdue %}<span class="badge overdue">overdue</span>{% endif %}
       {% if b.status in ("pending", "approved") and b.start_at > now %}
-      <form method="post" action="/bookings/{{ b.id }}/cancel"><button class="small">Cancel</button></form>
+      <form method="post" action="/bookings/{{ b.id }}/cancel"><button class="small danger">Cancel</button></form>
       {% endif %}
-      {% if b.status == "approved" %}
-      <details>
-        <summary>Return item</summary>
+    </div>
+    {% if b.status == "approved" %}
+    <details class="return-panel">
+      <summary class="btn small">{{ icon("camera", 16) }} Return item</summary>
+      <div class="return-body">
         <form method="post" action="/bookings/{{ b.id }}/return" enctype="multipart/form-data" class="stack">
-          <label>Condition photo (JPEG/PNG/WebP, max 5 MB)
-            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" capture="environment" required></label>
+          <label class="dropzone">
+            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" capture="environment" required>
+            <span class="dz-text">{{ icon("upload", 28) }}<br>Drop a condition photo here, or <u>browse</u><br><small>JPEG, PNG or WebP · max 5 MB</small></span>
+          </label>
           <label>Note (optional) <input name="note" maxlength="500" placeholder="e.g. probe 2 cable is loose"></label>
-          <button class="primary small">Confirm return</button>
+          <button class="primary">{{ icon("check", 18) }} Confirm return</button>
         </form>
-      </details>
-      {% endif %}
-      {% if b.status == "returned" %}<small class="muted">returned {{ b.returned_at | dt }}</small>{% endif %}
-    </td>
-  </tr>
+      </div>
+    </details>
+    {% endif %}
+  </article>
   {% endfor %}
-  </tbody>
-</table>
+</div>
 {% else %}
-<p class="muted">No bookings yet. <a href="/equipment">Find equipment</a>.</p>
+<div class="card empty">
+  {{ icon("calendar", 44) }}
+  <h3>No bookings yet</h3>
+  <p><a href="/equipment">Find equipment</a> and reserve your first time slot.</p>
+</div>
 {% endif %}
 
-<h2>My waitlist</h2>
-{% if waitlist %}
-<table>
-  <thead><tr><th>Equipment</th><th>Wanted slot</th><th>Status</th><th></th></tr></thead>
-  <tbody>
-  {% for w in waitlist %}
-  <tr>
-    <td>{{ w.equipment.name }}</td>
-    <td>{{ w.start_at | dt }} – {{ w.end_at | dt("%H:%M") }}</td>
-    <td><span class="badge {{ w.status }}">{{ w.status }}</span></td>
-    <td><form method="post" action="/waitlist/{{ w.id }}/leave"><button class="small">Leave</button></form></td>
-  </tr>
-  {% endfor %}
-  </tbody>
-</table>
-{% else %}
-<p class="muted">You are not on any waitlist.</p>
-{% endif %}
+<section class="card" style="margin-top:1.5rem">
+  <h2>{{ icon("bell", 20) }} My waitlist</h2>
+  {% if waitlist %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Equipment</th><th>Wanted slot</th><th>Status</th><th></th></tr></thead>
+    <tbody class="stagger">
+    {% for w in waitlist %}
+    <tr>
+      <td><a href="/equipment/{{ w.equipment_id }}">{{ w.equipment.name }}</a></td>
+      <td>{{ w.start_at | dt }} – {{ w.end_at | dt("%H:%M") }}</td>
+      <td><span class="badge {{ w.status }}">{{ w.status }}</span></td>
+      <td><form method="post" action="/waitlist/{{ w.id }}/leave"><button class="small ghost">Leave</button></form></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">You are not on any waitlist. If a slot is taken, you can join its waitlist from the item's page.</p>
+  {% endif %}
+</section>
 {% endblock %}

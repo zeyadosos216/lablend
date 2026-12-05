@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block body %}
+{% include "_toasts.html" %}
+<div class="auth">
+  <section class="auth-art" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    <a class="brand" href="/login">{{ brand_mark() }} LabLend</a>
+    <h1>Book lab equipment<br>in seconds.</h1>
+    <p>Find a free oscilloscope, reserve a time slot and return it with a condition photo. Technicians see approvals, overdue items and every instrument's history.</p>
+    <ul class="features">
+      <li style="--i:0"><span class="fi">{{ icon("calendar", 18) }}</span> Real-time availability — no double bookings, ever</li>
+      <li style="--i:1"><span class="fi">{{ icon("camera", 18) }}</span> Condition photos with full version history</li>
+      <li style="--i:2"><span class="fi">{{ icon("qr", 18) }}</span> QR label on every item for quick returns</li>
+      <li style="--i:3"><span class="fi">{{ icon("sparkle", 18) }}</span> API tokens for scripts and AI assistants</li>
+    </ul>
+  </section>
+  <section class="auth-form">
+    <div class="auth-card">
+      {% block auth_form %}{% endblock %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Error {{ status }}{% endblock %}
 {% block content %}
-<section class="card narrow">
-  <h1>Error {{ status }}</h1>
-  <p>{{ message }}</p>
-  <p><a href="/">Back to LabLend</a></p>
+<section class="card error-page">
+  <div class="code">{{ status }}</div>
+  <h2 style="justify-content:center">{{ message }}</h2>
+  <p class="muted">The page you asked for could not be shown.</p>
+  <a class="btn primary" href="/">{{ icon("arrow-left", 17) }} Back to LabLend</a>
 </section>
 {% endblock %}

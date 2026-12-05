@@ -107,9 +107,16 @@ check(status == 200 and body.get("database") == "ok", "T2  /health reports app +
 status, _ = anon.json("GET", "/api/v1/equipment")
 check(status == 401, "T6  API without credentials is rejected (401)")
 
-student, tech = Client(), Client()
-check(student.login("nour@lablend.test"), "T1  student can log in")
+demo_student, tech = Client(), Client()
+check(demo_student.login("nour@lablend.test"), "T1  student can log in")
 check(tech.login("tech@lablend.test"), "T1  technician can log in")
+
+# A fresh student per run keeps the test repeatable (no leftover waitlist entries).
+student = Client()
+run_id = uuid.uuid4().hex[:8]
+status, _, headers = student.form("/register", {"email": f"smoke-{run_id}@lablend.test", "full_name": f"Smoke Test {run_id}",
+                                                "password": f"Smoke-{uuid.uuid4().hex}"})
+check(status == 303 and headers.get("location", headers.get("Location")) == "/equipment", "T1  new student can register")
 
 # --- W1: find and book -------------------------------------------------------
 status, items = student.json("GET", "/api/v1/equipment?q=oscilloscope")
@@ -118,13 +125,18 @@ scope_id = items[0]["id"]
 
 tomorrow = (datetime.now() + timedelta(days=1)).replace(minute=0, second=0, microsecond=0)
 busy_start, busy_end = tomorrow.replace(hour=10), tomorrow.replace(hour=12)
-free_start, free_end = tomorrow.replace(hour=13), tomorrow.replace(hour=15)
-
 status, av = student.json("GET", f"/api/v1/equipment/{scope_id}/availability?start_at={local(busy_start)}&end_at={local(busy_end)}")
 check(status == 200 and av["available"] is False and av["conflicts"], "W1  availability shows the existing 10:00-12:00 booking as a conflict")
 
-status, av = student.json("GET", f"/api/v1/equipment/{scope_id}/availability?start_at={local(free_start)}&end_at={local(free_end)}")
-check(status == 200 and av["available"] is True, "W1  13:00-15:00 is available")
+# Earlier runs book 13:00-15:00 slots, so use the first day where that slot is still free.
+av = {"available": False}
+for day in range(1, 29):
+    free_start = (tomorrow + timedelta(days=day - 1)).replace(hour=13)
+    free_end = free_start.replace(hour=15)
+    status, av = student.json("GET", f"/api/v1/equipment/{scope_id}/availability?start_at={local(free_start)}&end_at={local(free_end)}")
+    if status == 200 and av["available"]:
+        break
+check(status == 200 and av["available"] is True, f"W1  {free_start:%d %b} 13:00-15:00 is available")
 
 status, booking = student.json("POST", "/api/v1/bookings", {"equipment_id": scope_id, "start_at": local(free_start), "end_at": local(free_end), "purpose": "smoke test"})
 check(status == 201 and booking["status"] == "pending", "W1  booking a high-value item -> 'pending' (needs approval)")
@@ -194,6 +206,15 @@ if match:
 
 status, _ = Client(token="ll_this-is-not-a-real-token").json("GET", "/api/v1/me")
 check(status == 401, "T6  invalid token is rejected (401)")
+
+# --- Web pages render (catches template errors) --------------------------------
+pages = [(anon, "/login"), (anon, "/register"), (student, "/equipment"), (student, "/equipment?category=oscilloscope"),
+         (student, f"/equipment/{scope_id}"), (student, f"/equipment/{kit_id}"), (student, "/bookings"),
+         (student, "/tokens"), (tech, "/tech")]
+broken = [path for client, path in pages if client.request("GET", path)[0] != 200]
+check(not broken, f"UI  all {len(pages)} web pages render" + (f" (broken: {', '.join(broken)})" if broken else ""))
+status, _, _ = student.request("GET", "/tech")
+check(status == 403, "T6  student cannot open the technician dashboard (403)")
 
 # ----------------------------------------------------------------------------- summary
 failed = [label for ok, label in results if not ok]

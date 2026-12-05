@@ -26,8 +26,28 @@ def _fmt_dt(value: datetime | None, fmt: str = "%a %d %b %Y, %H:%M") -> str:
     return value.astimezone(settings.timezone).strftime(fmt) if value else ""
 
 
+def _initials(name: str) -> str:
+    parts = [p for p in name.split() if p]
+    return "".join(p[0] for p in parts[:2]).upper() or "?"
+
+
+def _fmt_local(value: str, fmt: str = "%a %d %b, %H:%M") -> str:
+    """Format a datetime-local form value ("2026-12-05T18:00") for display."""
+    try:
+        return datetime.fromisoformat(value).strftime(fmt)
+    except ValueError:
+        return value
+
+
 templates.env.filters["dt"] = _fmt_dt
+templates.env.filters["local_dt"] = _fmt_local
+templates.env.filters["slug"] = lambda s: "".join(c if c.isalnum() else "-" for c in (s or "").lower())
+templates.env.filters["initials"] = _initials
 templates.env.globals["is_overdue"] = services.is_overdue
+_icons = templates.env.get_template("_icons.html").module
+templates.env.globals["icon"] = _icons.icon
+templates.env.globals["cat_icon"] = _icons.cat_icon
+templates.env.globals["brand_mark"] = _icons.brand_mark
 
 
 # --------------------------------------------------------------------------- helpers

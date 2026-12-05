@@ -1,0 +1,51 @@
+{#- Inline SVG icon set (stroke icons, 24x24). Usage: {{ icon("search") }} -#}
+{% macro icon(name, size=20, cls="") -%}
+<svg class="ico {{ cls }}" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == "oscilloscope" -%}<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M5 12h3l2-4 3 8 2-4h4"/><path d="M8 22h8"/>
+{%- elif name == "microcontroller" -%}<rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>
+{%- elif name == "multimeter" -%}<rect x="5" y="2" width="14" height="20" rx="2.5"/><rect x="8" y="5" width="8" height="5" rx="1"/><circle cx="12" cy="15.5" r="3"/><path d="M12 15.5l1.5-1.5"/>
+{%- elif name == "soldering" -%}<path d="M14.5 3.5l6 6-8.5 8.5H6v-6z"/><path d="M6 18l-4 4"/><path d="M11 7l6 6"/>
+{%- elif name == "power supply" -%}<path d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12z"/>
+{%- elif name == "signal generator" -%}<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 12c1.5-4 3-4 4.5 0s3 4 4.5 0 3-4 4.5 0"/>
+{%- elif name == "search" -%}<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+{%- elif name == "calendar" -%}<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+{%- elif name == "check" -%}<path class="draw" d="M20 6L9 17l-5-5"/>
+{%- elif name == "check-circle" -%}<circle cx="12" cy="12" r="10"/><path class="draw" d="M7.5 12.5l3 3 6-6.5"/>
+{%- elif name == "x-circle" -%}<circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/>
+{%- elif name == "x" -%}<path d="M18 6L6 18M6 6l12 12"/>
+{%- elif name == "clock" -%}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+{%- elif name == "camera" -%}<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
+{%- elif name == "key" -%}<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M16 7l3 3M18.5 4.5l2 2"/>
+{%- elif name == "box" -%}<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>
+{%- elif name == "shield" -%}<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path class="draw" d="M8.5 12l2.5 2.5 4.5-5"/>
+{%- elif name == "alert" -%}<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>
+{%- elif name == "logout" -%}<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+{%- elif name == "copy" -%}<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+{%- elif name == "download" -%}<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+{%- elif name == "upload" -%}<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+{%- elif name == "map-pin" -%}<path d="M12 22s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12z"/><circle cx="12" cy="10" r="2.5"/>
+{%- elif name == "arrow-right" -%}<path d="M5 12h14M13 6l6 6-6 6"/>
+{%- elif name == "arrow-left" -%}<path d="M19 12H5M11 18l-6-6 6-6"/>
+{%- elif name == "list" -%}<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+{%- elif name == "dashboard" -%}<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>
+{%- elif name == "plus" -%}<path d="M12 5v14M5 12h14"/>
+{%- elif name == "qr" -%}<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>
+{%- elif name == "printer" -%}<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+{%- elif name == "history" -%}<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>
+{%- elif name == "bell" -%}<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>
+{%- elif name == "wrench" -%}<path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.3-2.3a4 4 0 0 0-5-5L2 10l8-8z"/>
+{%- elif name == "sparkle" -%}<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/>
+{%- else -%}<rect x="3" y="3" width="18" height="18" rx="3"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+{#- The LabLend logo mark (a lab flask). -#}
+{% macro brand_mark() -%}
+<span class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span>
+{%- endmacro %}
+
+{#- Map an equipment category to an icon name. -#}
+{% macro cat_icon(category, size=22) -%}
+{{ icon(category if category in ("oscilloscope", "microcontroller", "multimeter", "soldering", "power supply", "signal generator") else "box", size) }}
+{%- endmacro %}

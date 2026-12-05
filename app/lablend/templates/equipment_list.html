@@ -1,31 +1,53 @@
 {% extends "base.html" %}
 {% block title %}Equipment{% endblock %}
 {% block content %}
-<h1>Equipment</h1>
-<form method="get" action="/equipment" class="toolbar">
-  <input type="search" name="q" value="{{ q }}" placeholder="Search, e.g. oscilloscope" maxlength="100">
-  <select name="category">
-    <option value="">All categories</option>
-    {% for c in categories %}<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}
-  </select>
-  <button class="primary">Search</button>
-</form>
+<section class="hero">
+  <h1>Hi {{ user.full_name.split()[0] }}, what do you need today?</h1>
+  <p>Search the lab's shared instruments, check a time slot and book it in a few clicks.</p>
+  <form method="get" action="/equipment" class="searchbar" data-no-loading>
+    <div class="field">{{ icon("search", 18) }}
+      <input type="search" name="q" value="{{ q }}" placeholder="Search, e.g. oscilloscope" maxlength="100" aria-label="Search equipment">
+    </div>
+    <select name="category" aria-label="Category">
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c | capitalize }}</option>{% endfor %}
+    </select>
+    <button class="primary">Search</button>
+  </form>
+  <div class="chips">
+    <a class="chip {% if not category %}active{% endif %}" href="/equipment" style="--i:0">All</a>
+    {% for c in categories %}
+    <a class="chip {% if c == category %}active{% endif %}" href="/equipment?category={{ c | urlencode }}" style="--i:{{ loop.index }}">{{ icon(c if c in ("oscilloscope", "microcontroller", "multimeter", "soldering", "power supply", "signal generator") else "box", 15) }} {{ c | capitalize }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="page-head">
+  <h2 style="margin:0">{{ items | length }} item{{ "" if items | length == 1 else "s" }}{% if q %} matching “{{ q }}”{% endif %}</h2>
+</div>
 
 {% if items %}
-<div class="grid">
+<div class="grid stagger">
   {% for item in items %}
   <a class="card item" href="/equipment/{{ item.id }}">
-    <div class="item-head">
-      <strong>{{ item.name }}</strong>
-      <span class="badge {{ item.status }}">{{ item.status }}</span>
+    <div class="item-top">
+      <span class="cat cat-{{ item.category | slug }}">{{ cat_icon(item.category) }}</span>
+      <span class="badges"><span class="badge {{ item.status }}">{{ item.status }}</span>{% if item.high_value %}<span class="badge approval plain">needs approval</span>{% endif %}</span>
     </div>
-    <div class="muted">{{ item.category }} · {{ item.location }}</div>
+    <h3>{{ item.name }}</h3>
     <p>{{ item.description }}</p>
-    {% if item.high_value %}<span class="badge pending">needs approval</span>{% endif %}
+    <div class="item-foot">
+      <span class="meta">{{ icon("map-pin", 15) }} {{ item.location or "Lab" }}</span>
+      <span class="go">{{ icon("arrow-right", 18) }}</span>
+    </div>
   </a>
   {% endfor %}
 </div>
 {% else %}
-<p class="muted">No equipment matches your search.</p>
+<div class="card empty">
+  {{ icon("search", 44) }}
+  <h3>No equipment matches your search</h3>
+  <p><a href="/equipment">Clear the filters</a> to see everything.</p>
+</div>
 {% endif %}
 {% endblock %}

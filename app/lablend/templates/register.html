@@ -1,14 +1,13 @@
-{% extends "base.html" %}
+{% extends "_auth.html" %}
 {% block title %}Register{% endblock %}
-{% block content %}
-<section class="card narrow">
-  <h1>Create a student account</h1>
-  <form method="post" action="/register" class="stack">
-    <label>Full name <input name="full_name" required minlength="2" maxlength="100"></label>
-    <label>Email <input type="email" name="email" required maxlength="254"></label>
-    <label>Password <input type="password" name="password" required minlength="8"></label>
-    <button class="primary">Register</button>
-  </form>
-  <p class="muted">Already registered? <a href="/login">Log in</a></p>
-</section>
+{% block auth_form %}
+<h2>Create your account</h2>
+<p class="muted">Student accounts can book, join waitlists and return equipment.</p>
+<form method="post" action="/register" class="stack" style="margin-top:1.5rem">
+  <label>Full name <input name="full_name" required minlength="2" maxlength="100" autocomplete="name" placeholder="e.g. Nour Hassan"></label>
+  <label>Email <input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@university.edu"></label>
+  <label>Password <input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label>
+  <button class="primary block">Create account {{ icon("arrow-right", 18) }}</button>
+</form>
+<p class="muted" style="margin-top:1.25rem">Already registered? <a href="/login">Log in</a></p>
 {% endblock %}

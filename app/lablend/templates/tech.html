@@ -1,74 +1,89 @@
 {% extends "base.html" %}
 {% block title %}Technician{% endblock %}
 {% block content %}
-<h1>Technician dashboard</h1>
+<div class="page-head">
+  <div>
+    <h1>Technician dashboard</h1>
+    <p class="muted" style="margin:0">Approvals, overdue returns, equipment status and usage reports.</p>
+  </div>
+</div>
 
 {% if report_url %}
-<div class="flash success">Usage report ready: <a href="{{ report_url }}">download CSV</a> (link expires soon).</div>
+<div class="notice success">{{ icon("download", 20) }}
+  <div><strong>Usage report ready.</strong> <a href="{{ report_url }}">Download CSV</a> — the link expires in a few minutes.</div>
+</div>
 {% endif %}
 
-<div class="stats">
-  <div class="stat"><span>{{ pending | length }}</span>pending approval</div>
-  <div class="stat {% if overdue %}warn{% endif %}"><span>{{ overdue | length }}</span>overdue</div>
-  <div class="stat"><span>{{ active | length }}</span>active / upcoming</div>
+<div class="stats stagger">
+  <div class="stat"><span class="cat cat-multimeter">{{ icon("clock", 24) }}</span><div><div class="num" data-count="{{ pending | length }}">{{ pending | length }}</div><div class="lbl">pending approval</div></div></div>
+  <div class="stat {% if overdue %}warn{% endif %}"><span class="cat cat-soldering">{{ icon("alert", 24) }}</span><div><div class="num" data-count="{{ overdue | length }}">{{ overdue | length }}</div><div class="lbl">overdue returns</div></div></div>
+  <div class="stat"><span class="cat cat-microcontroller">{{ icon("calendar", 24) }}</span><div><div class="num" data-count="{{ active | length }}">{{ active | length }}</div><div class="lbl">active / upcoming</div></div></div>
+  <div class="stat"><span class="cat">{{ icon("box", 24) }}</span><div><div class="num" data-count="{{ items | length }}">{{ items | length }}</div><div class="lbl">items in the lab</div></div></div>
 </div>
 
 <section class="card">
-  <h2>Pending approval</h2>
+  <h2>{{ icon("shield", 20) }} Pending approval</h2>
   {% if pending %}
+  <div class="table-wrap">
   <table>
     <thead><tr><th>#</th><th>Equipment</th><th>Student</th><th>When</th><th>Purpose</th><th></th></tr></thead>
-    <tbody>
+    <tbody class="stagger">
     {% for b in pending %}
     <tr>
-      <td>{{ b.id }}</td><td>{{ b.equipment.name }}</td><td>{{ b.user.full_name }}</td>
+      <td>{{ b.id }}</td><td><a href="/equipment/{{ b.equipment_id }}">{{ b.equipment.name }}</a></td>
+      <td><span class="meta"><span class="avatar" style="width:26px;height:26px;font-size:.7rem">{{ b.user.full_name | initials }}</span> {{ b.user.full_name }}</span></td>
       <td>{{ b.start_at | dt }} – {{ b.end_at | dt("%H:%M") }}</td><td>{{ b.purpose }}</td>
       <td class="actions">
-        <form method="post" action="/tech/bookings/{{ b.id }}/approve"><button class="primary small">Approve</button></form>
-        <form method="post" action="/tech/bookings/{{ b.id }}/reject"><button class="small">Reject</button></form>
+        <form method="post" action="/tech/bookings/{{ b.id }}/approve"><button class="primary small">{{ icon("check", 15) }} Approve</button></form>
+        <form method="post" action="/tech/bookings/{{ b.id }}/reject"><button class="small danger">Reject</button></form>
       </td>
     </tr>
     {% endfor %}
     </tbody>
   </table>
-  {% else %}<p class="muted">Nothing waiting.</p>{% endif %}
+  </div>
+  {% else %}<div class="empty">{{ icon("check-circle", 36) }}<p>All caught up — nothing waiting.</p></div>{% endif %}
 </section>
 
 <section class="card">
-  <h2>Overdue returns</h2>
+  <h2>{{ icon("alert", 20) }} Overdue returns</h2>
   {% if overdue %}
+  <div class="table-wrap">
   <table>
     <thead><tr><th>#</th><th>Equipment</th><th>Student</th><th>Was due</th></tr></thead>
-    <tbody>
+    <tbody class="stagger">
     {% for b in overdue %}
-    <tr><td>{{ b.id }}</td><td>{{ b.equipment.name }}</td><td>{{ b.user.full_name }}</td><td>{{ b.end_at | dt }}</td></tr>
+    <tr><td>{{ b.id }}</td><td><a href="/equipment/{{ b.equipment_id }}">{{ b.equipment.name }}</a></td><td>{{ b.user.full_name }}</td><td><span class="badge overdue">{{ b.end_at | dt }}</span></td></tr>
     {% endfor %}
     </tbody>
   </table>
-  {% else %}<p class="muted">No overdue items.</p>{% endif %}
+  </div>
+  {% else %}<div class="empty">{{ icon("check-circle", 36) }}<p>No overdue items.</p></div>{% endif %}
 </section>
 
 <section class="card">
-  <h2>Usage report</h2>
+  <h2>{{ icon("download", 20) }} Usage report</h2>
+  <p class="muted">Exports a CSV of recent bookings to storage (S3 in production) and gives you a short-lived download link.</p>
   <form method="post" action="/tech/report" class="row">
-    <label>Last <input type="number" name="days" value="7" min="1" max="90" style="width:5em"> days</label>
-    <button class="primary">Export CSV to storage</button>
+    <label>Period (days) <input type="number" name="days" value="7" min="1" max="90" style="width:7em"></label>
+    <button class="primary">{{ icon("upload", 17) }} Export CSV</button>
   </form>
 </section>
 
 <section class="card">
-  <h2>Equipment</h2>
+  <h2>{{ icon("wrench", 20) }} Equipment</h2>
+  <div class="table-wrap">
   <table>
     <thead><tr><th>Name</th><th>Category</th><th>Status</th><th>Change status</th></tr></thead>
-    <tbody>
+    <tbody class="stagger">
     {% for item in items %}
     <tr>
-      <td><a href="/equipment/{{ item.id }}">{{ item.name }}</a>{% if item.high_value %} <span class="badge pending">approval</span>{% endif %}</td>
-      <td>{{ item.category }}</td>
+      <td><span class="meta"><span class="cat cat-{{ item.category | slug }}" style="width:32px;height:32px;border-radius:9px">{{ cat_icon(item.category, 17) }}</span> <a href="/equipment/{{ item.id }}">{{ item.name }}</a></span>{% if item.high_value %} <span class="badge approval plain">approval</span>{% endif %}</td>
+      <td>{{ item.category | capitalize }}</td>
       <td><span class="badge {{ item.status }}">{{ item.status }}</span></td>
       <td>
-        <form method="post" action="/tech/equipment/{{ item.id }}/status" class="row">
-          <select name="status">
+        <form method="post" action="/tech/equipment/{{ item.id }}/status" class="row" style="flex-wrap:nowrap">
+          <select name="status" aria-label="Status for {{ item.name }}">
             {% for s in ("available", "repair", "retired") %}<option {% if s == item.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
           </select>
           <button class="small">Save</button>
@@ -78,15 +93,17 @@
     {% endfor %}
     </tbody>
   </table>
+  </div>
 
-  <h3>Add equipment</h3>
+  <h3>{{ icon("plus", 18) }} Add equipment</h3>
   <form method="post" action="/tech/equipment" class="grid-form">
-    <label>Name <input name="name" required minlength="2" maxlength="100"></label>
-    <label>Category <input name="category" required minlength="2" maxlength="50" placeholder="e.g. oscilloscope"></label>
-    <label>Location <input name="location" maxlength="100"></label>
+    <label>Name <input name="name" required minlength="2" maxlength="100" placeholder="e.g. Rigol DS1054Z #3"></label>
+    <label>Category <input name="category" required minlength="2" maxlength="50" placeholder="e.g. oscilloscope" list="cat-list"></label>
+    <datalist id="cat-list">{% for c in ("oscilloscope", "microcontroller", "multimeter", "soldering", "power supply", "signal generator") %}<option value="{{ c }}">{% endfor %}</datalist>
+    <label>Location <input name="location" maxlength="100" placeholder="e.g. Lab B204, cabinet 2"></label>
     <label>Description <input name="description" maxlength="2000"></label>
     <label class="check"><input type="checkbox" name="high_value" value="true"> High-value (needs approval)</label>
-    <button class="primary">Add</button>
+    <button class="primary">{{ icon("plus", 17) }} Add item</button>
   </form>
 </section>
 {% endblock %}

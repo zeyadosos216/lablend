@@ -12,6 +12,7 @@ LabLend lets university students find and book lab equipment (oscilloscopes, Ard
 | 1 | Proposal (Milestone A) | ✅ Draft ready |
 | 2 | Application (local, Docker Compose) | ✅ Done |
 | 3 | Docker hardening + measurements | ✅ Done |
+| 3b | UI polish: responsive design, animations, accessibility | ✅ Done |
 | 4–6 | AWS: VPC, EC2, EBS, S3, IAM | ⬜ |
 | 7 | HTTPS reverse proxy | ⬜ |
 | 8 | Operations, backup/restore, cost | ⬜ |
@@ -86,7 +87,16 @@ Docker evidence (Windows PowerShell, stack running):
 .\scripts\measure-docker.ps1    # naive vs optimized image: size, build and rebuild time
 ```
 
-Results are saved in `docs/evidence/`. Latest measurement: the optimized image is **81% smaller** (351 MB vs 1808 MB) and rebuilds after a code change in **2.2 s vs 34.6 s**.
+Results are saved in `docs/evidence/`.
+
+UI screenshots (headless Microsoft Edge or Chrome, Node 22+, saved to `docs/screenshots/`):
+
+```powershell
+$env:DEMO_PASSWORD = "<value from .env>"
+node scripts/ui-screenshots.mjs
+```
+
+The interface uses plain CSS and a small script (`static/app.js`): page transitions, staggered entrances, toasts, loading buttons, count-up statistics and a photo drop zone with preview. Every page still works without JavaScript, and all motion is switched off for users who enable *reduce motion* in their operating system. Latest measurement: the optimized image is **81% smaller** (351 MB vs 1808 MB) and rebuilds after a code change in **2.2 s vs 34.6 s**.
 
 ## Useful commands
 
