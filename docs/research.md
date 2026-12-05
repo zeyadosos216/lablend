@@ -46,7 +46,7 @@ Source: `scripts/measure-docker.ps1` → `docs/evidence/docker-measurements.md`.
 
 **Evidence:**
 - **Containers recreated, EC2 stop/start, snapshot restored:** in all three tests the database fingerprint was identical (`docs/evidence/aws-ebs-persistence.md`).
-- **Photos:** two S3 versions of one object; a presigned link worked, then returned 403 once expired; anonymous access returned 403 (`docs/evidence/aws-s3-iam.md`).
+- **Photos:** six S3 versions of one condition object (one per return); a presigned link worked, then returned 403 once expired; anonymous access returned 403 (`docs/evidence/aws-s3-iam.md`).
 
 **Why not one store for everything?**
 - Keeping photos on EBS would make them part of database backups and the instance's disk.
