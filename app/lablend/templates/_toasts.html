@@ -1,9 +1,9 @@
-{#- Flash messages rendered as animated toasts (auto-dismissed by app.js). -#}
+{#- Flash messages as toasts (bottom centre), auto-dismissed by app.js. -#}
 <div class="toasts" role="status" aria-live="polite">
   {% for category, message in messages %}
   <div class="toast {{ category }}">
-    {{ icon("check-circle" if category == "success" else ("alert" if category == "error" else "bell"), 20) }}
-    <div class="toast-body">{{ message }}</div>
+    {{ icon("check-circle" if category == "success" else ("alert" if category == "error" else "bell"), 18) }}
+    <span>{{ message }}</span>
     <button class="toast-close" type="button" aria-label="Dismiss">{{ icon("x", 16) }}</button>
   </div>
   {% endfor %}

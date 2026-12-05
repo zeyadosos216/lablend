@@ -1,23 +1,23 @@
 {% extends "base.html" %}
 {% block body %}
-{% include "_toasts.html" %}
-<div class="auth">
-  <section class="auth-art" aria-hidden="true">
-    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
-    <a class="brand" href="/login">{{ brand_mark() }} LabLend</a>
-    <h1>Book lab equipment<br>in seconds.</h1>
-    <p>Find a free oscilloscope, reserve a time slot and return it with a condition photo. Technicians see approvals, overdue items and every instrument's history.</p>
-    <ul class="features">
-      <li style="--i:0"><span class="fi">{{ icon("calendar", 18) }}</span> Real-time availability — no double bookings, ever</li>
-      <li style="--i:1"><span class="fi">{{ icon("camera", 18) }}</span> Condition photos with full version history</li>
-      <li style="--i:2"><span class="fi">{{ icon("qr", 18) }}</span> QR label on every item for quick returns</li>
-      <li style="--i:3"><span class="fi">{{ icon("sparkle", 18) }}</span> API tokens for scripts and AI assistants</li>
-    </ul>
+<main id="main" class="auth">
+  <section class="auth-side" aria-hidden="true">
+    <a class="logo" href="/login">{{ brand_mark() }}LABLEND</a>
+    <div>
+      <h1 class="rise" style="--d:0">Book lab equipment.<br>Return it with proof.</h1>
+      <p class="rise" style="--d:1">Students reserve shared instruments by time slot. Every return adds a condition photo, so each instrument keeps its own history.</p>
+      <ul class="checks rise" style="--d:2">
+        <li>Real-time availability with zero double bookings</li>
+        <li>Versioned condition photos on Amazon S3</li>
+        <li>Approvals, overdue tracking and usage reports for technicians</li>
+      </ul>
+    </div>
+    <div class="auth-art hero-art" style="margin:0">{% include "_hero_art.html" %}</div>
   </section>
   <section class="auth-form">
-    <div class="auth-card">
+    <div class="auth-card rise" style="--d:1">
       {% block auth_form %}{% endblock %}
     </div>
   </section>
-</div>
+</main>
 {% endblock %}

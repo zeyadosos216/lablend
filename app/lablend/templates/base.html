@@ -1,41 +1,70 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1b2533">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="LabLend: book shared lab equipment by time slot and return it with a condition photo.">
   <title>{% block title %}LabLend{% endblock %} · LabLend</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ed7100'/%3E%3Cpath d='M11 7h10M13 7v7l-5 9a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-9V7' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/static/style.css?v=2">
-  <script src="/static/app.js?v=2" defer></script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23111'/%3E%3Cpath d='M4 4h16v16H4zM4 12h8V4M12 20v-5h8' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/static/style.css?v=3">
+  <script src="/static/app.js?v=3" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 {% block body %}
 {% set path = request.url.path %}
-<header class="topbar">
-  <a class="brand" href="/">{{ brand_mark() }} LabLend</a>
-  {% if user %}
-  <nav aria-label="Main">
-    <a class="navlink {% if path.startswith('/equipment') %}active{% endif %}" href="/equipment">{{ icon("search", 17) }} Equipment</a>
-    <a class="navlink {% if path.startswith('/bookings') %}active{% endif %}" href="/bookings">{{ icon("calendar", 17) }} My bookings</a>
-    {% if user.is_technician %}<a class="navlink {% if path.startswith('/tech') %}active{% endif %}" href="/tech">{{ icon("dashboard", 17) }} Technician</a>{% endif %}
-    <a class="navlink {% if path.startswith('/tokens') %}active{% endif %}" href="/tokens">{{ icon("key", 17) }} API tokens</a>
-  </nav>
-  <div class="who">
-    <span class="avatar {{ user.role }}" aria-hidden="true">{{ user.full_name | initials }}</span>
-    <span class="who-text">{{ user.full_name }}<small>{{ user.role }}</small></span>
-    <form method="post" action="/logout" data-no-loading>
-      <button class="icon-btn" title="Log out" aria-label="Log out">{{ icon("logout", 17) }}</button>
-    </form>
+<div class="announce" aria-label="Highlights">
+  <div class="announce-track">
+    <span>Real-time availability, zero double bookings</span><span>Condition photo on every return</span><span>QR label on every instrument</span><span>API tokens for scripts and AI assistants</span>
+    <span class="dup" aria-hidden="true">Real-time availability, zero double bookings</span><span class="dup" aria-hidden="true">Condition photo on every return</span><span class="dup" aria-hidden="true">QR label on every instrument</span><span class="dup" aria-hidden="true">API tokens for scripts and AI assistants</span>
   </div>
-  {% endif %}
+</div>
+<header class="site-header">
+  <div class="wrap hdr">
+    <a class="logo" href="/" aria-label="LabLend home">{{ brand_mark() }}LABLEND</a>
+    {% if user %}
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="/equipment" {% if path.startswith('/equipment') %}aria-current="page"{% endif %}>Equipment</a>
+      <a href="/bookings" {% if path.startswith('/bookings') %}aria-current="page"{% endif %}>My bookings</a>
+      {% if user.is_technician %}<a href="/tech" {% if path.startswith('/tech') %}aria-current="page"{% endif %}>Technician</a>{% endif %}
+      <a href="/tokens" {% if path.startswith('/tokens') %}aria-current="page"{% endif %}>API tokens</a>
+    </nav>
+    <div class="hdr-actions">
+      <div class="who">
+        <span class="avatar {{ user.role }}" aria-hidden="true">{{ user.full_name | initials }}</span>
+        <span class="who-text">{{ user.full_name }}<small>{{ user.role }}</small></span>
+        <form method="post" action="/logout" data-no-loading>
+          <button class="icon-btn" title="Log out" aria-label="Log out">{{ icon("logout", 19) }}</button>
+        </form>
+      </div>
+      <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+    </div>
+    {% endif %}
+  </div>
 </header>
 
-{% include "_toasts.html" %}
+<main id="main">{% block content %}{% endblock %}</main>
 
-<main>
-  <div class="page">{% block content %}{% endblock %}</div>
-</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo" href="/">{{ brand_mark() }}LABLEND</a>
+        <p>Shared lab equipment, booked by time slot and returned with a condition photo. Every instrument keeps its own history.</p>
+      </div>
+      <div><h2>Use</h2><ul><li><a href="/equipment">Find equipment</a></li><li><a href="/bookings">My bookings</a></li><li><a href="/tokens">API tokens</a></li>{% if user and user.is_technician %}<li><a href="/tech">Technician dashboard</a></li>{% endif %}</ul></div>
+      <div><h2>Built with</h2><ul><li>FastAPI · PostgreSQL 16</li><li>Docker Compose</li><li>Amazon EC2 · EBS · S3</li></ul></div>
+      <div><h2>Project</h2><ul><li>CSE363 Cloud Computing</li><li>Alamein International University</li><li><a href="/health">Service health</a></li></ul></div>
+    </div>
+    <div class="wordmark" aria-hidden="true">LABLEND</div>
+    <div class="foot-bottom"><span>© 2026 LabLend. Demo data is synthetic.</span><span class="live">All systems operational</span><a href="#main">Back to top ↑</a></div>
+  </div>
+</footer>
 {% endblock %}
+{% include "_toasts.html" %}
 </body>
 </html>

@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Error {{ status }}{% endblock %}
 {% block content %}
-<section class="card error-page">
-  <div class="code">{{ status }}</div>
-  <h2 style="justify-content:center">{{ message }}</h2>
-  <p class="muted">The page you asked for could not be shown.</p>
-  <a class="btn primary" href="/">{{ icon("arrow-left", 17) }} Back to LabLend</a>
+<section class="nf">
+  <div class="wrap">
+    <div class="nf-code" aria-hidden="true">{{ status }}</div>
+    <h1 class="rise" style="--d:1">{{ message }}</h1>
+    <p class="mut rise" style="--d:2">The page you asked for could not be shown.</p>
+    <div class="cta rise" style="--d:3;justify-content:center"><a class="btn btn-dark" href="/">Back to LabLend {{ icon("arrow-right", 18, "arr") }}</a></div>
+  </div>
 </section>
 {% endblock %}

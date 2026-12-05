@@ -1,13 +1,14 @@
 {% extends "_auth.html" %}
 {% block title %}Register{% endblock %}
 {% block auth_form %}
+<a class="logo" href="/login">{{ brand_mark() }}LABLEND</a>
 <h2>Create your account</h2>
-<p class="muted">Student accounts can book, join waitlists and return equipment.</p>
-<form method="post" action="/register" class="stack" style="margin-top:1.5rem">
-  <label>Full name <input name="full_name" required minlength="2" maxlength="100" autocomplete="name" placeholder="e.g. Nour Hassan"></label>
-  <label>Email <input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@university.edu"></label>
-  <label>Password <input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label>
-  <button class="primary block">Create account {{ icon("arrow-right", 18) }}</button>
+<p class="mut">Student accounts can book, join waitlists and return equipment.</p>
+<form method="post" action="/register" class="form-grid">
+  <label class="field">Full name <input name="full_name" required minlength="2" maxlength="100" autocomplete="name" placeholder="e.g. Nour Hassan"></label>
+  <label class="field">Email <input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@university.edu"></label>
+  <label class="field">Password <input type="password" name="password" required minlength="8" autocomplete="new-password"><small>At least 8 characters.</small></label>
+  <button class="btn btn-dark btn-block">Create account {{ icon("arrow-right", 18, "arr") }}</button>
 </form>
-<p class="muted" style="margin-top:1.25rem">Already registered? <a href="/login">Log in</a></p>
+<p class="mut" style="margin:18px 0 0">Already registered? <a class="link" href="/login">Log in {{ icon("arrow-right", 16, "arr") }}</a></p>
 {% endblock %}

@@ -1,53 +1,90 @@
 {% extends "base.html" %}
 {% block title %}Equipment{% endblock %}
 {% block content %}
+{% set available = items | selectattr("status", "equalto", "available") | list %}
 <section class="hero">
-  <h1>Hi {{ user.full_name.split()[0] }}, what do you need today?</h1>
-  <p>Search the lab's shared instruments, check a time slot and book it in a few clicks.</p>
-  <form method="get" action="/equipment" class="searchbar" data-no-loading>
-    <div class="field">{{ icon("search", 18) }}
-      <input type="search" name="q" value="{{ q }}" placeholder="Search, e.g. oscilloscope" maxlength="100" aria-label="Search equipment">
+  <div class="wrap hero-grid">
+    <div>
+      <a class="pill rise" style="--d:0" href="/bookings"><span class="dot"></span>Hi {{ user.full_name.split()[0] }}, your bookings are here {{ icon("arrow-right", 15, "arr") }}</a>
+      <h1 class="rise" style="--d:1">Lab equipment,<br>booked in seconds.</h1>
+      <p class="lead rise" style="--d:2">Find a free oscilloscope, reserve a time slot and return it with a condition photo. Every instrument keeps its own history.</p>
+      <div class="cta rise" style="--d:3">
+        <a class="btn btn-dark" href="#collection">Browse equipment {{ icon("arrow-right", 18, "arr") }}</a>
+        <a class="btn btn-line" href="/bookings">My bookings</a>
+      </div>
+      <ul class="facts rise" style="--d:4">
+        <li><strong>{{ available | length }}</strong>available now</li>
+        <li><strong>{{ categories | length }}</strong>categories</li>
+        <li><strong>QR</strong>label on every item</li>
+      </ul>
     </div>
-    <select name="category" aria-label="Category">
-      <option value="">All categories</option>
-      {% for c in categories %}<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c | capitalize }}</option>{% endfor %}
-    </select>
-    <button class="primary">Search</button>
-  </form>
-  <div class="chips">
-    <a class="chip {% if not category %}active{% endif %}" href="/equipment" style="--i:0">All</a>
-    {% for c in categories %}
-    <a class="chip {% if c == category %}active{% endif %}" href="/equipment?category={{ c | urlencode }}" style="--i:{{ loop.index }}">{{ icon(c if c in ("oscilloscope", "microcontroller", "multimeter", "soldering", "power supply", "signal generator") else "box", 15) }} {{ c | capitalize }}</a>
-    {% endfor %}
+    <div class="hero-art">
+      {% include "_hero_art.html" %}
+      <span class="tag t1">Booked 10:00–12:00</span>
+      <span class="tag t2">Condition photo · v3</span>
+      <span class="tag t3">QR label</span>
+    </div>
   </div>
 </section>
 
-<div class="page-head">
-  <h2 style="margin:0">{{ items | length }} item{{ "" if items | length == 1 else "s" }}{% if q %} matching “{{ q }}”{% endif %}</h2>
-</div>
+<div class="marquee" aria-hidden="true"><div class="marquee-track">
+  {% for _ in range(2) %}{% for c in categories %}<span>{{ c | capitalize }}</span>{% endfor %}<span>Condition history</span><span>Waitlists</span>{% endfor %}
+</div></div>
 
-{% if items %}
-<div class="grid stagger">
-  {% for item in items %}
-  <a class="card item" href="/equipment/{{ item.id }}">
-    <div class="item-top">
-      <span class="cat cat-{{ item.category | slug }}">{{ cat_icon(item.category) }}</span>
-      <span class="badges"><span class="badge {{ item.status }}">{{ item.status }}</span>{% if item.high_value %}<span class="badge approval plain">needs approval</span>{% endif %}</span>
+<section class="sec" id="collection">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2 class="reveal">The equipment</h2>
+        <p class="reveal" style="--d:1">{% if q %}Results for “{{ q }}”. <a class="link" href="/equipment#collection">Clear search</a>{% else %}Everything in the lab, with live status.{% endif %}</p>
+      </div>
+      <form method="get" action="/equipment#collection" class="search reveal" style="--d:2" role="search" data-no-loading>
+        {{ icon("search", 18) }}
+        <input type="search" name="q" value="{{ q }}" placeholder="Search equipment" maxlength="100" aria-label="Search equipment">
+        <button class="btn btn-dark btn-sm">Search</button>
+      </form>
     </div>
-    <h3>{{ item.name }}</h3>
-    <p>{{ item.description }}</p>
-    <div class="item-foot">
-      <span class="meta">{{ icon("map-pin", 15) }} {{ item.location or "Lab" }}</span>
-      <span class="go">{{ icon("arrow-right", 18) }}</span>
+    <div class="toolbar">
+      <div class="tabs" role="group" aria-label="Filter by category">
+        <span class="tab-ink" aria-hidden="true"></span>
+        <button class="tab {% if not category %}is-on{% endif %}" type="button" data-filter="all" aria-pressed="{{ 'false' if category else 'true' }}">All</button>
+        {% for c in categories %}<button class="tab {% if c == category %}is-on{% endif %}" type="button" data-filter="{{ c | slug }}" aria-pressed="{{ 'true' if c == category else 'false' }}">{{ c | capitalize }}</button>{% endfor %}
+      </div>
+      <span class="count"><span data-count>{{ items | length }}</span> items</span>
     </div>
-  </a>
-  {% endfor %}
-</div>
-{% else %}
-<div class="card empty">
-  {{ icon("search", 44) }}
-  <h3>No equipment matches your search</h3>
-  <p><a href="/equipment">Clear the filters</a> to see everything.</p>
-</div>
-{% endif %}
+
+    {% if items %}
+    <div class="grid" data-grid>
+      {% for item in items %}
+      <article class="card reveal {% if category and item.category != category %}hide{% endif %}" style="--d:{{ loop.index0 % 4 }}" data-cat="{{ item.category | slug }}">
+        <div class="art art-{{ item.category | slug }}">
+          {{ cat_icon(item.category, 96) }}
+          <span class="badge {{ item.status }}">{{ item.status }}</span>
+          {% if item.high_value %}<span class="badge hv">Approval</span>{% endif %}
+        </div>
+        <div class="card-body">
+          <div class="card-cat">{{ item.category }}</div>
+          <h3><a href="/equipment/{{ item.id }}">{{ item.name }}</a></h3>
+          <div class="card-meta">{{ icon("map-pin", 15) }} {{ item.location or "Lab" }}</div>
+        </div>
+        <a class="add" href="/equipment/{{ item.id }}" tabindex="-1">Check availability {{ icon("arrow-right", 18, "arr") }}</a>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">{{ icon("search", 40) }}<h3>No equipment matches “{{ q }}”</h3><p>Try another word, or browse everything.</p><a class="btn btn-line" href="/equipment#collection">Show all equipment</a></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="sec spotlight">
+  <div class="wrap">
+    <div class="sec-head"><h2 class="reveal">How LabLend works</h2><p class="reveal" style="--d:1;color:#bdbdbd">Three steps, and every instrument stays accounted for.</p></div>
+    <div class="steps">
+      <div class="step"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="ln" cx="21" cy="21" r="13"/><path class="ln" d="M31 31l11 11"/></svg><h3>Find</h3><p>Search by name or category and check any time slot. Conflicts are shown instantly.</p></div>
+      <div class="step"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="ln" x="6" y="9" width="36" height="33"/><path class="ln" d="M6 19h36M16 4v9M32 4v9M15 29l6 6 12-12"/></svg><h3>Book</h3><p>Normal items are confirmed at once; high-value instruments wait for a technician's approval.</p></div>
+      <div class="step"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="ln" d="M4 15h10l4-6h12l4 6h10v26H4z"/><circle class="ln" cx="24" cy="27" r="8"/></svg><h3>Return</h3><p>Scan the QR label, upload a condition photo, and the item's history gains a new version.</p></div>
+    </div>
+  </div>
+</section>
 {% endblock %}

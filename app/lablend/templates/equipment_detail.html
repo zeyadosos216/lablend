@@ -1,92 +1,88 @@
 {% extends "base.html" %}
 {% block title %}{{ item.name }}{% endblock %}
 {% block content %}
-<a class="back" href="/equipment">{{ icon("arrow-left", 16) }} All equipment</a>
-<div class="two-col">
-  <section class="card">
-    <div class="detail-head">
-      <span class="cat big cat-{{ item.category | slug }}">{{ cat_icon(item.category, 30) }}</span>
-      <div>
-        <h1>{{ item.name }}</h1>
-        <div class="facts">
-          <span class="meta">{{ icon("box", 15) }} {{ item.category | capitalize }}</span>
-          <span class="meta">{{ icon("map-pin", 15) }} {{ item.location or "Lab" }}</span>
+<section class="pdp">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/equipment">Equipment</a></li><li><a href="/equipment?category={{ item.category | urlencode }}#collection">{{ item.category | capitalize }}</a></li><li aria-current="page">{{ item.name }}</li></ol></nav>
+    <div class="pdp-grid">
+      <div class="pdp-media">
+        <div class="art art-{{ item.category | slug }} reveal">
+          {{ cat_icon(item.category, 160) }}
           <span class="badge {{ item.status }}">{{ item.status }}</span>
+          {% if item.high_value %}<span class="badge hv">Approval</span>{% endif %}
+        </div>
+        <div class="qr-box reveal" style="--d:1">
+          <img src="/equipment/{{ item.id }}/qr.svg" alt="QR code linking to this item" width="112" height="112">
+          <div><b>QR label</b><p>Scan to open this page. Print it and stick it on the instrument.</p>
+            <button type="button" class="btn btn-line btn-sm no-print" data-print>{{ icon("printer", 16) }} Print label</button></div>
         </div>
       </div>
-    </div>
-    <p>{{ item.description }}</p>
-    {% if item.high_value %}
-    <div class="notice warn">{{ icon("shield", 20) }}<div><strong>High-value item.</strong> Bookings wait for a technician's approval.</div></div>
-    {% endif %}
 
-    <h2>{{ icon("calendar", 20) }} Check a time slot</h2>
-    <form method="get" action="/equipment/{{ item.id }}" class="row" data-no-loading>
-      <label>From <input type="datetime-local" name="start" value="{{ start }}" required></label>
-      <label>To <input type="datetime-local" name="end" value="{{ end }}" required></label>
-      <button>{{ icon("search", 16) }} Check</button>
-    </form>
+      <div class="pdp-info">
+        <div class="pdp-cat rise" style="--d:0">{{ item.category }}</div>
+        <h1 class="rise" style="--d:1">{{ item.name }}</h1>
+        <p class="pdp-sum rise" style="--d:2">{{ item.description }}</p>
+        <div class="spec rise" style="--d:3">
+          <span>{{ icon("map-pin", 17) }} {{ item.location or "Lab" }}</span>
+          <span>{{ icon("clock", 17) }} Up to 8 hours per booking</span>
+          <span>{{ icon("shield", 17) }} {{ "Technician approval" if item.high_value else "Instant confirmation" }}</span>
+        </div>
 
-    {% if availability %}
-      {% if availability.available %}
-      <div class="result ok">
-        <span class="big-ico">{{ icon("check", 24) }}</span>
-        <div><strong>Available</strong><span class="muted">{{ start | local_dt }} → {{ end | local_dt("%H:%M" if start[:10] == end[:10] else "%a %d %b, %H:%M") }}</span></div>
-      </div>
-      <form method="post" action="/equipment/{{ item.id }}/book" class="stack">
-        <input type="hidden" name="start" value="{{ start }}">
-        <input type="hidden" name="end" value="{{ end }}">
-        <label>Purpose (optional) <input name="purpose" maxlength="200" placeholder="e.g. Signals lab assignment"></label>
-        <button class="primary">{{ icon("check", 18) }} {% if item.high_value and not user.is_technician %}Request booking{% else %}Book this slot{% endif %}</button>
-      </form>
-      {% else %}
-      <div class="result no">
-        <span class="big-ico">{{ icon("x", 24) }}</span>
-        <div>
-          <strong>Not available</strong><span class="muted">{{ availability.reason | capitalize }}.</span>
-          {% if availability.conflicts %}
-          <ul class="timeline">
-            {% for b in availability.conflicts %}<li>{{ icon("clock", 14) }} Booked {{ b.start_at | dt }} – {{ b.end_at | dt("%H:%M") }}</li>{% endfor %}
-          </ul>
+        <div class="rise" style="--d:4">
+          <div class="legend">Check a time slot</div>
+          <form method="get" action="/equipment/{{ item.id }}" class="slot" data-no-loading>
+            <label class="field">From <input type="datetime-local" name="start" value="{{ start }}" required></label>
+            <label class="field">To <input type="datetime-local" name="end" value="{{ end }}" required></label>
+            <button class="btn btn-line">Check</button>
+          </form>
+
+          {% if availability %}
+            {% if availability.available %}
+            <div class="result">{{ tick(True) }}<div><strong>Available</strong><span>{{ start | local_dt }} → {{ end | local_dt("%H:%M" if start[:10] == end[:10] else "%a %d %b, %H:%M") }}</span></div></div>
+            <form method="post" action="/equipment/{{ item.id }}/book" class="form-grid">
+              <input type="hidden" name="start" value="{{ start }}">
+              <input type="hidden" name="end" value="{{ end }}">
+              <label class="field"><span>Purpose <small>(optional)</small></span><input name="purpose" maxlength="200" placeholder="e.g. Signals lab assignment"></label>
+              <button class="btn btn-dark btn-block">{% if item.high_value and not user.is_technician %}Request booking{% else %}Book this slot{% endif %} {{ icon("arrow-right", 18, "arr") }}</button>
+            </form>
+            {% else %}
+            <div class="result no">{{ tick(False) }}<div><strong>Not available</strong><span>{{ availability.reason | capitalize }}.</span>
+              {% if availability.conflicts %}<ul class="conflicts">{% for b in availability.conflicts %}<li>{{ icon("clock", 14) }} Booked {{ b.start_at | dt }} – {{ b.end_at | dt("%H:%M") }}</li>{% endfor %}</ul>{% endif %}
+            </div></div>
+            <form method="post" action="/equipment/{{ item.id }}/waitlist">
+              <input type="hidden" name="start" value="{{ start }}">
+              <input type="hidden" name="end" value="{{ end }}">
+              <button class="btn btn-line btn-block">{{ icon("bell", 17) }} Join the waitlist for this slot</button>
+            </form>
+            {% endif %}
           {% endif %}
         </div>
       </div>
-      <form method="post" action="/equipment/{{ item.id }}/waitlist">
-        <input type="hidden" name="start" value="{{ start }}">
-        <input type="hidden" name="end" value="{{ end }}">
-        <button>{{ icon("bell", 17) }} Join the waitlist for this slot</button>
-      </form>
-      {% endif %}
-    {% endif %}
-  </section>
-
-  <aside class="card qr-card">
-    <h2 style="justify-content:center">{{ icon("qr", 20) }} QR label</h2>
-    <div class="qr-frame"><img src="/equipment/{{ item.id }}/qr.svg" alt="QR code linking to this item" width="170" height="170"></div>
-    <p class="muted"><small>Scan to open this page. Print it and stick it on the item.</small></p>
-    <button type="button" class="no-print" data-print>{{ icon("printer", 17) }} Print label</button>
-  </aside>
-</div>
-
-<section class="card">
-  <h2>{{ icon("history", 20) }} Condition history</h2>
-  <p class="muted">Every return uploads a new photo. Storage versioning keeps all earlier photos, newest first.</p>
-  {% if history %}
-  <div class="history stagger">
-    {% for h in history %}
-    <figure>
-      <a class="ph" href="{{ h.url }}" target="_blank" rel="noopener"><img src="{{ h.url }}" alt="Condition photo from {{ h.uploaded_at | dt }}" loading="lazy"></a>
-      <figcaption>
-        <strong>{{ h.uploaded_at | dt }}</strong> {% if loop.first %}<span class="badge available plain">latest</span>{% endif %}<br>
-        {% if h.returned_by %}<span class="muted">Returned by {{ h.returned_by }} · #{{ h.booking_id }}</span>{% endif %}
-        {% if h.note %}<br><em>“{{ h.note }}”</em>{% endif %}
-        <br><small class="muted">version {{ h.version_id[:12] }}</small>
-      </figcaption>
-    </figure>
-    {% endfor %}
+    </div>
   </div>
-  {% else %}
-  <div class="empty">{{ icon("camera", 40) }}<p>No condition photos yet. The first return will start the history.</p></div>
-  {% endif %}
+</section>
+
+<section class="sec sec-soft">
+  <div class="wrap">
+    <div class="sec-head"><div><h2 class="reveal">Condition history</h2><p class="reveal" style="--d:1">Every return uploads a new photo. Storage versioning keeps every earlier one, newest first.</p></div>
+      <span class="count reveal">{{ history | length }} version{{ "" if history | length == 1 else "s" }}</span></div>
+    {% if history %}
+    <div class="history">
+      {% for h in history %}
+      <figure class="shot reveal" style="--d:{{ loop.index0 % 4 }}">
+        <a href="{{ h.url }}" target="_blank" rel="noopener"><img src="{{ h.url }}" alt="Condition photo from {{ h.uploaded_at | dt }}" loading="lazy"></a>
+        <figcaption>
+          <b>{{ h.uploaded_at | dt("%d %b %Y, %H:%M") }} {% if loop.first %}<span class="badge available">Latest</span>{% endif %}</b>
+          {% if h.returned_by %}<span>Returned by {{ h.returned_by }} · #{{ h.booking_id }}</span>{% endif %}
+          {% if h.note %}<em>“{{ h.note }}”</em>{% endif %}
+          <span>Version {{ h.version_id[:12] }}</span>
+        </figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty" style="background:#fff">{{ icon("camera", 40) }}<h3>No condition photos yet</h3><p>The first return will start this instrument's history.</p></div>
+    {% endif %}
+  </div>
 </section>
 {% endblock %}

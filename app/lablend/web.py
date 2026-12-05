@@ -48,6 +48,8 @@ _icons = templates.env.get_template("_icons.html").module
 templates.env.globals["icon"] = _icons.icon
 templates.env.globals["cat_icon"] = _icons.cat_icon
 templates.env.globals["brand_mark"] = _icons.brand_mark
+templates.env.globals["tick"] = _icons.tick
+templates.env.globals["CATEGORY_ICONS"] = ("oscilloscope", "microcontroller", "multimeter", "soldering", "power supply", "signal generator")
 
 
 # --------------------------------------------------------------------------- helpers
@@ -150,7 +152,8 @@ def register(request: Request, email: str = Form(...), full_name: str = Form(...
 @router.get("/equipment")
 def equipment_list(request: Request, q: str = "", category: str = "",
                    user: User = Depends(login_required), db: Session = Depends(get_db)):
-    items = services.search_equipment(db, q or None, category or None)
+    # All categories are sent; the category tabs filter in the browser (category= preselects a tab).
+    items = services.search_equipment(db, q or None, None)
     return render(request, "equipment_list.html", user, items=items, q=q, category=category,
                   categories=services.list_categories(db))
 

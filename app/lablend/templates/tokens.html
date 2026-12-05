@@ -1,61 +1,55 @@
 {% extends "base.html" %}
 {% block title %}API tokens{% endblock %}
 {% block content %}
-<div class="page-head">
-  <div>
-    <h1>API tokens</h1>
-    <p class="muted" style="margin:0;max-width:680px">Tokens let scripts and AI assistants act as you through the API with the header
-      <code>Authorization: Bearer &lt;token&gt;</code>. A <b>read</b> token can only look things up; a <b>write</b> token can also book, cancel and return.</p>
+<section class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/equipment">Equipment</a></li><li aria-current="page">API tokens</li></ol></nav>
+    <h1 class="rise" style="--d:0">API tokens</h1>
+    <p class="lead rise" style="--d:1">Let scripts and AI assistants act as you through the API with <code>Authorization: Bearer &lt;token&gt;</code>. A <b>read</b> token can only look things up; a <b>write</b> token can also book, cancel and return.</p>
   </div>
-</div>
-
-{% if new_token %}
-<div class="notice success">{{ icon("key", 20) }}
-  <div style="flex:1">
-    <strong>Copy your new token now — it will not be shown again.</strong>
-    <div class="token-reveal">
-      <code id="new-token">{{ new_token }}</code>
-      <button type="button" class="small" data-copy="#new-token">{{ icon("copy", 15) }} <span>Copy</span></button>
-    </div>
-  </div>
-</div>
-{% endif %}
-
-<section class="card">
-  <h2>{{ icon("plus", 20) }} Create a token</h2>
-  <form method="post" action="/tokens" class="row">
-    <label>Name <input name="name" required maxlength="60" placeholder="e.g. Claude connector"></label>
-    <label>Scope
-      <select name="scope">
-        <option value="read">read (recommended for demos)</option>
-        <option value="write">write</option>
-      </select>
-    </label>
-    <button class="primary">{{ icon("key", 17) }} Create token</button>
-  </form>
 </section>
 
-<section class="card">
-  <h2>{{ icon("list", 20) }} Your tokens</h2>
-  {% if tokens %}
-  <div class="table-wrap">
-  <table>
-    <thead><tr><th>Name</th><th>Starts with</th><th>Scope</th><th>Created</th><th>Last used</th><th></th></tr></thead>
-    <tbody class="stagger">
-    {% for t in tokens %}
-    <tr {% if t.revoked_at %}class="revoked"{% endif %}>
-      <td>{{ t.name }}</td><td><code>{{ t.prefix }}…</code></td>
-      <td><span class="badge {{ 'approved' if t.scope == 'read' else 'pending' }} plain">{{ t.scope }}</span></td>
-      <td>{{ t.created_at | dt }}</td><td>{{ t.last_used_at | dt if t.last_used_at else "never" }}</td>
-      <td>
-        {% if t.revoked_at %}<span class="badge cancelled">revoked</span>
-        {% else %}<form method="post" action="/tokens/{{ t.id }}/revoke"><button class="small danger">Revoke</button></form>{% endif %}
-      </td>
-    </tr>
-    {% endfor %}
-    </tbody>
-  </table>
+<section class="sec-tight">
+  <div class="wrap">
+    {% if new_token %}
+    <div class="note ok">{{ icon("key", 20) }}
+      <div style="flex:1"><strong>Copy your new token now. It will not be shown again.</strong>
+        <div class="token-reveal"><code id="new-token">{{ new_token }}</code>
+          <button type="button" class="btn btn-dark btn-sm" data-copy="#new-token">{{ icon("copy", 15) }} <span>Copy</span></button></div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="panel reveal">
+      <div class="panel-head"><div><h2>Create a token</h2><p>Only a hash of the token is stored, so it can be revoked but never read back.</p></div></div>
+      <form method="post" action="/tokens" class="row-form">
+        <label class="field">Name <input name="name" required maxlength="60" placeholder="e.g. Claude connector"></label>
+        <label class="field" style="max-width:260px">Scope
+          <select name="scope"><option value="read">Read only (recommended)</option><option value="write">Read and write</option></select>
+        </label>
+        <button class="btn btn-dark">Create token {{ icon("arrow-right", 18, "arr") }}</button>
+      </form>
+    </div>
+
+    <div class="panel reveal">
+      <div class="panel-head"><div><h2>Your tokens</h2></div><span class="count">{{ tokens | length }}</span></div>
+      {% if tokens %}
+      <div class="table-wrap"><table class="tbl">
+        <thead><tr><th>Name</th><th>Starts with</th><th>Scope</th><th>Created</th><th>Last used</th><th></th></tr></thead>
+        <tbody>
+        {% for t in tokens %}
+        <tr {% if t.revoked_at %}class="revoked"{% endif %}>
+          <td>{{ t.name }}</td><td><code>{{ t.prefix }}…</code></td>
+          <td><span class="badge {{ t.scope }}">{{ t.scope }}</span></td>
+          <td>{{ t.created_at | dt("%d %b %Y") }}</td><td class="mut">{{ t.last_used_at | dt("%d %b, %H:%M") if t.last_used_at else "Never" }}</td>
+          <td class="acts">{% if t.revoked_at %}<span class="badge cancelled">Revoked</span>
+            {% else %}<form method="post" action="/tokens/{{ t.id }}/revoke"><button class="btn btn-danger btn-sm">Revoke</button></form>{% endif %}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}<p class="mut">No tokens yet.</p>{% endif %}
+    </div>
   </div>
-  {% else %}<div class="empty">{{ icon("key", 36) }}<p>No tokens yet.</p></div>{% endif %}
 </section>
 {% endblock %}

@@ -1,0 +1,98 @@
+"""Generates the isometric line drawing of a lab bench used on the LabLend home page.
+
+Each shape gets class "d" (stroke draws itself, then fills) or "fd" (fades in) and a
+--i index for staggered animation, in the same style as the Architex hero villa.
+Output: app/lablend/templates/_hero_art.html
+
+    python scripts/design/hero_art.py
+"""
+import math
+from pathlib import Path
+
+COS, SIN = math.cos(math.radians(30)), 0.5
+INK = "#161616"
+shapes: list[str] = []
+
+
+def p(x, y, z):
+    return ((x - y) * COS, (x + y) * SIN - z)
+
+
+def pts(points):
+    return " ".join(f"{a:.1f},{b:.1f}" for a, b in (p(*q) for q in points))
+
+
+def poly(points, fill, width=1.1, fade=False):
+    cls = "fd" if fade else "d"
+    extra = "" if fade else ' pathLength="1"'
+    stroke = ' fill-opacity=".07"' if fade else f' stroke="{INK}" stroke-width="{width}" stroke-linejoin="round"'
+    shapes.append(f'<polygon{extra} class="{cls}" style="--i:{{i}}" points="{pts(points)}" fill="{fill}"{stroke}/>')
+
+
+def line(points, width=1.2, color=INK):
+    d = "M" + " L".join(f"{a:.1f},{b:.1f}" for a, b in (p(*q) for q in points))
+    shapes.append(f'<path pathLength="1" class="d" style="--i:{{i}}" d="{d}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+def box(x0, x1, y0, y1, z0, z1, top="#f4f4f1", left="#e7e7e4", right="#c9c9c5", width=1.2):
+    poly([(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], left, width)     # front-left face (y = y1)
+    poly([(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)], right, width)    # front-right face (x = x1)
+    poly([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], top, width)      # top
+
+
+def circle_on_front(x, y, z, r, fill):
+    cx, cy = p(x, y, z)
+    shapes.append(f'<ellipse pathLength="1" class="d" style="--i:{{i}}" cx="{cx:.1f}" cy="{cy:.1f}" rx="{r * 0.95:.1f}" ry="{r:.1f}" fill="{fill}" stroke="{INK}" stroke-width="1"/>')
+
+
+# --- scene -----------------------------------------------------------------------------
+poly([(-70, -60, 0), (420, -60, 0), (420, 250, 0), (-70, 250, 0)], "#e0e6d9")          # floor plate
+poly([(20, 40, 0), (330, 40, 0), (330, 190, 0), (20, 190, 0)], "#000", fade=True)       # bench shadow
+for lx, ly in [(8, 8), (300, 8), (8, 150), (300, 150)]:                                  # legs
+    box(lx, lx + 12, ly, ly + 12, 0, 88, width=1)
+box(0, 320, 0, 170, 88, 98, top="#efeeea")                                               # bench top
+
+# oscilloscope (back left)
+box(20, 150, 20, 95, 98, 182)
+poly([(32, 95, 112), (104, 95, 112), (104, 95, 170), (32, 95, 170)], "#a3d2de")          # screen
+wave = [(x, 95, 141 + 17 * math.sin((x - 34) / 70 * 2 * math.pi * 1.5)) for x in range(34, 103, 3)]
+line(wave, width=1.6, color="#1f5f73")
+for kz in (160, 140, 120):
+    circle_on_front(118, 95, kz, 5, "#efeeea")
+    circle_on_front(136, 95, kz, 5, "#efeeea")
+box(30, 140, 30, 90, 182, 186, top="#e7e7e4", width=0.8)                                 # handle strip
+
+# microcontroller board + chip + headers (front middle)
+box(150, 245, 105, 160, 98, 102, top="#c6d3bb", width=1)
+box(180, 212, 118, 146, 102, 108, top="#3a3a3a", left="#2a2a2a", right="#202020", width=0.8)
+for hx in range(158, 240, 9):
+    box(hx, hx + 4, 150, 154, 102, 108, top="#d9a441", left="#b8862e", right="#9c7024", width=0.5)
+line([(140, 95, 104), (160, 112, 103), (175, 125, 102)], width=1.4)                      # probe cable
+
+# multimeter (right, standing)
+box(262, 300, 70, 92, 98, 178, top="#f0c24a", left="#e8b730", right="#c99a1f")
+poly([(268, 92, 150), (294, 92, 150), (294, 92, 170), (268, 92, 170)], "#b9dde6")        # display
+circle_on_front(281, 92, 125, 10, "#efeeea")
+line([(281, 92, 125), (287, 92, 131)], width=1.2)
+line([(270, 92, 102), (250, 130, 99), (228, 150, 104)], width=1.3, color="#b42318")      # red lead
+line([(292, 92, 102), (280, 140, 99), (238, 150, 104)], width=1.3)                       # black lead
+
+# QR label on the bench edge
+qx, qy, qz = 60, 170, 92
+poly([(qx, qy, qz - 2), (qx + 22, qy, qz - 2), (qx + 22, qy, qz + 6), (qx, qy, qz + 6)], "#ffffff", width=0.8)
+
+# --- output ------------------------------------------------------------------------------
+xs, ys = [], []
+for x in (-70, 420):
+    for y in (-60, 250):
+        for z in (0, 190):
+            a, b = p(x, y, z); xs.append(a); ys.append(b)
+pad = 20
+minx, miny = min(xs) - pad, min(ys) - pad
+w, h = max(xs) - minx + pad, max(ys) - miny + pad
+body = "\n".join(s.replace("{i}", str(i)) for i, s in enumerate(shapes))
+svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{minx:.0f} {miny:.0f} {w:.0f} {h:.0f}" class="villa" role="img" '
+       f'aria-label="Line drawing of a lab bench with an oscilloscope, a microcontroller board and a multimeter">\n{body}\n</svg>\n')
+out = Path(__file__).resolve().parents[2] / "app" / "lablend" / "templates" / "_hero_art.html"
+out.write_text("{#- Generated by scripts/design/hero_art.py - do not edit by hand. -#}\n" + svg, encoding="utf-8")
+print(f"wrote {out} ({len(shapes)} shapes)")

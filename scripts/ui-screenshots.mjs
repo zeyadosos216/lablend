@@ -74,6 +74,9 @@ async function viewport(width, height, mobile = false) {
 async function shot(name, { full = true, width = 1366, height = 860 } = {}) {
   await viewport(width, height, width < 600);
   if (full) {
+    // Show everything that would appear while scrolling (scroll reveals, drawn icons).
+    await evaluate(`document.querySelectorAll(".reveal,.step,.art").forEach(e => e.classList.add("in"))`);
+    await sleep(1800);
     const { cssContentSize } = await send("Page.getLayoutMetrics");
     await viewport(width, Math.ceil(Math.max(height, cssContentSize.height)), width < 600);
     await sleep(250);
@@ -99,7 +102,7 @@ try {
   await send("Page.enable"); await send("Runtime.enable"); await send("Network.enable");
   await viewport(1366, 860);
 
-  await go("/login");
+  await go("/login", 4200);
   await shot("01-login", { full: false });
 
   await login("nour@lablend.test");
@@ -108,18 +111,18 @@ try {
   await shot("02b-equipment-list-mobile", { width: 390, height: 844 });
 
   await go("/equipment?q=oscilloscope", 300);
-  const scope = await evaluate(`document.querySelector("a.item")?.getAttribute("href")`);
+  const scope = await evaluate(`document.querySelector(".card:not(.hide) h3 a")?.getAttribute("href")`);
   const tomorrow = await evaluate(`(() => { const d = new Date(Date.now() + 864e5); return d.toISOString().slice(0, 10); })()`);
   await go(`${scope}?start=${tomorrow}T10:00&end=${tomorrow}T12:00`);
   await shot("03-detail-unavailable");
 
   await go("/equipment?q=arduino", 300);
-  const kit = await evaluate(`document.querySelector("a.item")?.getAttribute("href")`);
+  const kit = await evaluate(`document.querySelector(".card:not(.hide) h3 a")?.getAttribute("href")`);
   await go(kit, 2000);
   await shot("04-detail-available-history");
 
   await go("/bookings");
-  await evaluate(`document.querySelector("details.return-panel")?.setAttribute("open", "")`);
+  await evaluate(`(() => { const d = document.querySelector("details.return-panel"); if (d) { d.open = true; d.classList.add("opened"); } })()`);
   await sleep(500);
   await shot("05-my-bookings");
 

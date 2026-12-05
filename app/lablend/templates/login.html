@@ -1,14 +1,15 @@
 {% extends "_auth.html" %}
 {% block title %}Log in{% endblock %}
 {% block auth_form %}
+<a class="logo" href="/login">{{ brand_mark() }}LABLEND</a>
 <h2>Welcome back</h2>
-<p class="muted">Log in to book and return lab equipment.</p>
-<form method="post" action="/login" class="stack" style="margin-top:1.5rem">
+<p class="mut">Log in to book and return lab equipment.</p>
+<form method="post" action="/login" class="form-grid">
   <input type="hidden" name="next" value="{{ next }}">
-  <label>Email <input type="email" name="email" required autofocus maxlength="254" autocomplete="username" placeholder="you@university.edu"></label>
-  <label>Password <input type="password" name="password" required autocomplete="current-password" placeholder="••••••••"></label>
-  <button class="primary block">Log in {{ icon("arrow-right", 18) }}</button>
+  <label class="field">Email <input type="email" name="email" required autofocus maxlength="254" autocomplete="username" placeholder="you@university.edu"></label>
+  <label class="field">Password <input type="password" name="password" required autocomplete="current-password"></label>
+  <button class="btn btn-dark btn-block">Log in {{ icon("arrow-right", 18, "arr") }}</button>
 </form>
-<p class="muted" style="margin-top:1.25rem">No account? <a href="/register">Register as a student</a></p>
-<p class="muted demo-hint">{{ icon("shield", 16) }} Demo accounts: <code>nour@lablend.test</code> (student) · <code>tech@lablend.test</code> (technician)</p>
+<p class="mut" style="margin:18px 0 0">No account? <a class="link" href="/register">Register as a student {{ icon("arrow-right", 16, "arr") }}</a></p>
+<div class="demo">Demo accounts: <code>nour@lablend.test</code> student · <code>tech@lablend.test</code> technician</div>
 {% endblock %}
