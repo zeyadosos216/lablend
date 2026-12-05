@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1004" viewBox="0 0 1280 1004" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <style>.lbl{paint-order:stroke;stroke:#FFFFFF;stroke-width:4px;stroke-linejoin:round}</style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#232F3E"/></marker>
+    <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/></marker>
+    <marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DD344C"/></marker>
+  </defs>
+  <rect width="1280" height="1004" fill="#FFFFFF"/>
+    <text x="20" y="30" font-size="19" font-weight="700" fill="#232F3E" text-anchor="start">LabLend — AWS architecture as deployed and tested</text>
+  <text x="20" y="50" font-size="11.5" font-weight="400" fill="#6B7280" text-anchor="start">Region us-east-1 (AWS Academy Learner Lab) · numbered arrows = data flows ①–⑥ (key below) · red badges A1–A4 = where authentication happens</text>
+  <g transform="translate(0,54)">
+  <rect x="20" y="110" width="180" height="58" rx="8" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.5"/>
+  <text x="110.0" y="138.5" font-size="13" font-weight="700" fill="#232F3E" text-anchor="middle">DuckDNS (DNS)</text>
+  <text x="110.0" y="156.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">lablend.duckdns.org → Elastic IP</text>
+  <rect x="20" y="212" width="180" height="68" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+  <text x="110.0" y="238.0" font-size="13" font-weight="700" fill="#232F3E" text-anchor="middle">Students &amp; Technicians</text>
+  <text x="110.0" y="256.0" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">browser / phone (QR scan)</text>
+  <text x="110.0" y="271.0" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">sign in: session cookie</text>
+  <rect x="20" y="300" width="180" height="90" rx="6" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="110.0" y="329.5" font-size="13" font-weight="700" fill="#232F3E" text-anchor="middle">AI clients (bonus)</text>
+  <text x="110.0" y="347.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">Claude: custom connector</text>
+  <text x="110.0" y="362.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">Codex: MCP client</text>
+  <text x="110.0" y="377.5" font-size="10.5" font-weight="400" fill="#6B7280" text-anchor="middle">Bearer &lt;LabLend API token&gt;</text>
+  <rect x="20" y="420" width="180" height="62" rx="6" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="110.0" y="443.0" font-size="13" font-weight="700" fill="#232F3E" text-anchor="middle">Claude API (Anthropic)</text>
+  <text x="110.0" y="461.0" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">model for the in-app agent</text>
+  <text x="110.0" y="476.0" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">claude-opus-5-5</text>
+  <rect x="20" y="515" width="180" height="62" rx="8" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.5"/>
+  <text x="110.0" y="538.0" font-size="13" font-weight="700" fill="#232F3E" text-anchor="middle">Admin laptop</text>
+  <text x="110.0" y="556.0" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">SSH + AWS CLI scripts</text>
+  <text x="110.0" y="571.0" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">admin IP /32 only</text>
+  <text x="20" y="610" font-size="12" font-weight="700" fill="#232F3E" text-anchor="start">Legend</text>
+  <line x1="20" y1="628" x2="58" y2="628" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="66" y="632" font-size="10.5" font-weight="400" fill="#374151" text-anchor="start">request / data flow</text>
+  <line x1="20" y1="648" x2="58" y2="648" stroke="#6B7280" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrg)"/>
+  <text x="66" y="652" font-size="10.5" font-weight="400" fill="#374151" text-anchor="start">admin / DNS / external API</text>
+  <rect x="20" y="661" width="38" height="15" rx="2" fill="none" stroke="#2E73B8" stroke-width="1.2" stroke-dasharray="5 3"/>
+  <text x="66" y="673" font-size="10.5" font-weight="400" fill="#374151" text-anchor="start">bonus component</text>
+  <rect x="20" y="684" width="26" height="16" rx="8" fill="#B91C35"/>
+  <text x="33" y="695.5" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A1</text>
+  <text x="66" y="696" font-size="10.5" font-weight="400" fill="#374151" text-anchor="start">app: session or API token;</text>
+  <text x="66" y="709" font-size="10.5" font-weight="400" fill="#6B7280" text-anchor="start">role, scope, ownership checks</text>
+  <rect x="20" y="718" width="26" height="16" rx="8" fill="#B91C35"/>
+  <text x="33" y="729.5" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A2</text>
+  <text x="66" y="730" font-size="10.5" font-weight="400" fill="#374151" text-anchor="start">mcp: Bearer token or 401</text>
+  <rect x="20" y="739" width="26" height="16" rx="8" fill="#B91C35"/>
+  <text x="33" y="750.5" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A3</text>
+  <text x="66" y="751" font-size="10.5" font-weight="400" fill="#374151" text-anchor="start">S3: LabRole only; users get</text>
+  <text x="66" y="764" font-size="10.5" font-weight="400" fill="#6B7280" text-anchor="start">5-min presigned URLs</text>
+  <rect x="20" y="773" width="26" height="16" rx="8" fill="#B91C35"/>
+  <text x="33" y="784.5" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A4</text>
+  <text x="66" y="785" font-size="10.5" font-weight="400" fill="#374151" text-anchor="start">SSH key + SG source /32</text>
+  <rect x="230" y="10" width="1030" height="790" rx="10" fill="none" stroke="#232F3E" stroke-width="1.5"/>
+  <text x="246" y="32" font-size="13" font-weight="700" fill="#232F3E" text-anchor="start">AWS Cloud · us-east-1</text>
+  <rect x="300" y="60" width="632" height="720" rx="8" fill="none" stroke="#8C4FFF" stroke-width="1.8"/>
+  <text x="314" y="82" font-size="13" font-weight="700" fill="#8C4FFF" text-anchor="start">VPC lablend-vpc · 10.0.0.0/16</text>
+  <rect x="320" y="96" width="592" height="470" rx="6" fill="#F2F8E6" stroke="#7AA116" stroke-width="1.5"/>
+  <text x="332" y="114" font-size="12" font-weight="700" fill="#4D6B0E" text-anchor="start">Public subnet 10.0.1.0/24 · us-east-1a · route 0.0.0.0/0 → IGW</text>
+  <rect x="338" y="126" width="556" height="338" rx="6" fill="none" stroke="#DD344C" stroke-width="1.5" stroke-dasharray="7 4"/>
+  <text x="372" y="144" font-size="11" font-weight="700" fill="#B91C35" text-anchor="start">Security group lablend-web-sg · in: 443, 80 any · 22 admin /32 only · nothing else</text>
+  <rect x="341" y="132" width="26" height="16" rx="8" fill="#B91C35"/>
+  <text x="354" y="143.5" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A4</text>
+  <rect x="356" y="158" width="520" height="296" rx="6" fill="#FFF5EB" stroke="#ED7100" stroke-width="1.8"/>
+  <text x="370" y="178" font-size="12.5" font-weight="700" fill="#B45309" text-anchor="start">EC2 t3.small · Amazon Linux 2023 · IMDSv2 (hop limit 2) · Docker Compose</text>
+  <rect x="372" y="210" width="140" height="72" rx="6" fill="#FFFFFF" stroke="#2E73B8" stroke-width="1.5"/>
+  <text x="442.0" y="230.5" font-size="13" font-weight="700" fill="#1E3A8A" text-anchor="middle">caddy</text>
+  <text x="442.0" y="248.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">TLS · Let's Encrypt</text>
+  <text x="442.0" y="263.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">/mcp → mcp, else → app</text>
+  <text x="442.0" y="278.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">publishes 80 / 443</text>
+  <rect x="548" y="210" width="150" height="72" rx="6" fill="#FFFFFF" stroke="#2E73B8" stroke-width="1.5"/>
+  <text x="623.0" y="230.5" font-size="13" font-weight="700" fill="#1E3A8A" text-anchor="middle">app (FastAPI)</text>
+  <text x="623.0" y="248.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">UI · REST API /api/v1</text>
+  <text x="623.0" y="263.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">AI agent tool loop</text>
+  <text x="623.0" y="278.5" font-size="10.5" font-weight="400" fill="#B91C35" text-anchor="middle">127.0.0.1:8000 only</text>
+  <rect x="730" y="210" width="130" height="72" rx="6" fill="#FFFFFF" stroke="#2E73B8" stroke-width="1.5"/>
+  <text x="795.0" y="238.0" font-size="13" font-weight="700" fill="#1E3A8A" text-anchor="middle">db</text>
+  <text x="795.0" y="256.0" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">PostgreSQL 16</text>
+  <text x="795.0" y="271.0" font-size="10.5" font-weight="400" fill="#B91C35" text-anchor="middle">no published port</text>
+  <rect x="548" y="320" width="150" height="72" rx="6" fill="#FFFFFF" stroke="#2E73B8" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="623.0" y="340.5" font-size="13" font-weight="700" fill="#1E3A8A" text-anchor="middle">mcp (bonus)</text>
+  <text x="623.0" y="358.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">FastMCP · Streamable HTTP</text>
+  <text x="623.0" y="373.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">9 tools (6 read, 3 write)</text>
+  <text x="623.0" y="388.5" font-size="10.5" font-weight="400" fill="#B91C35" text-anchor="middle">127.0.0.1:8001 only</text>
+  <rect x="730" y="320" width="130" height="72" rx="6" fill="#FFFFFF" stroke="#2E73B8" stroke-width="1.5"/>
+  <text x="795.0" y="340.5" font-size="13" font-weight="700" fill="#1E3A8A" text-anchor="middle">backup</text>
+  <text x="795.0" y="358.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">pg_dump every 24 h</text>
+  <text x="795.0" y="373.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">+ after each start</text>
+  <text x="795.0" y="388.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">verified, → S3</text>
+  <text x="372" y="440" font-size="10.5" font-weight="400" fill="#6B7280" text-anchor="start" font-style="italic">Compose network lablend-net: containers reach each other by service name (app, db, mcp)</text>
+  <rect x="671" y="204" width="26" height="16" rx="8" fill="#B91C35"/>
+  <text x="684" y="215.5" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A1</text>
+  <rect x="671" y="314" width="26" height="16" rx="8" fill="#B91C35"/>
+  <text x="684" y="325.5" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A2</text>
+  <path d="M512,246 H546" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+  <circle cx="529" cy="236" r="8" fill="#232F3E"/>
+  <text x="529" y="239.5" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <path d="M698,246 H728" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+  <path d="M442,282 V356 H546" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="450" y="350" font-size="10" font-weight="400" fill="#374151" text-anchor="start" class="lbl">/mcp</text>
+  <circle cx="442" cy="318" r="8" fill="#232F3E"/>
+  <text x="442" y="321.5" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+  <path d="M623,320 V284" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="629" y="306" font-size="9.5" font-weight="400" fill="#374151" text-anchor="start" class="lbl">REST with the caller's token</text>
+  <path d="M795,320 V284" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+  <path d="M860,240 H868 V490" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="808" y="484" font-size="10" font-weight="400" fill="#374151" text-anchor="start" class="lbl">bind mount</text>
+  <rect x="560" y="490" width="330" height="62" rx="8" fill="#FFF5EB" stroke="#ED7100" stroke-width="1.5"/>
+  <text x="725.0" y="513.0" font-size="13" font-weight="700" fill="#B45309" text-anchor="middle">Amazon EBS gp3 10 GiB → /data</text>
+  <text x="725.0" y="531.0" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">Postgres files · Caddy certificates</text>
+  <text x="725.0" y="546.0" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">separate volume, DeleteOnTermination = false</text>
+  <text x="332" y="520" font-size="10.5" font-weight="400" fill="#6B7280" text-anchor="start">root volume:</text>
+  <text x="332" y="534" font-size="10.5" font-weight="400" fill="#6B7280" text-anchor="start">gp3 8 GiB (OS + images)</text>
+  <rect x="240" y="224" width="44" height="44" rx="4" fill="#8C4FFF" stroke="#8C4FFF" stroke-width="1"/>
+  <text x="262" y="250" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">IGW</text>
+  <text x="238" y="210" font-size="9.5" font-weight="400" fill="#5B21B6" text-anchor="start" class="lbl">Elastic IP</text>
+  <text x="238" y="198" font-size="9.5" font-weight="400" fill="#5B21B6" text-anchor="start" class="lbl">54.225.66.187</text>
+  <rect x="320" y="590" width="592" height="170" rx="6" fill="#EAF3FB" stroke="#147EBA" stroke-width="1.5" stroke-dasharray="7 4"/>
+  <text x="332" y="610" font-size="12" font-weight="700" fill="#0B5A8A" text-anchor="start">Private subnet 10.0.2.0/24 · us-east-1a · local route only (no IGW, no NAT Gateway)</text>
+  <text x="616" y="652" font-size="11.5" font-weight="400" fill="#374151" text-anchor="middle">Created and documented as the internal tier; nothing runs here yet.</text>
+  <text x="616" y="672" font-size="11.5" font-weight="400" fill="#374151" text-anchor="middle">Next step for a production version: move PostgreSQL to RDS or a</text>
+  <text x="616" y="690" font-size="11.5" font-weight="400" fill="#374151" text-anchor="middle">second EC2 instance here, reachable only from lablend-web-sg.</text>
+  <text x="616" y="716" font-size="11.5" font-weight="400" fill="#6B7280" text-anchor="middle">No NAT Gateway: nothing needs outbound access (saves ≈ $33/month).</text>
+  <rect x="960" y="96" width="280" height="150" rx="8" fill="#F2F8E6" stroke="#7AA116" stroke-width="1.5"/>
+  <text x="1100.0" y="140.5" font-size="13" font-weight="700" fill="#4D6B0E" text-anchor="middle">Amazon S3 bucket</text>
+  <text x="1100.0" y="158.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">lablend-photos-&lt;account-id&gt;</text>
+  <text x="1100.0" y="173.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">Block Public Access · Versioning · SSE-S3</text>
+  <text x="1100.0" y="188.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">bucket policy: HTTPS only</text>
+  <text x="1100.0" y="203.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">equipment/&lt;id&gt;/condition: photo versions</text>
+  <text x="1100.0" y="218.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">reports/ (expire 30 d) · backups/ (14 d)</text>
+  <rect x="963" y="98" width="26" height="16" rx="8" fill="#B91C35"/>
+  <text x="976" y="109.5" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A3</text>
+  <rect x="960" y="284" width="280" height="80" rx="8" fill="#FDECEF" stroke="#DD344C" stroke-width="1.5"/>
+  <text x="1100.0" y="308.5" font-size="13" font-weight="700" fill="#B91C35" text-anchor="middle">IAM · LabInstanceProfile (LabRole)</text>
+  <text x="1100.0" y="326.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">temporary credentials via IMDSv2</text>
+  <text x="1100.0" y="341.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">no access keys in code, image or Git</text>
+  <text x="1100.0" y="356.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">least privilege: iam:CreateUser denied</text>
+  <rect x="960" y="400" width="280" height="62" rx="8" fill="#FFF5EB" stroke="#ED7100" stroke-width="1.5"/>
+  <text x="1100.0" y="423.0" font-size="13" font-weight="700" fill="#B45309" text-anchor="middle">EBS snapshots</text>
+  <text x="1100.0" y="441.0" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">incremental · restored to a new volume</text>
+  <text x="1100.0" y="456.0" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">and checked (data identical)</text>
+  <rect x="960" y="498" width="280" height="80" rx="8" fill="#FCE7F3" stroke="#BE185D" stroke-width="1.5"/>
+  <text x="1100.0" y="522.5" font-size="13" font-weight="700" fill="#9D174D" text-anchor="middle">Monitoring &amp; logs</text>
+  <text x="1100.0" y="540.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">EC2 status checks · CloudWatch metrics</text>
+  <text x="1100.0" y="555.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">container health checks + restart policy</text>
+  <text x="1100.0" y="570.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">Caddy JSON access logs · docker logs</text>
+  <path d="M200,246 H238" fill="none" stroke="#232F3E" stroke-width="1.8" marker-end="url(#arr)"/>
+  <circle cx="219" cy="262" r="8" fill="#232F3E"/>
+  <text x="219" y="265.5" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <path d="M284,246 H370" fill="none" stroke="#232F3E" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="300" y="240" font-size="10" font-weight="400" fill="#374151" text-anchor="start" class="lbl">:443</text>
+  <path d="M110,210 V170" fill="none" stroke="#6B7280" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrg)"/>
+  <text x="116" y="196" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start" class="lbl">DNS lookup</text>
+  <path d="M200,345 H252 V270" fill="none" stroke="#6B7280" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrg)"/>
+  <circle cx="226" cy="345" r="8" fill="#232F3E"/>
+  <text x="226" y="348.5" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+  <path d="M262,270 V451 H202" fill="none" stroke="#6B7280" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrg)"/>
+  <circle cx="262" cy="400" r="8" fill="#232F3E"/>
+  <text x="262" y="403.5" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+  <text x="268" y="440" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start" class="lbl">HTTPS out</text>
+  <path d="M200,546 H274 V270" fill="none" stroke="#6B7280" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrg)"/>
+  <text x="206" y="540" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start" class="lbl">SSH :22</text>
+  <path d="M876,184 H958" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+  <circle cx="890" cy="196" r="8" fill="#232F3E"/>
+  <text x="890" y="199.5" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+  <text x="902" y="178" font-size="9.5" font-weight="400" fill="#374151" text-anchor="start" class="lbl">put / get</text>
+  <path d="M860,372 H940 V236 H958" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+  <circle cx="940" cy="300" r="8" fill="#232F3E"/>
+  <text x="940" y="303.5" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+  <path d="M958,324 H878" fill="none" stroke="#DD344C" stroke-width="1.6" marker-end="url(#arrr)"/>
+  <text x="884" y="318" font-size="10" font-weight="400" fill="#B91C35" text-anchor="start" class="lbl">role</text>
+  <path d="M890,521 H930 V431 H958" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="896" y="514" font-size="9.5" font-weight="400" fill="#374151" text-anchor="start" class="lbl">snapshot</text>
+  <path d="M1100,96 V48 H215 V224 H202" fill="none" stroke="#7AA116" stroke-width="1.6" marker-end="url(#arrg)"/>
+  <circle cx="660" cy="48" r="8" fill="#232F3E"/>
+  <text x="660" y="51.5" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+  <text x="678" y="44" font-size="10" font-weight="400" fill="#4D6B0E" text-anchor="start" class="lbl">download straight from S3 with a 5-minute presigned URL (HTTPS)</text>
+  </g>
+  <rect x="20" y="874" width="1240" height="116" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+  <text x="36" y="898" font-size="12.5" font-weight="700" fill="#232F3E" text-anchor="start">Data flows</text>
+  <circle cx="46" cy="920" r="8" fill="#232F3E"/>
+  <text x="46" y="923.5" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <text x="62" y="924" font-size="11" font-weight="400" fill="#374151" text-anchor="start">User → HTTPS :443 → Caddy → app → PostgreSQL: search, book, approve, return (A1)</text>
+  <circle cx="46" cy="944" r="8" fill="#232F3E"/>
+  <text x="46" y="947.5" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+  <text x="62" y="948" font-size="11" font-weight="400" fill="#374151" text-anchor="start">app → S3 with the instance role: condition photos (one versioned object per item), CSV reports (A3)</text>
+  <circle cx="46" cy="968" r="8" fill="#232F3E"/>
+  <text x="46" y="971.5" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+  <text x="62" y="972" font-size="11" font-weight="400" fill="#374151" text-anchor="start">backup → S3 backups/: verified pg_dump every 24 h and after each start; restore tested</text>
+  <circle cx="666" cy="920" r="8" fill="#232F3E"/>
+  <text x="666" y="923.5" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+  <text x="682" y="924" font-size="11" font-weight="400" fill="#374151" text-anchor="start">Claude / Codex → HTTPS /mcp → mcp (A2) → app REST API with the caller's own token (A1)</text>
+  <circle cx="666" cy="944" r="8" fill="#232F3E"/>
+  <text x="666" y="947.5" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+  <text x="682" y="948" font-size="11" font-weight="400" fill="#374151" text-anchor="start">User downloads a photo or report directly from S3 through a presigned URL valid for 5 minutes</text>
+  <circle cx="666" cy="968" r="8" fill="#232F3E"/>
+  <text x="666" y="971.5" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+  <text x="682" y="972" font-size="11" font-weight="400" fill="#374151" text-anchor="start">In-app agent → Claude API; tools are discovered from the mcp server at runtime (bonus)</text>
+</svg>

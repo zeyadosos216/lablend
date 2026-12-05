@@ -1,6 +1,6 @@
 # AWS network (R2 VPC, R7 AWS CLI)
 
-**Type of evidence:** measured. Created by `scripts/aws/01-network.sh`, read back by `scripts/aws/02-inspect-network.sh` on 2026-12-05 17:43 (region us-east-1). The admin IP is partly masked.
+**Type of evidence:** measured. Created by `scripts/aws/01-network.sh`, read back by `scripts/aws/02-inspect-network.sh` on 2026-12-05 19:45 (region us-east-1). The admin IP is partly masked.
 
 | Element | Design |
 |---|---|

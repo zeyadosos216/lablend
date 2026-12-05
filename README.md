@@ -21,7 +21,7 @@ LabLend lets university students find and book lab equipment (oscilloscopes, Ard
 | 8 | Operations: backups, failure recovery, cost, cleanup | ✅ Done |
 | 9 | Bonus: MCP server (Streamable HTTP, bearer auth, 9 tools) | ✅ Done |
 | 10 | Bonus: in-app AI assistant (Claude tool loop over MCP) | ✅ Done (needs an API key to run live) |
-| 11 | Testing, report, final package | ⬜ |
+| 11 | Testing, report, diagrams, demo plan | ✅ Done (team placeholders to fill) |
 
 ## Architecture
 
@@ -299,6 +299,15 @@ docker compose exec -T app python - < tests/agent_offline_test.py   # agent loop
 | Connector offline | the lab session ended (the instance is stopped); start it with `03-ec2.sh` |
 | Assistant page says "not set up" | set `ANTHROPIC_API_KEY` with `13-agent-key.sh` |
 
-## Still to come
+## Project documents
 
-Final report and demo video.
+| Document | Contents |
+|---|---|
+| [`docs/LabLend_Final_Report.pdf`](docs/LabLend_Final_Report.pdf) (`.docx` next to it) | final technical report (Milestone C) |
+| [`docs/diagrams/architecture-v2.png`](docs/diagrams/architecture-v2.png) | architecture as deployed, with data flows and authentication points |
+| [`docs/test-cases.md`](docs/test-cases.md) | T1–T8 and E1–E12: goal, steps, expected, actual, result, evidence |
+| [`docs/research.md`](docs/research.md) | engineering decisions, alternatives, measurements and sources |
+| [`docs/cost-estimate.md`](docs/cost-estimate.md) | monthly cost, assumptions, hidden charges, cleanup |
+| [`docs/demo-script.md`](docs/demo-script.md) | 15-minute live demo plan, bonus video script, likely oral questions |
+| [`docs/contribution-log.md`](docs/contribution-log.md) · [`docs/ai-assistance.md`](docs/ai-assistance.md) | individual contributions; AI-assistance declaration |
+| [`docs/evidence/`](docs/evidence/) | measured outputs of every test script |

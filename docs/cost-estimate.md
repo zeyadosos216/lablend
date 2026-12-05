@@ -39,7 +39,7 @@
 |---|---|
 | No NAT Gateway: the private subnet has no internet route, and nothing in it needs one | avoids about $0.045/h (≈ $32.85/month) plus $0.045/GB processed |
 | gp3 instead of gp2 | about 20% cheaper per GiB with the same baseline performance |
-| t3.small instead of a larger size | measured: 4 containers use about 175 MiB RAM; CPU peaks briefly at about 50% while building images, otherwise under 15% (`aws-operations.md`) |
+| t3.small instead of a larger size | measured: 5 containers use about 225 MiB of 2 GiB RAM; CPU peaks briefly at about 50% while building images, otherwise under 15% (`aws-operations.md`) |
 | Caddy and Let's Encrypt on the same instance instead of a load balancer + ACM | an Application Load Balancer would add about $16+/month |
 | S3 lifecycle rules: reports expire after 30 days, backups after 14, failed multipart uploads after 1 | stops silent storage growth |
 | Snapshots are incremental | the 10 GiB volume's snapshot bills about 0.12 GB |

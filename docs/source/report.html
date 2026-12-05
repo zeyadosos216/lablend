@@ -1,0 +1,324 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
+<head>
+<meta charset="utf-8">
+<title>LabLend — Final Technical Report</title>
+<style>
+@page Section1 { size: 8.27in 11.69in; margin: 0.75in 0.8in 0.7in 0.8in; }
+div.Section1 { page: Section1; }
+body { font-family: Aptos, Calibri, sans-serif; font-size: 9.5pt; color: #2C3743; }
+p { margin: 0 0 4pt 0; line-height: 1.22; }
+h1 { font-family: Calibri, sans-serif; font-size: 25pt; font-weight: bold; color: #1D2C41; margin: 0; text-align: center; }
+h2 { font-family: Calibri, sans-serif; font-size: 15pt; font-weight: bold; color: #1D2C41; margin: 12pt 0 3pt 0; page-break-after: avoid; border-bottom: 1pt solid #276D91; padding-bottom: 1pt; }
+h3 { font-family: Calibri, sans-serif; font-size: 11pt; font-weight: bold; color: #9F2333; margin: 7pt 0 2pt 0; page-break-after: avoid; }
+ul, ol { margin-top: 0; margin-bottom: 4pt; }
+li { margin: 0 0 1.5pt 0; line-height: 1.22; }
+table { border-collapse: collapse; width: 100%; margin: 2pt 0 5pt 0; }
+th { font-family: Aptos, Calibri, sans-serif; background: #243E55; color: #FFFFFF; font-size: 8pt; font-weight: bold; text-align: left; padding: 2pt 4pt; border: 0.75pt solid #243E55; }
+td { font-family: Aptos, Calibri, sans-serif; font-size: 8pt; padding: 2pt 4pt; border: 0.75pt solid #9AA5B1; vertical-align: top; color: #2C3743; }
+tr.alt td { background: #F3F6F9; }
+tr.total td { font-weight: bold; background: #E4EAF0; }
+table.plain td { border: none; padding: 0 3pt; }
+.cap { font-size: 7.5pt; color: #5A6C80; font-style: italic; text-align: center; margin: 1pt 0 6pt 0; }
+.kicker { font-family: Calibri, sans-serif; font-size: 11pt; color: #276D91; text-align: center; letter-spacing: 1pt; margin: 0 0 4pt 0; }
+.subtitle { font-family: Calibri, sans-serif; font-size: 13pt; color: #2C3743; text-align: center; margin: 4pt 0 0 0; }
+.rule { border-bottom: 1.5pt solid #276D91; margin: 8pt 0 8pt 0; }
+.milestone { font-family: Calibri, sans-serif; font-size: 15pt; font-weight: bold; color: #9F2333; text-align: center; margin: 2pt 0 14pt 0; }
+.lead { font-size: 10pt; text-align: center; color: #2C3743; margin: 0 30pt 14pt 30pt; line-height: 1.3; }
+.small { font-size: 8pt; color: #5A6C80; }
+.todo, td.todo, tr.alt td.todo, tr.alt td span.todo { background: #FFF3BF; }
+th code { color: #FFFFFF; }
+code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
+.pass { color: #2E7D32; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="Section1">
+
+<!-- ============================== COVER ============================== -->
+<p style="margin:0 0 60pt 0">&nbsp;</p>
+<p class="kicker">CSE363 · CLOUD COMPUTING PROJECT</p>
+<h1>LabLend</h1>
+<p class="subtitle">Lab Equipment Booking — Designed, Deployed, Secured and Operated on AWS</p>
+<div class="rule"></div>
+<p class="milestone">Milestone C — Final Technical Report</p>
+<p class="lead">A containerized web application that lets students find and book shared lab equipment by time slot and return it with a condition photo, while lab technicians approve high-value bookings, follow overdue returns and see the full condition history of every instrument. Deployed on Amazon EC2 in a custom VPC, with PostgreSQL on Amazon EBS, files on Amazon S3, HTTPS, automated backups, and an MCP server with an in-app AI assistant.</p>
+
+<table>
+<tr><th style="width:25%">LIVE SYSTEM</th><th style="width:25%">REPOSITORY</th><th style="width:25%">RESULT</th><th style="width:25%">ESTIMATED COST</th></tr>
+<tr><td>https://lablend.duckdns.org<br><span class="small">(online during lab sessions)</span></td><td>github.com/zeyadosos216/lablend</td><td>20 of 20 test cases passed, each with a script and an evidence file</td><td>≈ $6 / month in the lab pattern, ≈ $20 always on</td></tr>
+</table>
+
+<h3 style="margin-top:12pt">Team and responsibilities</h3>
+<table>
+<tr><th style="width:27%">Lead area</th><th style="width:48%">Primary responsibility</th><th style="width:25%">Member</th></tr>
+<tr><td>1. Solution architect / researcher</td><td>Problem framing, alternatives, architecture, trade-off analysis, integration review</td><td class="todo">[Name]</td></tr>
+<tr class="alt"><td>2. AWS compute &amp; networking</td><td>EC2 sizing, VPC and subnets, route tables, security groups, HTTPS</td><td class="todo">[Name]</td></tr>
+<tr><td>3. Identity &amp; storage</td><td>IAM (LabRole) tests, EBS and S3 integration, backup and recovery</td><td class="todo">[Name]</td></tr>
+<tr class="alt"><td>4. Docker &amp; deployment</td><td>Dockerfiles, Compose, container networking, deployment, persistence</td><td class="todo">[Name]</td></tr>
+<tr><td>5. Automation &amp; cost</td><td>AWS CLI scripts, monitoring, cost estimate, teardown</td><td class="todo">[Name]</td></tr>
+<tr class="alt"><td>6. Testing &amp; documentation</td><td>Test cases and results, README, report, contribution log</td><td class="todo">[Name]</td></tr>
+</table>
+
+<p style="margin:0">&nbsp;</p>
+<table>
+<tr><th style="width:25%">COURSE</th><th style="width:25%">INSTRUCTOR</th><th style="width:25%">SUBMITTED</th><th style="width:25%">REGION</th></tr>
+<tr><td>CSE363 Cloud Computing<br>Alamein International University</td><td class="todo">[Instructor name]</td><td class="todo">Week 14 · [Date]</td><td>AWS us-east-1 (AWS Academy Learner Lab)</td></tr>
+</table>
+
+<h3 style="margin-top:12pt">Contents</h3>
+<table class="plain">
+<tr><td style="width:50%">1. Introduction<br>2. Architecture<br>3. Implementation<br>4. Research and trade-offs</td><td>5. Verification and recovery<br>6. Cost, reflection and conclusion<br>References<br>Appendices A–E: contributions, commands, AI declaration, evidence index, MCP tools</td></tr>
+</table>
+
+<br clear="all" style="page-break-before:always">
+
+<!-- ============================== 1. INTRODUCTION ============================== -->
+<h2>1. Introduction</h2>
+<h3>1.1 Problem</h3>
+<p>University labs share a limited number of instruments (oscilloscopes, microcontroller kits, multimeters, power supplies). Bookings are kept on paper or in chat groups, which causes double bookings, idle equipment, and disputes about damage, because no one can prove an item's condition before and after a loan. Technicians have no single view of what is overdue or waiting for approval.</p>
+<h3>1.2 Users and scope</h3>
+<p><b>Students</b> find equipment, book it by time slot, join a waitlist, and return it with a condition photo. <b>Lab technicians</b> manage the inventory, approve bookings of high-value items, follow overdue returns and export usage reports. <b>Scripts and AI assistants</b> use the same rules through a JSON API and an MCP server, with personal tokens. In scope: one lab building, one AWS region, synthetic demo data. Out of scope: university single sign-on, payments, email notifications.</p>
+<h3>1.3 Functional requirements and key workflows</h3>
+<table>
+<tr><th style="width:9%">ID</th><th style="width:61%">Requirement</th><th style="width:30%">Where it is verified</th></tr>
+<tr><td>FR1</td><td>Search equipment by text and category; check whether an item is free for a slot</td><td>T1, smoke test W1</td></tr>
+<tr class="alt"><td>FR2</td><td>Book an item; high-value items wait for technician approval; overlapping bookings are impossible</td><td>T1, E1 (409 on overlap)</td></tr>
+<tr><td>FR3</td><td>Return an item with a condition photo; keep every earlier photo as the item's condition history</td><td>T1, T4 (S3 versions)</td></tr>
+<tr class="alt"><td>FR4</td><td>Waitlist for taken slots; overdue detection; QR label per item</td><td>T1</td></tr>
+<tr><td>FR5</td><td>Technician dashboard; CSV usage report shared through a short-lived link</td><td>T1, T4</td></tr>
+<tr class="alt"><td>FR6</td><td>JSON API and MCP server with personal read-only or write tokens</td><td>E4, E10–E11</td></tr>
+</table>
+<p><b>Workflow W1 — find and book:</b> search → open item → check slot → book (instant, or <i>pending</i> for high-value items) → technician approves. <b>Workflow W2 — return with photo:</b> open my bookings → upload photo and note → photo stored as a new S3 version of the item's condition object → history visible on the item page.</p>
+<p><b>Non-functional requirements:</b> data survives container recreation and instance restarts; no credentials in code; only the web ports public; recovery from a container failure in seconds; cost within a lab budget; every claim backed by a reproducible test.</p>
+
+<table class="plain"><tr>
+<td style="width:50%; text-align:center"><img src="../report-figures/fig-item-detail.png" width="300" height="198"></td>
+<td style="width:50%; text-align:center"><img src="../report-figures/fig-tech-dashboard.png" width="300" height="198"></td>
+</tr></table>
+<p class="cap">Figure 1. Item page with slot check and QR label (left) and the technician dashboard (right). All data is synthetic.</p>
+
+<!-- ============================== 2. ARCHITECTURE ============================== -->
+<h2>2. Architecture</h2>
+<p style="text-align:center; margin:4pt 0 0 0"><img src="../diagrams/architecture-v2.png" width="640" height="502"></p>
+<p class="cap">Figure 2. LabLend as deployed: one EC2 Compose host in the public subnet of a custom VPC, PostgreSQL on a separate EBS volume, files and backups in a private S3 bucket, LabRole instead of access keys. Numbered arrows are data flows; A1–A4 mark where authentication happens.</p>
+
+<h3>2.1 Data flow</h3>
+<ol>
+<li><b>Web request:</b> the browser resolves <code>lablend.duckdns.org</code> to the Elastic IP; Caddy terminates TLS on port 443 and forwards to the app container, which reads and writes PostgreSQL over the internal Compose network.</li>
+<li><b>Files:</b> when a student returns an item, the app validates the image (content check, ≤ 5 MB) and writes it to <code>s3://…/equipment/&lt;id&gt;/condition</code> with the instance role. S3 Versioning keeps every earlier photo.</li>
+<li><b>Backups:</b> a backup container runs <code>pg_dump</code> after each start and every 24 h, verifies the archive, and uploads it to <code>backups/</code>.</li>
+<li><b>AI clients:</b> Claude and Codex call <code>/mcp</code>; Caddy routes it to the MCP container, which calls the app's REST API with the caller's own token.</li>
+<li><b>Downloads:</b> users download photos and reports directly from S3 through presigned URLs valid for 5 minutes; the bucket itself stays private.</li>
+<li><b>In-app agent:</b> the app sends the conversation and the tools discovered from MCP to the Claude API and executes the tool calls it returns.</li>
+</ol>
+
+<h3>2.2 AWS services</h3>
+<table>
+<tr><th style="width:15%">Service</th><th style="width:43%">Configuration</th><th style="width:42%">Why</th></tr>
+<tr><td>VPC</td><td>10.0.0.0/16; public subnet 10.0.1.0/24 (route to IGW); private subnet 10.0.2.0/24 (local route only); no NAT Gateway</td><td>own network boundary; private tier ready for a managed database; NAT avoided (≈ $33/month)</td></tr>
+<tr class="alt"><td>EC2</td><td>t3.small, Amazon Linux 2023, IMDSv2 required (hop limit 2), LabInstanceProfile, Elastic IP</td><td>2 GiB holds five containers (≈ 225 MiB used); fixed address keeps DNS and the certificate valid</td></tr>
+<tr><td>EBS</td><td>root 8 GiB gp3; data 10 GiB gp3 mounted at <code>/data</code>, <code>DeleteOnTermination=false</code>; snapshots</td><td>database files outlive containers and the instance; block-level backup and restore</td></tr>
+<tr class="alt"><td>S3</td><td>private bucket, Block Public Access, Versioning, SSE-S3, HTTPS-only policy, lifecycle (reports 30 d, backups 14 d)</td><td>object storage with history, lifecycle and presigned sharing built in</td></tr>
+<tr><td>IAM</td><td>LabRole via instance profile (Learner Lab cannot create roles)</td><td>temporary credentials; no access keys anywhere</td></tr>
+<tr class="alt"><td>CloudWatch</td><td>basic metrics and EC2 status checks</td><td>health and capacity view at no extra cost</td></tr>
+</table>
+
+<h3>2.3 Network and security rationale</h3>
+<p>The security group <code>lablend-web-sg</code> allows 443 and 80 from anywhere (80 only redirects to HTTPS and answers certificate challenges) and 22 from the administrator's /32 only. No other port has a rule. Inside the host, the app (8000) and MCP server (8001) are published on 127.0.0.1 only and PostgreSQL publishes no port at all, so the only public entry is Caddy. Authentication happens at four points: <b>A1</b> the app checks a session cookie or API token and applies role, token scope and ownership to every request; <b>A2</b> the MCP server rejects requests without a valid bearer token (401); <b>A3</b> S3 accepts requests only from LabRole, and users receive time-limited presigned URLs; <b>A4</b> SSH requires the key pair and the admin source address.</p>
+
+<!-- ============================== 3. IMPLEMENTATION ============================== -->
+<h2>3. Implementation</h2>
+<p>Everything is created by numbered, idempotent AWS CLI scripts in <code>scripts/aws/</code> (Git Bash on Windows). Resources are found again by their <code>Name</code> and <code>Project=lablend</code> tags, so every script can be re-run safely. Each inspect script writes a Markdown evidence file with the real command output (personal data masked).</p>
+<table>
+<tr><th style="width:21%">Script</th><th style="width:47%">What it does</th><th style="width:32%">Evidence</th></tr>
+<tr><td><code>01-network.sh</code></td><td>VPC, subnets, IGW, route tables, security group (SSH rule = current admin IP)</td><td><code>aws-network.md</code></td></tr>
+<tr class="alt"><td><code>03-ec2.sh</code></td><td>launches or starts the instance with the profile, IMDSv2 and the data volume; user data installs Docker</td><td><code>aws-ec2.md</code></td></tr>
+<tr><td><code>04-deploy.sh</code></td><td>copies the committed code (<code>git archive</code>), creates the server <code>.env</code> with random secrets on the server only, builds and starts the stack, checks <code>/health</code> from the internet</td><td><code>aws-ec2.md</code>, <code>smoke-test.md</code></td></tr>
+<tr class="alt"><td><code>06-s3.sh</code></td><td>bucket, versioning, encryption, policy, lifecycle; switches the app to S3</td><td><code>aws-s3-iam.md</code></td></tr>
+<tr><td><code>09-https.sh</code></td><td>Elastic IP, then DOMAIN + Caddy once DNS points at it</td><td><code>aws-https.md</code></td></tr>
+<tr class="alt"><td><code>08</code>, <code>11</code>, <code>12</code>, <code>14</code></td><td>persistence and snapshot restore; backup restore; failure scenarios; MCP tests</td><td><code>aws-ebs-persistence.md</code>, <code>aws-backup.md</code>, <code>aws-operations.md</code>, <code>mcp-server.md</code></td></tr>
+<tr><td><code>99-teardown.sh</code></td><td>dry run by default; <code>--yes</code> deletes everything tagged; tested by <code>98-teardown-test.sh</code></td><td><code>aws-cleanup-test.md</code></td></tr>
+</table>
+
+<h3>3.1 EC2 and VPC</h3>
+<p>The instance runs in the public subnet with a public route through the IGW. IMDSv2 is required, so instance credentials cannot be stolen with a simple forged GET request; the hop limit of 2 lets containers reach the metadata service. A user-data script installs Docker and the Compose plugin and mounts the data volume at <code>/data</code> by UUID with <code>nofail</code>. After a lab session restart the containers come back by themselves (<code>restart: unless-stopped</code>).</p>
+<h3>3.2 IAM</h3>
+<p>The Learner Lab does not allow creating roles, so the app uses the existing LabRole through LabInstanceProfile. boto3 reads temporary credentials from the instance metadata service; no key exists in the code, the images, the server <code>.env</code> or Git. We tested both sides: the role lists and writes the bucket (allowed) and calling <code>iam:CreateUser</code> returns <b>AccessDenied</b>.</p>
+<h3>3.3 EBS and S3</h3>
+<p>PostgreSQL's data directory and Caddy's certificates are bind mounts on <code>/data</code>, a separate gp3 volume that is not deleted with the instance. Photos, CSV reports and database dumps go to S3. One object key per item (<code>equipment/&lt;id&gt;/condition</code>) plus Versioning turns every return photo into a version, so the condition history needs no extra database table. Downloads use presigned URLs with a 5-minute lifetime (300 s, configurable).</p>
+<h3>3.4 Docker</h3>
+<p>The stack has five services: <code>caddy</code>, <code>app</code>, <code>db</code>, <code>backup</code> and <code>mcp</code>. The base <code>compose.yaml</code> runs unchanged on a laptop; <code>compose.ec2.yaml</code> adds the EBS bind mounts and the backup service, and <code>compose.https.yaml</code> adds Caddy. Two image improvements were implemented and measured (section 4, D2): a <b>multi-stage build on a slim base</b> with dependency-layer caching, and <b>non-root execution</b> (uid 10001). Every service has a health check; the app starts only after the database is healthy.</p>
+<h3>3.5 HTTPS, backups and the bonus extension</h3>
+<p>Caddy obtains and renews a Let's Encrypt certificate for the DuckDNS name, redirects HTTP with 308, accepts only TLS 1.2 and 1.3 and adds security headers. The backup container is the logical-backup half of the recovery design (section 5.3). <span class="todo">[The Elastic IP, HTTPS and automated backups are optional extensions; instructor approval: requested on [date] / approved on [date].]</span> For the bonus, an MCP server (FastMCP, Streamable HTTP at <code>/mcp</code>) exposes nine tools (six read, three write) that call the app's API with the caller's token, and the app's Assistant page runs a Claude tool-calling loop that discovers these tools at runtime (Appendix E).</p>
+
+<!-- ============================== 4. RESEARCH ============================== -->
+<h2>4. Research and trade-offs</h2>
+<table>
+<tr><th style="width:18%">Decision</th><th style="width:27%">Alternatives</th><th style="width:33%">Choice and reason</th><th style="width:22%">Evidence / source</th></tr>
+<tr><td><b>D1</b> Hosting</td><td>ECS on Fargate; Elastic Beanstalk; RDS for the database</td><td>One EC2 instance with Compose: meets the EC2 requirement, same stack locally and on AWS, cheapest; accepted limit: no high availability</td><td>resource use in <code>aws-operations.md</code>; [3], [12]</td></tr>
+<tr class="alt"><td><b>D2</b> Image design (experiment)</td><td>single-stage <code>python:3.12</code>, root, code copied before dependencies</td><td>multi-stage slim image, dependencies cached, non-root user</td><td><code>docker-measurements.md</code>; [9], [10]</td></tr>
+<tr><td><b>D3</b> Data placement</td><td>container layer, Docker volume, EBS, RDS; EBS vs S3 for files</td><td>PostgreSQL on a separate gp3 EBS volume (block storage, survives the instance, snapshots); files on versioned S3 (history, lifecycle, presigned sharing)</td><td>T3–T5; [1], [2], [4], [5], [6]</td></tr>
+<tr class="alt"><td><b>D4</b> HTTPS and address</td><td>ALB + ACM (≈ $16.4+/month); Nginx + certbot; changing public IP</td><td>Caddy on the instance ($0, automatic renewal) + Elastic IP ($0.005/h, also while stopped) + free DuckDNS name</td><td><code>aws-https.md</code>; [8], [11], [13], [14]</td></tr>
+<tr><td><b>D5</b> Backup strategy</td><td>snapshots only; dumps only; RDS backups</td><td>both: snapshot for whole-volume restore, verified daily <code>pg_dump</code> to S3 for off-instance, version-portable copies</td><td>T5, E6; [2], [15]</td></tr>
+</table>
+<p><b>Measured experiment (D2).</b> We built the same application from a naive Dockerfile and from the optimized one and measured both with <code>scripts/measure-docker.ps1</code>:</p>
+<table>
+<tr><th>Variant</th><th>Image size</th><th>Cold build</th><th>Rebuild after a 1-line code change</th><th>Runs as</th></tr>
+<tr><td>Naive (<code>docs/experiments/Dockerfile.naive</code>)</td><td>1808 MB</td><td>48.2 s</td><td>34.6 s</td><td>root</td></tr>
+<tr class="total"><td>Optimized (<code>app/Dockerfile</code>)</td><td>351 MB (−81%)</td><td>38.6 s</td><td>2.2 s (15.7× faster)</td><td>uid 10001</td></tr>
+</table>
+<p>The size gain comes from the slim base and copying only the virtual environment into the final stage; the rebuild gain comes from installing dependencies before copying the code, so the dependency layer is reused. Further decisions (instance role vs keys, database-level double-booking protection, no NAT Gateway, MCP through the API) are discussed with sources in <code>docs/research.md</code>.</p>
+
+<!-- ============================== 5. VERIFICATION ============================== -->
+<h2>5. Verification and recovery</h2>
+<h3>5.1 Test cases</h3>
+<p>All tests ran on 2026-12-05 against the deployed system; full rows (goal, steps, expected, actual, date, evidence) are in <code>docs/test-cases.md</code>.</p>
+<table>
+<tr><th style="width:15%">Test</th><th style="width:60%">Actual result</th><th style="width:9%">Result</th><th style="width:16%">Evidence</th></tr>
+<tr><td>T1 Reachability</td><td>31/31 end-to-end checks over HTTPS from the internet: both workflows, approval, waitlist, photo return, report, all pages</td><td class="pass">PASS</td><td>smoke-test.md</td></tr>
+<tr class="alt"><td>T2 Containers</td><td>five services healthy; app reaches <code>db:5432</code> by name; <code>/health</code> reports database and S3 OK</td><td class="pass">PASS</td><td>docker-checks.md, aws-ec2.md</td></tr>
+<tr><td>T3 Persistence</td><td>database fingerprint identical after <code>compose down/up</code> and after EC2 stop/start</td><td class="pass">PASS</td><td>aws-ebs-persistence.md</td></tr>
+<tr class="alt"><td>T4 Storage</td><td>5 versions of one condition object; presigned link 200 then 403 after expiry; anonymous 403; plain HTTP denied by policy</td><td class="pass">PASS</td><td>aws-s3-iam.md</td></tr>
+<tr><td>T5 Recovery</td><td>snapshot → new volume → scratch PostgreSQL: identical fingerprint</td><td class="pass">PASS</td><td>aws-ebs-persistence.md</td></tr>
+<tr class="alt"><td>T6 Security</td><td>443 allowed; 5432, 8000, 8001 no connection from the internet; LabRole allowed on S3, denied <code>iam:CreateUser</code>; TLS 1.0/1.1 refused</td><td class="pass">PASS</td><td>aws-ec2.md, aws-https.md, aws-s3-iam.md</td></tr>
+<tr><td>T7 Automation</td><td>every evidence file produced by a script; teardown of a throw-away copy deleted all 11 resources in 86 s, 0 left</td><td class="pass">PASS</td><td>aws-cleanup-test.md</td></tr>
+<tr class="alt"><td>T8 Failure</td><td>see 5.2</td><td class="pass">PASS</td><td>aws-operations.md</td></tr>
+<tr><td>E1–E12</td><td>double booking 409, per-user isolation, upload validation 415, token scopes, HTTPS hardening, backup restore, image hardening, crash recovery, cleanup, MCP 401, MCP tools 22/22, agent loop 9/9</td><td class="pass">PASS</td><td>test-cases.md</td></tr>
+</table>
+<h3>5.2 Incidents and recovery</h3>
+<table>
+<tr><th style="width:16%"></th><th style="width:42%">F1: database container stopped</th><th style="width:42%">F2: application process killed</th></tr>
+<tr><td>Symptom</td><td><code>/health</code> → 503 <code>database unreachable</code></td><td>Caddy returns 502</td></tr>
+<tr class="alt"><td>Diagnosis</td><td><code>dc ps</code> shows <code>db</code> exited; app log shows failed database checks</td><td><code>docker inspect</code>: restart count 0 → 1</td></tr>
+<tr><td>Recovery</td><td><code>dc start db</code>; the connection pool reconnects without restarting the app</td><td>automatic: restart policy + health check</td></tr>
+<tr class="alt"><td>Time to serve again</td><td>8 s (including 3 s of observation)</td><td>6 s</td></tr>
+</table>
+<h3>5.3 Backup and restore</h3>
+<p>Two independent mechanisms were restored and compared with the live database using a record fingerprint (counts and newest booking id): an EBS snapshot restored to a new volume, and the newest <code>pg_dump</code> from S3 restored into a scratch database in 6 s. Both matched exactly. Recovery point: at most 24 h for dumps (or the last snapshot); recovery time: seconds for container failures, minutes for a volume restore.</p>
+<h3>5.4 Limitations</h3>
+<ul>
+<li>Single instance in one Availability Zone: an AZ or instance failure means minutes of downtime while restoring.</li>
+<li>The in-app agent was verified with a scripted model; a live run needs a paid Claude API key.</li>
+<li>No load testing; capacity is judged from resource use (CPU under 15% in normal use).</li>
+<li>Learner Lab limits: no custom IAM roles, no Pricing or Cost Explorer access, sessions end after about 4 h.</li>
+</ul>
+
+<!-- ============================== 6. COST & CONCLUSION ============================== -->
+<h2>6. Cost, reflection and conclusion</h2>
+<h3>6.1 Cost estimate (us-east-1, on-demand list prices)</h3>
+<table>
+<tr><th style="width:34%">Item</th><th style="width:24%">Unit price</th><th style="width:21%">Project month (60 h)</th><th style="width:21%">Always on (730 h)</th></tr>
+<tr><td>EC2 t3.small</td><td>$0.0208 / h</td><td>$1.25</td><td>$15.18</td></tr>
+<tr class="alt"><td>EBS gp3, 18 GiB (root 8 + data 10)</td><td>$0.08 / GiB-month</td><td>$1.44</td><td>$1.44</td></tr>
+<tr><td>Elastic IP (public IPv4)</td><td>$0.005 / h, also when idle</td><td>$3.65</td><td>$3.65</td></tr>
+<tr class="alt"><td>Snapshot (0.12 GB used), S3 (&lt; 1 MB), requests</td><td>$0.05 / GB; $0.023 / GB; per 1,000</td><td>&lt; $0.03</td><td>&lt; $0.03</td></tr>
+<tr><td>Data out (&lt; 1 GB), CloudWatch basic, DuckDNS, Let's Encrypt</td><td>free tier / free</td><td>$0.00</td><td>$0.00</td></tr>
+<tr class="total"><td>Total</td><td></td><td>≈ $6.35</td><td>≈ $20.30</td></tr>
+</table>
+<p>In the lab pattern the Elastic IP costs more than the instance, because it is billed while the instance is stopped. Hidden charges we control: idle Elastic IP and the retained data volume (both removed by the teardown script), old snapshots, noncurrent S3 versions and dumps (lifecycle rules), NAT Gateway and load balancer (not used). Prices are to be re-checked in the AWS Pricing Calculator; quantities were measured with the AWS CLI. Details: <code>docs/cost-estimate.md</code>.</p>
+<h3>6.2 Cleanup plan</h3>
+<p><code>99-teardown.sh</code> lists everything tagged <code>Project=lablend</code> (dry run), and with <code>--yes</code> deletes it in dependency order: instance, Elastic IP, volumes and snapshots, all object versions and the bucket, security group, subnets, route tables, IGW, VPC; then it checks that nothing is left. It was tested for real on a throw-away copy of the stack. After grading we will run it, release the DuckDNS name and check the remaining lab credit.</p>
+<h3>6.3 Lessons learned and future improvements</h3>
+<ul>
+<li><b>Measure, don't assume:</b> the image experiment and the restore fingerprints turned design claims into evidence, and found real problems early (for example, containers could not reach S3 until the metadata hop limit was raised to 2).</li>
+<li><b>Put rules in the lowest layer that can enforce them:</b> the database constraint stops double bookings that application code alone cannot; the MCP server reuses the API's rules instead of duplicating them.</li>
+<li><b>Small fixed costs dominate small systems:</b> the public IPv4 charge outweighs compute at lab usage.</li>
+<li><b>Next steps:</b> PostgreSQL on Multi-AZ RDS in the private subnets, two instances behind a load balancer, CloudWatch alarms and log shipping, infrastructure as code (CloudFormation or Terraform), and university single sign-on.</li>
+</ul>
+<h3>6.4 Conclusion</h3>
+<p>LabLend meets the course requirements with a working, secured and documented system on AWS: EC2 in a custom VPC with tested network boundaries, IAM through an instance role, persistence on EBS with a tested snapshot restore, versioned S3 storage with controlled sharing, a hardened multi-container deployment, automated scripts, measured recovery and an explicit cost and cleanup plan. All twenty test cases pass and each is reproducible from the repository.</p>
+
+<!-- ============================== REFERENCES ============================== -->
+<h2>References</h2>
+<p class="small">[1] AWS, Amazon EBS volume types — docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html<br>
+[2] AWS, Amazon EBS snapshots — docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html<br>
+[3] AWS, Amazon EC2 On-Demand pricing — aws.amazon.com/ec2/pricing/on-demand/<br>
+[4] AWS, Retaining multiple versions of objects with S3 Versioning — docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html<br>
+[5] AWS, Sharing objects with presigned URLs — docs.aws.amazon.com/AmazonS3/latest/userguide/ShareObjectPreSignedURL.html<br>
+[6] AWS, Blocking public access to your Amazon S3 storage — docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html<br>
+[7] AWS, IAM roles for Amazon EC2; Use the Instance Metadata Service — docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html<br>
+[8] AWS, Elastic IP addresses — docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html<br>
+[9] Docker, Multi-stage builds — docs.docker.com/build/building/multi-stage/<br>
+[10] Docker, Docker build cache — docs.docker.com/build/cache/<br>
+[11] AWS, Elastic Load Balancing pricing — aws.amazon.com/elasticloadbalancing/pricing/<br>
+[12] AWS, Amazon RDS for PostgreSQL pricing — aws.amazon.com/rds/postgresql/pricing/<br>
+[13] Caddy, Automatic HTTPS — caddyserver.com/docs/automatic-https<br>
+[14] AWS News Blog, New – AWS Public IPv4 Address Charge + Public IP Insights — aws.amazon.com/blogs/aws/new-aws-public-ipv4-address-charge-public-ip-insights/<br>
+[15] PostgreSQL 16 documentation, pg_dump; 5.4 Constraints — postgresql.org/docs/16/app-pgdump.html<br>
+[16] AWS, Amazon VPC pricing; Amazon EBS pricing — aws.amazon.com/vpc/pricing/, aws.amazon.com/ebs/pricing/<br>
+[17] AWS Well-Architected Framework, Security pillar — docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html<br>
+[18] Model Context Protocol specification, Transports — modelcontextprotocol.io/specification/2025-06-18/basic/transports</p>
+
+<br clear="all" style="page-break-before:always">
+
+<!-- ============================== APPENDICES ============================== -->
+<h2>Appendix A — Individual contributions</h2>
+<p>The detailed log (member, task, date, commit or evidence) is <code>docs/contribution-log.md</code>; the Git history records every change. Summary by member:</p>
+<table>
+<tr><th style="width:20%">Member</th><th style="width:30%">Lead area</th><th style="width:50%">Main contributions (with evidence)</th></tr>
+<tr><td class="todo">[Name]</td><td>Architect / researcher</td><td class="todo">[e.g. problem framing, architecture diagram v1/v2, research.md decisions]</td></tr>
+<tr class="alt"><td class="todo">[Name]</td><td>Compute &amp; networking</td><td class="todo">[e.g. 01/03/09 scripts, security group tests, HTTPS]</td></tr>
+<tr><td class="todo">[Name]</td><td>Identity &amp; storage</td><td class="todo">[e.g. 06/07/08/11 scripts, IAM and S3 tests, snapshot and backup restore]</td></tr>
+<tr class="alt"><td class="todo">[Name]</td><td>Docker &amp; deployment</td><td class="todo">[e.g. Dockerfiles, Compose files, 04-deploy.sh, Docker measurements]</td></tr>
+<tr><td class="todo">[Name]</td><td>Automation &amp; cost</td><td class="todo">[e.g. 12 ops script, cost estimate, 98/99 teardown]</td></tr>
+<tr class="alt"><td class="todo">[Name]</td><td>Testing &amp; documentation</td><td class="todo">[e.g. smoke/MCP tests, test-cases.md, README, this report]</td></tr>
+</table>
+
+<h2>Appendix B — Key commands</h2>
+<table>
+<tr><th style="width:38%">Purpose</th><th style="width:62%">Command (Git Bash, repository root)</th></tr>
+<tr><td>Run locally</td><td><code>cp .env.example .env</code> (edit values) · <code>docker compose up -d --build</code></td></tr>
+<tr class="alt"><td>Build the AWS environment</td><td><code>bash scripts/aws/01-network.sh</code> · <code>03-ec2.sh</code> · <code>04-deploy.sh</code> · <code>06-s3.sh</code> · <code>09-https.sh [name.duckdns.org]</code></td></tr>
+<tr><td>Each lab session</td><td>refresh <code>~/.aws/credentials</code> · <code>bash scripts/aws/03-ec2.sh</code></td></tr>
+<tr class="alt"><td>Container status and logs (server)</td><td><code>~/lablend/scripts/server/dc ps</code> · <code>dc logs --tail 50 app</code> · <code>dc restart app</code></td></tr>
+<tr><td>Tests</td><td><code>python tests/smoke_test.py https://lablend.duckdns.org</code> · <code>python tests/mcp_test.py &lt;app&gt; &lt;app&gt;/mcp</code></td></tr>
+<tr class="alt"><td>Evidence</td><td><code>bash scripts/aws/05-inspect-ec2.sh</code> (and 02, 07, 08, 10, 11, 12, 14)</td></tr>
+<tr><td>Cleanup</td><td><code>bash scripts/aws/99-teardown.sh</code> (dry run) · <code>--yes</code></td></tr>
+</table>
+
+<h2>Appendix C — AI-assistance declaration</h2>
+<p>As required by the brief (§11), we declare the use of generative AI. <b>Claude (Anthropic), through Claude Code,</b> was used throughout the project: it generated first versions of the application code, Dockerfiles and Compose files, the AWS CLI scripts, the tests, the MCP server and agent, the diagrams, and drafts of the documentation including this report. Every script was run against the real environment, and every number in this report comes from those runs (evidence files in <code>docs/evidence/</code>). The team remains responsible for the content and can explain every part.</p>
+<table>
+<tr><th style="width:36%">AI helped with</th><th style="width:64%">How we verified it / what we changed</th></tr>
+<tr><td>Application, Dockerfiles, Compose</td><td>smoke test 31/31; <span class="todo">[what the team reviewed and changed by hand]</span></td></tr>
+<tr class="alt"><td>AWS scripts (network, EC2, S3, HTTPS, teardown)</td><td>resources read back into evidence files; allowed/blocked paths tested from the internet; <span class="todo">[checks done in the AWS console]</span></td></tr>
+<tr><td>Security, persistence and recovery tests</td><td>ran against real resources; <span class="todo">[tests the team re-ran or inspected]</span></td></tr>
+<tr class="alt"><td>Cost estimate and research</td><td>quantities measured with the AWS CLI; <span class="todo">[prices re-checked in the AWS Pricing Calculator on [date]]</span></td></tr>
+<tr><td>MCP server and in-app agent (bonus)</td><td>MCP tests 22/22 over HTTPS, agent loop test 9/9; <span class="todo">[own checks with Claude and Codex]</span></td></tr>
+<tr class="alt"><td>Report and diagrams</td><td><span class="todo">[what the team rewrote, checked and corrected]</span></td></tr>
+</table>
+
+<h2>Appendix D — Evidence index</h2>
+<table>
+<tr><th style="width:32%">File (<code>docs/evidence/</code>)</th><th style="width:48%">Contents</th><th style="width:20%">Requirement</th></tr>
+<tr><td>aws-network.md</td><td>VPC, subnets, routes, IGW, security group (read back)</td><td>R2</td></tr>
+<tr class="alt"><td>aws-ec2.md</td><td>instance, volumes, profile, allowed and blocked paths</td><td>R1, R2, R4</td></tr>
+<tr><td>aws-s3-iam.md</td><td>bucket settings, versions, presigned/anonymous/HTTP tests, IAM denial</td><td>R3, R4</td></tr>
+<tr class="alt"><td>aws-ebs-persistence.md</td><td>container recreation, stop/start, snapshot restore</td><td>R4</td></tr>
+<tr><td>aws-https.md</td><td>redirect, TLS versions, certificate, cookies</td><td>extension</td></tr>
+<tr class="alt"><td>aws-backup.md · aws-operations.md</td><td>dump restore; metrics, logs, failure scenarios</td><td>R7, R8</td></tr>
+<tr><td>aws-cleanup-test.md</td><td>real teardown of a throw-away stack</td><td>R6, R8</td></tr>
+<tr class="alt"><td>docker-checks.md · docker-measurements.md</td><td>health, networking, non-root, crash recovery; image experiment</td><td>R5</td></tr>
+<tr><td>smoke-test.md · mcp-server.md</td><td>end-to-end workflow; MCP and agent tests (bonus)</td><td>T1, bonus</td></tr>
+</table>
+
+<h2>Appendix E — MCP tools (bonus)</h2>
+<p>Endpoint <code>https://lablend.duckdns.org/mcp</code> (Streamable HTTP, port 443, <code>Authorization: Bearer &lt;LabLend API token&gt;</code>). Each tool has a description and a typed input schema; inputs are validated again on the server.</p>
+<table>
+<tr><th style="width:24%">Tool</th><th style="width:10%">Access</th><th style="width:66%">Purpose</th></tr>
+<tr><td><code>whoami</code></td><td>read</td><td>user, role and token scope of this connection</td></tr>
+<tr class="alt"><td><code>search_equipment</code></td><td>read</td><td>search by text and/or category</td></tr>
+<tr><td><code>check_availability</code></td><td>read</td><td>whether one item is free for a slot, with conflicting windows</td></tr>
+<tr class="alt"><td><code>find_free_equipment</code></td><td>read</td><td>everything free for a slot</td></tr>
+<tr><td><code>list_my_bookings</code></td><td>read</td><td>the caller's own bookings and waitlist entries</td></tr>
+<tr class="alt"><td><code>get_equipment_history</code></td><td>read</td><td>condition-photo versions with short-lived links</td></tr>
+<tr><td><code>create_booking</code></td><td>write</td><td>book an item (high-value items wait for approval)</td></tr>
+<tr class="alt"><td><code>cancel_booking</code></td><td>write</td><td>cancel one of the caller's own bookings</td></tr>
+<tr><td><code>join_waitlist</code></td><td>write</td><td>queue for a taken slot</td></tr>
+</table>
+<p style="text-align:center; margin:4pt 0 0 0"><img src="../report-figures/fig-assistant.png" width="520" height="259"></p>
+<p class="cap">Figure 3. The in-app Assistant page. The agent lists the MCP server's tools at every message and shows each tool call it makes.</p>
+
+</div>
+</body>
+</html>
