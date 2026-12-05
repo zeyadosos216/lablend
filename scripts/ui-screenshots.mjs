@@ -129,6 +129,9 @@ try {
   await go("/tokens");
   await shot("06-api-tokens");
 
+  await go("/assistant");
+  await shot("08-assistant");
+
   await login("tech@lablend.test");
   await go("/tech", 1800);
   await shot("07-technician-dashboard");
