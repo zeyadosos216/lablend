@@ -11,7 +11,7 @@ LabLend lets university students find and book lab equipment (oscilloscopes, Ard
 | 0 | Tooling and repository setup | ✅ Done |
 | 1 | Proposal (Milestone A) | ✅ Draft ready |
 | 2 | Application (local, Docker Compose) | ✅ Done |
-| 3 | Docker hardening + measurements | ⏳ Next |
+| 3 | Docker hardening + measurements | ✅ Done |
 | 4–6 | AWS: VPC, EC2, EBS, S3, IAM | ⬜ |
 | 7 | HTTPS reverse proxy | ⬜ |
 | 8 | Operations, backup/restore, cost | ⬜ |
@@ -78,6 +78,15 @@ DEMO_PASSWORD=<value from .env> python tests/smoke_test.py http://localhost:8000
 ```
 
 Runs 28 end-to-end checks covering both workflows and the access-control rules.
+
+Docker evidence (Windows PowerShell, stack running):
+
+```powershell
+.\scripts\docker-checks.ps1     # health, app->db allowed, host->db blocked, non-root, crash recovery
+.\scripts\measure-docker.ps1    # naive vs optimized image: size, build and rebuild time
+```
+
+Results are saved in `docs/evidence/`. Latest measurement: the optimized image is **81% smaller** (351 MB vs 1808 MB) and rebuilds after a code change in **2.2 s vs 34.6 s**.
 
 ## Useful commands
 

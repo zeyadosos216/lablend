@@ -12,3 +12,4 @@ Required by the project brief (§3): member, task, date, commit/evidence.
 | 2026-12-05 | zeyadosos216 | Docker | Multi-stage non-root Dockerfile, compose.yaml (app + db, health checks, restart policy, internal DB) | `app/Dockerfile`, `compose.yaml` |
 | 2026-12-05 | zeyadosos216 | Testing | End-to-end smoke test: 28/28 checks passed locally; DB exclusion constraint verified | `tests/smoke_test.py` |
 | 2026-12-05 | zeyadosos216 | Documentation | Proposal rewritten in course-document format (cover, objectives, R1–R8 mapping, plan); reusable Word/PDF build script | `docs/source/proposal.html`, `scripts/build-doc.ps1` |
+| 2026-12-05 | zeyadosos216 | Docker | Measured naive vs optimized image (81% smaller, rebuild 2.2 s vs 34.6 s, non-root); Docker checks C1-C5 incl. crash recovery in 7.5 s | `docs/evidence/docker-measurements.md`, `docs/evidence/docker-checks.md` |

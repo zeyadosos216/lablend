@@ -1,0 +1,14 @@
+# NAIVE BASELINE — used only for the measured comparison in R6. Never deployed.
+#
+# Typical first-attempt Dockerfile, with the problems our real Dockerfile fixes:
+#   * full python:3.12 base image (compilers, headers, docs ≈ 1 GB)
+#   * single stage: build tools and pip cache stay in the final image
+#   * code copied BEFORE installing dependencies, so any code change
+#     invalidates the cache and re-installs every dependency
+#   * runs as root
+FROM python:3.12
+WORKDIR /srv
+COPY . .
+RUN pip install -r requirements.txt
+EXPOSE 8000
+CMD ["uvicorn", "lablend.main:app", "--host", "0.0.0.0", "--port", "8000"]

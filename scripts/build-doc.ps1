@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Builds a Word document (and PDF) from an HTML source using Microsoft Word.
 
