@@ -20,7 +20,7 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy:/etc/caddy:ro        # folder, not file: a redeployed Caddyfile is seen by "caddy reload"
       - /data/caddy/data:/data       # certificates + ACME account (survive recreation)
       - /data/caddy/config:/config
     healthcheck:

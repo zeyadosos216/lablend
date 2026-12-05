@@ -78,6 +78,9 @@ URL="http://$IP"; [[ -n "$DOMAIN" ]] && URL="https://$DOMAIN"
 
 log "Starting containers (build on the server)"
 "${SSH[@]}" '~/lablend/scripts/server/dc up -d --build --remove-orphans 2>&1 | tail -5'
+if [[ -n "$DOMAIN" ]]; then   # apply a changed Caddyfile without dropping connections
+  "${SSH[@]}" '~/lablend/scripts/server/dc exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile 2>&1 | tail -1' | sed 's/^/    caddy: /' || true
+fi
 "${SSH[@]}" 'for i in $(seq 1 40); do
   s=$(docker inspect -f "{{.State.Health.Status}}" lablend-app-1 2>/dev/null || true)
   [ "$s" = healthy ] && break; sleep 3; done
