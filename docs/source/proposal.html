@@ -1,0 +1,179 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
+<head>
+<meta charset="utf-8">
+<title>LabLend — Milestone A Proposal</title>
+<style>
+@page Section1 { size: 8.27in 11.69in; margin: 0.75in 0.8in 0.7in 0.8in; }
+div.Section1 { page: Section1; }
+body { font-family: Aptos, Calibri, sans-serif; font-size: 9.5pt; color: #2C3743; }
+p { margin: 0 0 4pt 0; line-height: 1.2; }
+h1 { font-family: Calibri, sans-serif; font-size: 25pt; font-weight: bold; color: #1D2C41; margin: 0; text-align: center; }
+h2 { font-family: Calibri, sans-serif; font-size: 15pt; font-weight: bold; color: #1D2C41; margin: 10pt 0 3pt 0; page-break-after: avoid; }
+h3 { font-family: Calibri, sans-serif; font-size: 11pt; font-weight: bold; color: #9F2333; margin: 6pt 0 2pt 0; page-break-after: avoid; }
+ul, ol { margin-top: 0; margin-bottom: 4pt; }
+li { margin: 0 0 1.5pt 0; line-height: 1.2; }
+table { border-collapse: collapse; width: 100%; margin: 2pt 0 5pt 0; }
+th { font-family: Aptos, Calibri, sans-serif; background: #243E55; color: #FFFFFF; font-size: 8pt; font-weight: bold; text-align: left; padding: 2pt 4pt; border: 0.75pt solid #243E55; }
+td { font-family: Aptos, Calibri, sans-serif; font-size: 8pt; padding: 2pt 4pt; border: 0.75pt solid #9AA5B1; vertical-align: top; color: #2C3743; }
+tr.alt td { background: #F3F6F9; }
+tr.total td { font-weight: bold; background: #E4EAF0; }
+.cap { font-size: 7.5pt; color: #5A6C80; font-style: italic; text-align: center; margin: 1pt 0 5pt 0; }
+.kicker { font-family: Calibri, sans-serif; font-size: 11pt; color: #276D91; text-align: center; letter-spacing: 1pt; margin: 0 0 4pt 0; }
+.subtitle { font-family: Calibri, sans-serif; font-size: 13pt; color: #2C3743; text-align: center; margin: 4pt 0 0 0; }
+.rule { border-bottom: 1.5pt solid #276D91; margin: 8pt 0 8pt 0; }
+.milestone { font-family: Calibri, sans-serif; font-size: 15pt; font-weight: bold; color: #9F2333; text-align: center; margin: 2pt 0 14pt 0; }
+.lead { font-size: 10pt; text-align: center; color: #2C3743; margin: 0 30pt 14pt 30pt; line-height: 1.3; }
+.small { font-size: 8pt; color: #5A6C80; }
+</style>
+</head>
+<body>
+<div class="Section1">
+
+<!-- ============================== COVER PAGE ============================== -->
+<p style="margin:0 0 70pt 0">&nbsp;</p>
+<p class="kicker">CSE363 · CLOUD COMPUTING PROJECT</p>
+<h1>LabLend</h1>
+<p class="subtitle">Lab Equipment Booking — Designed, Deployed, Secured and Operated on AWS</p>
+<div class="rule"></div>
+<p class="milestone">Milestone A — Project Proposal and Architecture</p>
+<p class="lead">A containerized web application that lets students find and book shared lab equipment by time slot and return it with a condition photo, while lab technicians track approvals, overdue items and the full condition history of every instrument.</p>
+
+<table>
+<tr><th style="width:25%">APPLICATION</th><th style="width:25%">USERS</th><th style="width:25%">CLOUD PLATFORM</th><th style="width:25%">CONTAINERS</th></tr>
+<tr><td>Lab equipment booking web app + REST API</td><td>Students and lab technicians</td><td>AWS: EC2, VPC, IAM, EBS, S3, AWS CLI</td><td>Docker Compose: proxy, app, database, backup</td></tr>
+</table>
+
+<h3 style="margin-top:14pt">Team and responsibilities</h3>
+<table>
+<tr><th style="width:27%">Lead area</th><th style="width:48%">Primary responsibility</th><th style="width:25%">Member</th></tr>
+<tr><td>1. Solution architect / researcher</td><td>Problem framing, alternatives, architecture, trade-off analysis, integration review</td><td>[Name]</td></tr>
+<tr class="alt"><td>2. AWS compute &amp; networking</td><td>EC2 sizing, VPC and subnets, route tables, security groups</td><td>[Name]</td></tr>
+<tr><td>3. Identity &amp; storage</td><td>IAM matrix (LabRole), EBS and S3 integration, backup and recovery</td><td>[Name]</td></tr>
+<tr class="alt"><td>4. Docker &amp; deployment</td><td>Dockerfile, Compose, container networking, deployment, persistence</td><td>[Name]</td></tr>
+<tr><td>5. Automation &amp; cost</td><td>AWS CLI scripts, monitoring, cost estimate, cleanup checklist</td><td>[Name]</td></tr>
+<tr class="alt"><td>6. Testing &amp; documentation</td><td>Test cases and results, README, report, contribution log</td><td>[Name]</td></tr>
+</table>
+
+<p style="margin:0">&nbsp;</p>
+<table>
+<tr><th style="width:25%">COURSE</th><th style="width:25%">INSTRUCTOR</th><th style="width:25%">SUBMITTED</th><th style="width:25%">REPOSITORY</th></tr>
+<tr><td>CSE363 Cloud Computing</td><td>[Instructor name]</td><td>Week 11 · [Date]</td><td>github.com/zeyadosos216/lablend</td></tr>
+</table>
+
+<!-- ============================== PAGE 2 ============================== -->
+<h2 style="page-break-before:always; margin-top:0">1. Problem statement and objectives</h2>
+<p>Engineering labs share a limited pool of instruments — oscilloscopes, signal generators, microcontroller kits and multimeters — among many students. Lending is usually managed with paper sign-out sheets or messages to the lab technician, which causes three recurring problems:</p>
+<ul>
+<li><b>No visibility:</b> students cannot see what is free before going to the lab, and items get promised twice.</li>
+<li><b>No accountability:</b> when an instrument comes back damaged, nobody can tell who used it last.</li>
+<li><b>No oversight:</b> technicians cannot see overdue items or usage patterns to plan maintenance and purchases.</li>
+</ul>
+<p><b>LabLend</b> replaces the sign-out sheet with a web application: students book equipment by time slot and return it with a condition photo; technicians approve high-value bookings, follow overdue returns and review each instrument's condition history. Project objectives:</p>
+<table>
+<tr><th style="width:8%">ID</th><th style="width:92%">Objective</th></tr>
+<tr><td>O1</td><td><b>Zero double bookings</b>, enforced by a database constraint, not only by application code.</td></tr>
+<tr class="alt"><td>O2</td><td><b>A condition record for every return</b> (photo + note), kept as a versioned, tamper-evident history.</td></tr>
+<tr><td>O3</td><td><b>Reproducible AWS deployment:</b> the whole stack can be rebuilt from the repository with documented scripts.</td></tr>
+<tr class="alt"><td>O4</td><td><b>Minimal attack surface:</b> only HTTPS (and SSH from one authorized address) is reachable; the database never is.</td></tr>
+</table>
+
+<h2>2. Intended users</h2>
+<table>
+<tr><th style="width:16%">User</th><th style="width:34%">Goal</th><th style="width:50%">Main actions</th></tr>
+<tr><td><b>Student</b></td><td>Get the right equipment at the right time with minimum effort</td><td>Search, check availability, book, join a waitlist, cancel, return with a photo</td></tr>
+<tr class="alt"><td><b>Lab technician</b></td><td>Keep equipment available, accounted for and in good condition</td><td>Approve or reject high-value bookings, track overdue returns, mark items under repair, review condition history, export usage reports</td></tr>
+</table>
+
+<h2>3. Key user workflows</h2>
+<h3>W1 — Find and book equipment (create and retrieve data)</h3>
+<ol>
+<li>The student searches by name or category (e.g. "oscilloscope") and selects a time slot.</li>
+<li>LabLend checks the slot against existing bookings and lists any conflicts.</li>
+<li>The booking is stored in PostgreSQL; bookings for high-value items wait for technician approval.</li>
+<li>If the slot is taken, the student joins a waitlist and is alerted on their dashboard when it frees up.</li>
+</ol>
+<h3>W2 — Return with a condition photo (update data and store files)</h3>
+<ol>
+<li>The student scans the QR label on the item, opens the booking and marks it as returned.</li>
+<li>A photo of the item's condition is uploaded to Amazon S3 under one object key per item.</li>
+<li>S3 versioning keeps every earlier photo: who returned the item, when, and in what state.</li>
+<li>Photos are viewed through short-lived presigned URLs; the bucket itself stays private.</li>
+</ol>
+<p><b>Supporting features:</b> role-based access (student / technician), personal read-only or write API tokens for scripts and AI clients, and a weekly CSV usage report exported to S3.</p>
+
+<h2>4. Proposed architecture</h2>
+<p>All user traffic enters through the Internet Gateway on port 443 and reaches the <b>Caddy</b> reverse proxy, the only container with published ports (Figure 1). Caddy forwards requests over the internal Compose network to the <b>FastAPI</b> application, which is the only component that talks to PostgreSQL and S3.</p>
+
+<h3>Containers (Docker Compose)</h3>
+<table>
+<tr><th style="width:12%">Service</th><th style="width:33%">Image</th><th style="width:35%">Role</th><th style="width:20%">Exposure</th></tr>
+<tr><td>caddy</td><td>caddy:2 (official)</td><td>Reverse proxy with automatic HTTPS certificates</td><td>80, 443 published</td></tr>
+<tr class="alt"><td>app</td><td>Custom Dockerfile: python:3.12-slim, multi-stage, non-root</td><td>Web UI, REST API, business rules, S3 access</td><td>Internal only (8000)</td></tr>
+<tr><td>db</td><td>postgres:16-alpine</td><td>Users, equipment, bookings, waitlist; files on EBS</td><td>Internal only; never published</td></tr>
+<tr class="alt"><td>backup</td><td>postgres:16-alpine + AWS CLI</td><td>Scheduled database dump uploaded to S3</td><td>None</td></tr>
+</table>
+
+<p style="text-align:center; margin:4pt 0 0 0"><img src="../diagrams/architecture-v1.png" width="640" height="405"></p>
+<p class="cap">Figure 1. LabLend on AWS: a custom VPC with a single EC2 Compose host in the public subnet, EBS for database files, S3 for objects, and the LabRole instance profile.</p>
+
+<h3>Network, identity and storage design</h3>
+<table>
+<tr><th style="width:17%">Element</th><th style="width:43%">Design</th><th style="width:40%">Rationale</th></tr>
+<tr><td>VPC</td><td>10.0.0.0/16 in us-east-1</td><td>Isolated address space with room for more subnets</td></tr>
+<tr class="alt"><td>Public subnet</td><td>10.0.1.0/24 (us-east-1a); route 0.0.0.0/0 → Internet Gateway</td><td>Hosts the EC2 Compose host, which must pull images and packages</td></tr>
+<tr><td>Private subnet</td><td>10.0.2.0/24; no route to the Internet Gateway; no NAT Gateway</td><td>Placement for internal-tier resources with no internet path</td></tr>
+<tr class="alt"><td>Security group</td><td>Inbound 443 and 80 from anywhere; 22 from the admin IP /32 only; no rule for the database port</td><td>Smallest possible attack surface; port 80 is used only for certificate issuance and the HTTPS redirect</td></tr>
+<tr><td>Compute</td><td>EC2 t3.small (2 vCPU, 2 GiB), Amazon Linux 2023</td><td>Enough memory for four containers at low, burstable cost</td></tr>
+<tr class="alt"><td>Identity</td><td>LabInstanceProfile (LabRole) attached to the instance</td><td>Temporary, rotated credentials; no access keys on the server or in Git</td></tr>
+<tr><td>Block storage</td><td>Separate EBS gp3 volume (10 GB) mounted at /data</td><td>Low-latency storage for database files; survives container recreation; snapshots for recovery</td></tr>
+<tr class="alt"><td>Object storage</td><td>Private S3 bucket, Block Public Access on, versioning on</td><td>Durable, versioned photos, reports and backups, shared through expiring links</td></tr>
+</table>
+
+<h2>5. How the design meets the core requirements</h2>
+<table>
+<tr><th style="width:13%">Requirement</th><th style="width:47%">LabLend approach</th><th style="width:40%">Planned evidence</th></tr>
+<tr><td>R1 EC2</td><td>Application runs on EC2 via a documented bootstrap script</td><td>Live endpoint, bootstrap steps, security-group rules</td></tr>
+<tr class="alt"><td>R2 VPC</td><td>Custom VPC, public and private subnets, IGW, route tables (created by AWS CLI)</td><td>One allowed and two blocked network paths, with commands and results</td></tr>
+<tr><td>R3 IAM</td><td>LabRole instance profile; IAM permission matrix</td><td>Allowed S3 call; denied <i>iam:CreateUser</i> (AccessDenied)</td></tr>
+<tr class="alt"><td>R4 EBS</td><td>Database files on a separate EBS volume via bind mount</td><td>Data survives container recreation and EC2 stop/start; snapshot restore</td></tr>
+<tr><td>R5 S3</td><td>Versioned private bucket; presigned URLs</td><td>Earlier photo version retrieved; link expires after 5 minutes</td></tr>
+<tr class="alt"><td>R6 Docker</td><td>Multi-stage, non-root image; Compose with health checks, restart policy, .env configuration</td><td>Measured image size and rebuild time; logs and recovery</td></tr>
+<tr><td>R7 AWS CLI</td><td>Scripts to create the network, deploy and inspect EC2, EBS and S3</td><td>Script output in the repository</td></tr>
+<tr class="alt"><td>R8 Operations</td><td>Health checks, logs, failure drill, cost table, cleanup checklist</td><td>Container crash diagnosed and recovered; tested teardown</td></tr>
+</table>
+
+<h2>6. Preliminary cost estimate</h2>
+<p>Region us-east-1, on-demand prices; <i>estimated, to be confirmed with the AWS Pricing Calculator</i>. Learner Lab sessions stop the instance automatically, which limits runtime.</p>
+<table>
+<tr><th style="width:42%">Resource (unit price)</th><th style="width:40%">Assumption</th><th style="width:18%">Estimate</th></tr>
+<tr><td>EC2 t3.small ($0.0208 / hour)</td><td>60 running hours over the project</td><td>$1.25</td></tr>
+<tr class="alt"><td>Public IPv4 address ($0.005 / hour)</td><td>Charged only while the instance runs (60 h)</td><td>$0.30</td></tr>
+<tr><td>EBS gp3 ($0.08 / GB-month)</td><td>8 GB root + 10 GB data volume</td><td>$1.44</td></tr>
+<tr class="alt"><td>EBS snapshots ($0.05 / GB-month)</td><td>About 2 GB of changed blocks</td><td>$0.10</td></tr>
+<tr><td>S3 Standard ($0.023 / GB-month)</td><td>Under 1 GB of photos, reports and backups</td><td>&lt; $0.05</td></tr>
+<tr class="alt"><td>Data transfer, DuckDNS domain, Let's Encrypt</td><td>Within free allowances / free services</td><td>$0.00</td></tr>
+<tr class="total"><td>Total</td><td></td><td>≈ $3.15 / month</td></tr>
+</table>
+<p><b>Worst case:</b> about $21 / month if the instance were left running 24/7. <b>Deliberately avoided:</b> NAT Gateway (≈ $33 / month) and idle Elastic IPs.</p>
+
+<h2>7. Risks and mitigations</h2>
+<table>
+<tr><th style="width:38%">Risk</th><th style="width:62%">Mitigation</th></tr>
+<tr><td>Lab sessions end after 4 hours; the public IP changes on restart</td><td>Scripted deployment; a script updates the DNS record with the new IP after each start</td></tr>
+<tr class="alt"><td>IAM role and policy creation is restricted</td><td>Use LabRole, document its policy, record an AccessDenied test</td></tr>
+<tr><td>Snapshot restore or CloudWatch may be blocked</td><td>Record the error; use pre-approved alternatives (docker stats, EC2 status checks)</td></tr>
+<tr class="alt"><td>Lab credit runs out</td><td>Small instance, stop when idle, tested cleanup checklist, credit checked each session</td></tr>
+</table>
+
+<h2>8. Milestone plan</h2>
+<table>
+<tr><th style="width:9%">Week</th><th style="width:22%">Milestone</th><th style="width:69%">Deliverables</th></tr>
+<tr><td>11</td><td>A — Proposal</td><td>This proposal, architecture, repository and contribution log</td></tr>
+<tr class="alt"><td>12</td><td>Build</td><td>Application and Compose stack running locally; VPC and EC2 created by AWS CLI script</td></tr>
+<tr><td>13</td><td>B — Checkpoint</td><td>Local multi-container demo, Dockerfile and Compose, EC2/VPC evidence, first request on EC2</td></tr>
+<tr class="alt"><td>14</td><td>C — Final</td><td>EBS and S3 integration, HTTPS, backup and restore, tests T1–T8, report and live demonstration</td></tr>
+</table>
+
+</div>
+</body>
+</html>

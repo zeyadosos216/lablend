@@ -11,3 +11,4 @@ Required by the project brief (§3): member, task, date, commit/evidence.
 | 2026-12-05 | zeyadosos216 | Application | LabLend app: data model, booking rules, return with photo, waitlist, technician dashboard, API + tokens | `app/lablend/` |
 | 2026-12-05 | zeyadosos216 | Docker | Multi-stage non-root Dockerfile, compose.yaml (app + db, health checks, restart policy, internal DB) | `app/Dockerfile`, `compose.yaml` |
 | 2026-12-05 | zeyadosos216 | Testing | End-to-end smoke test: 28/28 checks passed locally; DB exclusion constraint verified | `tests/smoke_test.py` |
+| 2026-12-05 | zeyadosos216 | Documentation | Proposal rewritten in course-document format (cover, objectives, R1–R8 mapping, plan); reusable Word/PDF build script | `docs/source/proposal.html`, `scripts/build-doc.ps1` |
