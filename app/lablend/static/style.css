@@ -434,3 +434,34 @@ select.sel{font:inherit;font-size:14px;min-height:38px;border:1.5px solid #d4d4d
   .marquee-track,.announce-track{animation:none!important}
   ::view-transition-old(root),::view-transition-new(root){animation:none!important}
 }
+
+/* ---------------------------------------------------------------- AI assistant (bonus) */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.small{font-size:13px;margin-top:12px}.small a{text-decoration:underline;text-underline-offset:3px}
+.chat-wrap{max-width:900px}
+.chat .panel-head h2{display:flex;align-items:center;gap:10px}
+.chat-empty{border:1px dashed #d4d4d1;padding:18px;margin-bottom:18px;background:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.chip{font-size:14px;text-align:left;padding:9px 14px;border:1px solid var(--line);background:#fff;border-radius:99px;transition:border-color .2s,transform .2s var(--ease)}
+.chip:hover:not(:disabled){border-color:var(--ink);transform:translateY(-1px)}
+.chip:disabled{opacity:.5;cursor:not-allowed}
+.chat-log{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}
+.msg{display:flex;gap:10px;align-items:flex-start;animation:msgIn .45s var(--ease) both}
+.msg .bubble{padding:11px 15px;border:1px solid var(--line);white-space:pre-wrap;max-width:85%;line-height:1.55;font-size:15px}
+.msg.me{justify-content:flex-end}.msg.me .bubble{background:var(--ink);color:#fff;border-color:var(--ink)}
+.msg.bot .bubble{background:#fff}
+.msg.bot .who{width:30px;height:30px;flex:none;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--sage)}
+.msg.tool{margin-left:40px;font-size:13px}
+.msg.tool details{flex:1;border-left:2px solid #3a8a4a;background:var(--soft);padding:7px 12px}
+.msg.tool.bad details{border-left-color:var(--bad)}
+.msg.tool summary{cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap;list-style:none}
+.msg.tool summary::-webkit-details-marker{display:none}
+.msg.tool .args{color:var(--mut);font-family:ui-monospace,Consolas,monospace;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:120px}
+.msg.tool .st{color:var(--mut);font-size:12px;margin-left:auto}
+.msg.tool.bad .st{color:var(--bad)}
+.msg.tool pre{margin:8px 0 2px;white-space:pre-wrap;word-break:break-word;font-size:12px;color:#333}
+.msg.err .note{margin:0;flex:1}
+.chat-form{display:flex;gap:12px;align-items:flex-end}
+@media (max-width:640px){.chat-form{flex-direction:column;align-items:stretch}.msg .bubble{max-width:100%}.msg.tool{margin-left:0}}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.msg{animation:none}.chip{transition:none}}

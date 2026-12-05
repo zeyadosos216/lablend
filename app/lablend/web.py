@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Resp
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
-from . import services
+from . import agent, services
 from .config import settings
 from .db import get_db
 from .models import User
@@ -343,6 +343,27 @@ def tokens_revoke(request: Request, token_id: int, user: User = Depends(login_re
     except ServiceError as e:
         flash(request, e.message, "error")
     return redirect("/tokens")
+
+
+# --------------------------------------------------------------------------- AI assistant (bonus)
+
+@router.get("/assistant")
+def assistant_page(request: Request, user: User = Depends(login_required)):
+    return render(request, "assistant.html", user, events=agent.get_events(user), configured=agent.configured(),
+                  model=agent.MODEL)
+
+
+@router.post("/assistant")
+async def assistant_ask(request: Request, message: str = Form(..., max_length=2000), user: User = Depends(login_required)):
+    if agent.configured():
+        await agent.ask(user, message)
+    return redirect("/assistant#end")
+
+
+@router.post("/assistant/reset")
+def assistant_reset(request: Request, user: User = Depends(login_required)):
+    agent.reset(user)
+    return redirect("/assistant")
 
 
 # --------------------------------------------------------------------------- local file links

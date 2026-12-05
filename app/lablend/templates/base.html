@@ -31,6 +31,7 @@
       <a href="/equipment" {% if path.startswith('/equipment') %}aria-current="page"{% endif %}>Equipment</a>
       <a href="/bookings" {% if path.startswith('/bookings') %}aria-current="page"{% endif %}>My bookings</a>
       {% if user.is_technician %}<a href="/tech" {% if path.startswith('/tech') %}aria-current="page"{% endif %}>Technician</a>{% endif %}
+      <a href="/assistant" {% if path.startswith('/assistant') %}aria-current="page"{% endif %}>Assistant</a>
       <a href="/tokens" {% if path.startswith('/tokens') %}aria-current="page"{% endif %}>API tokens</a>
     </nav>
     <div class="hdr-actions">
