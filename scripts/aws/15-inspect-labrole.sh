@@ -39,11 +39,45 @@ POLICY_ARNS=$(aws iam list-attached-role-policies --role-name "$ROLE" \
   section "Attached managed policies" iam list-attached-role-policies --role-name "$ROLE" --output table
   section "Inline policies" iam list-role-policies --role-name "$ROLE" --output table
 
-  # For each attached policy: which services its Allow and Deny statements cover.
+  # Effective decisions for the actions in the report's IAM matrix, from the
+  # IAM policy simulator (works even where the lab hides the policy text).
+  # Identity-based policies only: the bucket policy (HTTPS-only) and Block
+  # Public Access are tested separately in aws-s3-iam.md.
+  ACCOUNT=$(aws sts get-caller-identity --query Account --output text | tr -d '\r')
+  BUCKET="${PROJECT}-photos-${ACCOUNT}"
+  echo
+  echo "## Effective permissions (IAM policy simulator)"
+  echo
+  echo "\`allowed\` = an identity policy allows it; \`implicitDeny\` = nothing allows it; \`explicitDeny\` = a policy forbids it. Resource-side controls (bucket policy, Block Public Access) are not part of this simulation; they are tested in \`aws-s3-iam.md\`."
+  for who in LabRole voclabs; do
+    printf '\n### %s\n\n```\n' "$who"
+    simulate() {  # resource, actions...
+      local res="$1"; shift
+      aws iam simulate-principal-policy --policy-source-arn "arn:aws:iam::${ACCOUNT}:role/$who" \
+        --action-names "$@" --resource-arns "$res" \
+        --query 'EvaluationResults[].[EvalActionName,EvalDecision]' --output text 2>&1 \
+        | tr -d '\r' | clean | sed -E 's/ Go to https:[^ ]+ for complete details.*$/ …/' \
+        | awk -v r="$res" -F'\t' 'NF==2 {printf "%-34s %-13s %s\n", $1, $2, r; next} {print}' || true
+    }
+    printf '%-34s %-13s %s\n' ACTION DECISION RESOURCE
+    simulate "arn:aws:s3:::${BUCKET}/*" s3:PutObject s3:GetObject s3:GetObjectVersion s3:DeleteObject
+    simulate "arn:aws:s3:::${BUCKET}" s3:ListBucket s3:ListBucketVersions s3:PutBucketPolicy s3:PutBucketVersioning s3:DeleteBucket
+    simulate "*" ec2:RunInstances ec2:CreateVolume ec2:CreateSnapshot ec2:TerminateInstances ec2:AllocateAddress \
+                 cloudwatch:GetMetricStatistics iam:CreateUser iam:CreateRole iam:CreatePolicy
+    simulate "arn:aws:iam::${ACCOUNT}:role/LabRole" iam:PassRole
+    printf '```\n'
+  done
+
+  # For each attached policy: its statements. The AWS Academy policies
+  # (VocLabPolicy*) are hidden from students; the denial is recorded as evidence.
   for arn in $POLICY_ARNS; do
-    ver=$(aws iam get-policy --policy-arn "$arn" --query 'Policy.DefaultVersionId' --output text 2>/dev/null | tr -d '\r' || echo "")
-    [[ -n "$ver" ]] || continue
-    section "Services in ${arn##*/} (Allow / Deny)" iam get-policy-version --policy-arn "$arn" --version-id "$ver" \
+    ver=$(aws iam get-policy --policy-arn "$arn" --query 'Policy.DefaultVersionId' --output text 2>&1 | tr -d '\r' || true)
+    if [[ "$ver" != v* ]]; then
+      printf '\n### %s (policy text not readable)\n\n```\n$ aws iam get-policy --policy-arn %s\n%s\n```\n' \
+        "${arn##*/}" "$arn" "$(clean <<<"$ver" | sed -E 's/ Go to https:[^ ]+ for complete details.*$/ …/')"
+      continue
+    fi
+    section "Statements in ${arn##*/}" iam get-policy-version --policy-arn "$arn" --version-id "$ver" \
       --query 'PolicyVersion.Document.Statement[].{Effect:Effect,Action:Action,NotAction:NotAction,Condition:Condition}' --output json
   done
 } > "$OUT"
