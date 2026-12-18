@@ -115,6 +115,7 @@ Run the scripts in **Git Bash** (Windows), or any bash with AWS CLI v2:
 | `02-inspect-network.sh` | `aws-network.md` |
 | `05-inspect-ec2.sh` | `aws-ec2.md` |
 | `07-inspect-s3-iam.sh` | `aws-s3-iam.md`: access tests, IAM AccessDenied |
+| `15-inspect-labrole.sh` | `aws-labrole.md`: LabRole, instance profile and attached policies (read-only IAM calls) |
 | `08-ebs-persistence.sh` | `aws-ebs-persistence.md`: container recreation, stop/start, snapshot restore |
 | `10-inspect-https.sh` | `aws-https.md` |
 | `11-backup-restore.sh` | `aws-backup.md`: S3 backup restored into a scratch database |
