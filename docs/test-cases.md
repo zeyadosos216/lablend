@@ -39,4 +39,4 @@ Every test was run on 2026-12-05 against the real system: the deployed AWS stack
 - **E12 uses a scripted stand-in for the language model**, so it proves the loop, tool discovery and safety handling, but not the quality of the model's choices. A live run needs a Claude API key (README, "In-app assistant").
 - **T3 and T5 were measured at 18:32 and are not re-run in the final pass**, because the EC2 stop/start and snapshot restore take several minutes and change the public IP. All other evidence was regenerated at 19:45–19:50.
 - **No load test.** A single t3.small is the deliberate design (`research.md` D1).
-- **The Learner Lab blocks IAM changes and the AWS Pricing API.** IAM is tested through the existing LabRole (allowed and denied actions), and costs come from published prices.
+- **The Learner Lab blocks IAM changes and the AWS Pricing API.** IAM is tested through the existing LabRole (allowed and denied actions, plus the IAM policy simulator in `evidence/aws-labrole.md`), and unit prices were checked against the public AWS Price List (`evidence/aws-prices.md`, all match).

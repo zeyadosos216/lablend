@@ -122,6 +122,7 @@ Run the scripts in **Git Bash** (Windows), or any bash with AWS CLI v2:
 | `12-inspect-ops.sh` | `aws-operations.md`: metrics, logs, two failure scenarios |
 | `14-inspect-mcp.sh` | `mcp-server.md`: MCP endpoint, 401 checks, tool list, MCP and agent tests, tool-call log |
 | `98-teardown-test.sh` | `aws-cleanup-test.md`: real teardown of a throw-away copy |
+| `python scripts/check-prices.py` | `aws-prices.md`: unit prices checked against the public AWS Price List (no AWS credentials needed) |
 
 ## Testing
 

@@ -1,6 +1,6 @@
 # LabLend: estimated AWS cost (R8)
 
-**Type of evidence:** estimate. Unit prices are the published on-demand list prices for **us-east-1 (N. Virginia)**, Linux, from the AWS pricing pages (EC2, EBS, S3, VPC public IPv4, data transfer). The AWS Pricing API and Billing/Cost Explorer are blocked in the Learner Lab, so **re-check each unit price in the AWS Pricing Calculator before submission**. Quantities were measured with the AWS CLI on 2026-12-05. Everything is paid from the Learner Lab credit; no personal payment is involved.
+**Type of evidence:** estimate. Unit prices are the published on-demand list prices for **us-east-1 (N. Virginia)**, Linux, from the AWS pricing pages (EC2, EBS, S3, VPC public IPv4, data transfer). The AWS Pricing API and Billing/Cost Explorer are blocked in the Learner Lab, so every unit price was **checked against the public AWS Price List** (the data behind the pricing pages and the AWS Pricing Calculator) with `scripts/check-prices.py` on **2026-12-18: all 8 unit prices match** (`docs/evidence/aws-prices.md`). Quantities were measured with the AWS CLI on 2026-12-05. Everything is paid from the Learner Lab credit; no personal payment is involved.
 
 ## Assumptions
 

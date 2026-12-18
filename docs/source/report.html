@@ -244,7 +244,7 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 <tr><td>Data out (&lt; 1 GB), CloudWatch basic, DuckDNS, Let's Encrypt</td><td>free tier / free</td><td>$0.00</td><td>$0.00</td></tr>
 <tr class="total"><td>Total</td><td></td><td>≈ $6.35</td><td>≈ $20.30</td></tr>
 </table>
-<p>In the lab pattern the Elastic IP costs more than the instance, because it is billed while the instance is stopped. Hidden charges we control: idle Elastic IP and the retained data volume (both removed by the teardown script), old snapshots, noncurrent S3 versions and dumps (lifecycle rules), NAT Gateway and load balancer (not used). Prices are to be re-checked in the AWS Pricing Calculator; quantities were measured with the AWS CLI. Details: <code>docs/cost-estimate.md</code>.</p>
+<p>In the lab pattern the Elastic IP costs more than the instance, because it is billed while the instance is stopped. Hidden charges we control: idle Elastic IP and the retained data volume (both removed by the teardown script), old snapshots, noncurrent S3 versions and dumps (lifecycle rules), NAT Gateway and load balancer (not used). All eight unit prices were checked on 2026-12-18 against the public AWS Price List, the data behind the AWS pricing pages and the Pricing Calculator, and all match (<code>scripts/check-prices.py</code>, <code>aws-prices.md</code>). Quantities were measured with the AWS CLI. Details: <code>docs/cost-estimate.md</code>.</p>
 <h3>6.2 Cleanup plan</h3>
 <p><code>99-teardown.sh</code> lists everything tagged <code>Project=lablend</code> (dry run), and with <code>--yes</code> deletes it in dependency order: instance, Elastic IP, volumes and snapshots, all object versions and the bucket, security group, subnets, route tables, IGW, VPC; then it checks that nothing is left. It was tested for real on a throw-away copy of the stack. After grading we will run it, release the DuckDNS name and check the remaining lab credit.</p>
 <h3>6.3 Lessons learned and future improvements</h3>
@@ -312,7 +312,7 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 <tr><td>Application, Dockerfiles, Compose</td><td>smoke test 31/31; <span class="todo">[what the team reviewed and changed by hand]</span></td></tr>
 <tr class="alt"><td>AWS scripts (network, EC2, S3, HTTPS, teardown)</td><td>resources read back into evidence files; allowed/blocked paths tested from the internet; <span class="todo">[checks done in the AWS console]</span></td></tr>
 <tr><td>Security, persistence and recovery tests</td><td>ran against real resources; <span class="todo">[tests the team re-ran or inspected]</span></td></tr>
-<tr class="alt"><td>Cost estimate and research</td><td>quantities measured with the AWS CLI; <span class="todo">[prices re-checked in the AWS Pricing Calculator on [date]]</span></td></tr>
+<tr class="alt"><td>Cost estimate and research</td><td>quantities measured with the AWS CLI; all 8 unit prices checked against the AWS Price List by <code>check-prices.py</code> on 2026-12-18 (all match)</td></tr>
 <tr><td>MCP server and in-app agent (bonus)</td><td>MCP tests 22/22 over HTTPS, agent loop test 9/9; <span class="todo">[own checks with Claude and Codex]</span></td></tr>
 <tr class="alt"><td>Report and diagrams</td><td><span class="todo">[what the team rewrote, checked and corrected]</span></td></tr>
 </table>
@@ -326,6 +326,7 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 <tr class="alt"><td>aws-labrole.md</td><td>LabRole, instance profile, attached policies, IAM policy-simulator decisions</td><td>R3</td></tr>
 <tr class="alt"><td>aws-ebs-persistence.md</td><td>container recreation, stop/start, snapshot restore</td><td>R4</td></tr>
 <tr><td>aws-https.md</td><td>redirect, TLS versions, certificate, cookies</td><td>extension</td></tr>
+<tr><td>aws-prices.md</td><td>unit prices checked against the AWS Price List (all 8 match)</td><td>R8</td></tr>
 <tr class="alt"><td>aws-backup.md · aws-operations.md</td><td>dump restore; metrics, logs, failure scenarios</td><td>R7, R8</td></tr>
 <tr><td>aws-cleanup-test.md</td><td>real teardown of a throw-away stack</td><td>R6, R8</td></tr>
 <tr class="alt"><td>docker-checks.md · docker-measurements.md</td><td>health, networking, non-root, crash recovery; image experiment</td><td>R5</td></tr>
