@@ -245,7 +245,7 @@ Each tool has a description and a typed input schema with limits; the full gener
 | `MCP_PORT` | `.env` | `8001` | MCP container port, published on `127.0.0.1` only; the internet reaches `/mcp` through Caddy on 443 |
 | `LABLEND_API_URL` | compose (`mcp` service) | `http://app:8000` | the app API the MCP server calls; it never connects to the database |
 | `MCP_URL` | compose (`app` service) | `http://mcp:8001/mcp` | where the in-app agent discovers and calls tools (inside the Compose network) |
-| `ANTHROPIC_API_KEY`, `AGENT_MODEL`, `AGENT_EFFORT` | `.env` | see "In-app assistant" | the model behind the in-app agent |
+| `AGENT_PROVIDER`, `AGENT_BASE_URL`, `AGENT_API_KEY`, `ANTHROPIC_API_KEY`, `AGENT_MODEL`, `AGENT_EFFORT` | `.env` | see "In-app assistant" | the model behind the in-app agent (deployed: Gemini free tier) |
 
 Bonus-only architecture diagram (clients, agent, MCP server, EC2 / security group / proxy, where authentication happens): [`docs/diagrams/bonus-architecture.png`](docs/diagrams/bonus-architecture.png). Rubric self-check and live-run log: [`docs/bonus.md`](docs/bonus.md).
 
@@ -280,7 +280,7 @@ Start Codex, run `/mcp` to see the server and its 9 tools, then ask it to use on
 
 ### In-app assistant
 
-The **Assistant** page runs a Claude tool-calling loop (`app/lablend/agent.py`):
+The **Assistant** page runs a tool-calling loop (`app/lablend/agent.py`) on one of two model providers: **Claude** (Anthropic API) or any **OpenAI-compatible** API. The deployed demo uses the **Gemini API free tier** (`gemini-3.5-flash-lite`); the bonus guide allows any LLM provider, including free tiers.
 - **Tools are discovered at runtime.** On every message the agent connects to the MCP server, lists its tools and passes them to the model; no tool is hard-coded.
 - **The loop:** the model chooses a tool, the agent calls it on the MCP server and returns the result, until the answer is ready (at most 8 model calls per message).
 - **Every tool call is shown on the page** with its arguments, status and timing.
@@ -289,13 +289,18 @@ The **Assistant** page runs a Claude tool-calling loop (`app/lablend/agent.py`):
 
 | Variable (`.env`) | Default | Meaning |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | empty | Claude API key; empty switches the assistant off |
-| `AGENT_MODEL` | `claude-opus-5-5` | model used by the loop |
-| `AGENT_EFFORT` | `medium` | `low` / `medium` / `high`: reasoning effort (cost vs. quality) |
+| `AGENT_PROVIDER` | `anthropic` | `anthropic` (Claude) or `openai` (any OpenAI-compatible Chat Completions API) |
+| `ANTHROPIC_API_KEY` | empty | Claude API key (provider `anthropic`); empty switches the assistant off |
+| `AGENT_BASE_URL` | empty | provider `openai`: e.g. `https://generativelanguage.googleapis.com/v1beta/openai` (Gemini) or `https://api.groq.com/openai/v1` (Groq) |
+| `AGENT_API_KEY` | empty | provider `openai`: the provider's API key |
+| `AGENT_MODEL` | `claude-opus-5-5` | model used by the loop (deployed: `gemini-3.5-flash-lite`) |
+| `AGENT_EFFORT` | `medium` | Claude only: `low` / `medium` / `high` reasoning effort (cost vs. quality) |
 
 To set the key on EC2 without it ever being shown or typed on a command line:
-1. Copy the key from platform.claude.com → API keys.
-2. Run `bash scripts/aws/13-agent-key.sh`. It reads the clipboard, writes the server `.env` over SSH, clears the clipboard and restarts the app.
+1. Copy a key: Gemini (free) from aistudio.google.com/apikey, Groq (free) from console.groq.com/keys, or Claude from platform.claude.com → API keys.
+2. Run `bash scripts/aws/13-agent-key.sh`. It recognises the provider from the key, reads it from the clipboard, writes the server `.env` over SSH, clears the clipboard and restarts the app. `AGENT_MODEL=<name>` picks another model.
+
+On 2026-12-19 the free Gemini models differed a lot in speed: `gemini-3.5-flash` timed out (60–90 s) and `gemini-3.8-flash` returned 503 (high demand), while `gemini-3.5-flash-lite` answered tool calls in under 1 s, so the demo uses Flash-Lite. Live run: [`docs/evidence/agent-live-run.md`](docs/evidence/agent-live-run.md).
 
 ### Testing
 
@@ -312,7 +317,9 @@ docker compose exec -T app python - < tests/agent_offline_test.py   # agent loop
 | Tool error `Not allowed: This token is read-only` | use a read-and-write token for booking tools |
 | 421 / `Invalid Host header` | the MCP server only accepts its own domain; `DOMAIN` in the server `.env` must match the URL |
 | Connector offline | the lab session ended (the instance is stopped); start it with `03-ec2.sh` |
-| Assistant page says "not set up" | set `ANTHROPIC_API_KEY` with `13-agent-key.sh` |
+| Assistant page says "not set up" | set a model key with `13-agent-key.sh` |
+| Assistant says "Could not reach the language model" | the free model is overloaded or slow: switch `AGENT_MODEL` (e.g. a *-lite* model) in the server `.env` and run `dc up -d app` |
+| Assistant says "busy (rate limit)" | free-tier per-minute limit; wait a minute |
 
 ## Project documents
 

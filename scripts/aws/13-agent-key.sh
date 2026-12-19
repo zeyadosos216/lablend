@@ -4,7 +4,7 @@
 # The provider is recognised from the key itself:
 #
 #   sk-ant-...  Claude (Anthropic API)          https://platform.claude.com -> Settings -> API keys
-#   AIza...     Gemini API (free tier)          https://aistudio.google.com/apikey
+#   AIza... or AQ....  Gemini API (free tier)         https://aistudio.google.com/apikey
 #   gsk_...     Groq (free tier)                https://console.groq.com/keys
 #   (Gemini and Groq are used through their OpenAI-compatible endpoints: AGENT_PROVIDER=openai)
 #
@@ -33,12 +33,13 @@ if [[ "${1:-}" != "--remove" ]]; then
   fi
   if [[ "$KEYVAL" =~ ^sk-ant-[A-Za-z0-9_-]{20,}$ ]]; then
     PROVIDER=anthropic; MODEL="${MODEL:-claude-opus-5-5}"
-  elif [[ "$KEYVAL" =~ ^AIza[A-Za-z0-9_-]{30,}$ ]]; then
-    PROVIDER=openai; BASE_URL="https://generativelanguage.googleapis.com/v1beta/openai"; PICK="flash"
+  elif [[ "$KEYVAL" =~ ^AIza[A-Za-z0-9_-]{30,}$ || "$KEYVAL" =~ ^AQ\.[A-Za-z0-9_.-]{30,}$ ]]; then   # old and new Google key formats
+    PROVIDER=openai; BASE_URL="https://generativelanguage.googleapis.com/v1beta/openai"
+    MODEL="${MODEL:-gemini-3.5-flash-lite}"   # free tier; tool calls in < 1 s on 2026-12-19 (3.5-flash timed out, 3.8-flash overloaded, 2.5 closed to new users)
   elif [[ "$KEYVAL" =~ ^gsk_[A-Za-z0-9]{20,}$ ]]; then
     PROVIDER=openai; BASE_URL="https://api.groq.com/openai/v1"; PICK="gpt-oss-120b|llama-3.3-70b"
   else
-    echo "No API key found on the clipboard (expected one starting with sk-ant-, AIza or gsk_). Copy the key and run again."
+    echo "No API key found on the clipboard (expected one starting with sk-ant-, AIza, AQ. or gsk_). Copy the key and run again."
     exit 1
   fi
 fi
