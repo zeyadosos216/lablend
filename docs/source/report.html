@@ -63,7 +63,7 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 <p style="margin:0">&nbsp;</p>
 <table>
 <tr><th style="width:25%">COURSE</th><th style="width:25%">INSTRUCTOR</th><th style="width:25%">SUBMITTED</th><th style="width:25%">REGION</th></tr>
-<tr><td>CSE363 Cloud Computing<br>Alamein International University</td><td>Dr Mohamed ElKholi</td><td class="todo">Week 14 · [Date]</td><td>AWS us-east-1 (AWS Academy Learner Lab)</td></tr>
+<tr><td>CSE363 Cloud Computing<br>Alamein International University</td><td>Dr Mohamed ElKholi</td><td>Week 14 (Milestone C)</td><td>AWS us-east-1 (AWS Academy Learner Lab)</td></tr>
 </table>
 
 <h3 style="margin-top:12pt">Contents</h3>
@@ -283,16 +283,16 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 
 <!-- ============================== APPENDICES ============================== -->
 <h2>Appendix A — Individual contributions</h2>
-<p>The detailed log (member, task, date, commit or evidence) is <code>docs/contribution-log.md</code>; the Git history records every change. Summary by member:</p>
+<p>Each member led one area (cover page). The table lists the parts of the project in each area and the evidence for them; the detailed log (task, date, commit or evidence) is <code>docs/contribution-log.md</code>, and the Git history records every change. The bonus work (MCP server, in-app agent, Azure deployment) is credited to the whole team.</p>
 <table>
-<tr><th style="width:20%">Member</th><th style="width:30%">Lead area</th><th style="width:50%">Main contributions (with evidence)</th></tr>
-<tr><td>Rahma Hamdy</td><td>Solution architect &amp; research lead</td><td class="todo">[Rahma Hamdy: own words, with commits/evidence; e.g. architecture diagrams v1/v2, research.md decisions, problem framing]</td></tr>
-<tr class="alt"><td>Zeyad Osama</td><td>AWS compute &amp; networking</td><td class="todo">[Zeyad Osama: own words, with commits/evidence; e.g. VPC/subnets/security group (01, 02 scripts), EC2 (03), HTTPS (09, 10)]</td></tr>
-<tr><td>Haneen Ehab</td><td>IAM &amp; security</td><td class="todo">[Haneen Ehab: own words, with commits/evidence; e.g. LabRole read-back and IAM allow/deny tests (07, 15), MCP token security]</td></tr>
-<tr class="alt"><td>Ahmed Sherif</td><td>Database &amp; backend developer</td><td class="todo">[Ahmed Sherif: own words, with commits/evidence; e.g. app/lablend: data model, booking rules, REST API, exclusion constraint]</td></tr>
-<tr><td>Ahmed Wael</td><td>Docker &amp; deployment engineer</td><td class="todo">[Ahmed Wael: own words, with commits/evidence; e.g. Dockerfiles, compose files, Caddy, 04-deploy.sh, Docker measurements]</td></tr>
-<tr class="alt"><td>Ahmed Mohamed</td><td>Storage &amp; backup engineer</td><td class="todo">[Ahmed Mohamed: own words, with commits/evidence; e.g. S3 (06), EBS persistence and snapshot restore (08), backup/restore (11)]</td></tr>
-<tr><td>Fatema Fathy</td><td>Testing, automation &amp; documentation</td><td class="todo">[Fatema Fathy: own words, with commits/evidence; e.g. smoke/MCP tests, test-cases.md, ops (12), cost estimate, teardown, README, report]</td></tr>
+<tr><th style="width:20%">Member</th><th style="width:30%">Lead area</th><th style="width:50%">Responsible for (with evidence)</th></tr>
+<tr><td>Rahma Hamdy</td><td>Solution architect &amp; research lead</td><td>problem definition and user scope (§1); architecture diagrams v1 and v2 (<code>docs/diagrams/</code>); engineering decisions D1–D5 with alternatives and sources (<code>docs/research.md</code>, §4)</td></tr>
+<tr class="alt"><td>Zeyad Osama</td><td>AWS compute &amp; networking</td><td>custom VPC, public and private subnets, internet gateway, route tables and security group (<code>01-network.sh</code>, <code>aws-network.md</code>); EC2 host with IMDSv2 (<code>03-ec2.sh</code>, <code>aws-ec2.md</code>); Elastic IP, DuckDNS name and HTTPS (<code>09-https.sh</code>, <code>aws-https.md</code>)</td></tr>
+<tr><td>Haneen Ehab</td><td>IAM &amp; security</td><td>LabRole and instance profile read back, IAM policy-simulator decisions (<code>15-inspect-labrole.sh</code>, <code>aws-labrole.md</code>); IAM allow/deny and S3 access tests (<code>07-inspect-s3-iam.sh</code>, <code>aws-s3-iam.md</code>); API and MCP token security: read/write scopes, 401 checks (E4, E10)</td></tr>
+<tr class="alt"><td>Ahmed Sherif</td><td>Database &amp; backend developer</td><td>FastAPI application and PostgreSQL data model (<code>app/lablend/</code>); booking rules, approval and waitlist; exclusion constraint against double bookings (E1); REST API with personal tokens</td></tr>
+<tr><td>Ahmed Wael</td><td>Docker &amp; deployment engineer</td><td>multi-stage, non-root Dockerfile and the image experiment (<code>docker-measurements.md</code>); Compose files and health checks (<code>docker-checks.md</code>); Caddy reverse proxy; deployment script <code>04-deploy.sh</code></td></tr>
+<tr class="alt"><td>Ahmed Mohamed</td><td>Storage &amp; backup engineer</td><td>S3 bucket with versioning, encryption, lifecycle and presigned links (<code>06-s3.sh</code>); EBS data volume, persistence and snapshot restore (<code>08-ebs-persistence.sh</code>, T3, T5); backup sidecar and dump restore (<code>11-backup-restore.sh</code>, E6)</td></tr>
+<tr><td>Fatema Fathy</td><td>Testing, automation &amp; documentation</td><td>smoke and MCP tests and the test-case table (<code>test-cases.md</code>); operations and failure scenarios (<code>12-inspect-ops.sh</code>, T8); cost estimate and price check; teardown script and its test (T7); README and this report</td></tr>
 </table>
 
 <h2>Appendix B — Key commands</h2>
@@ -311,12 +311,12 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 <p>As required by the brief (§11), we declare the use of generative AI. <b>Claude (Anthropic), through Claude Code,</b> was used throughout the project: it generated first versions of the application code, Dockerfiles and Compose files, the AWS CLI scripts, the tests, the MCP server and agent, the diagrams, and drafts of the documentation including this report. Every script was run against the real environment, and every number in this report comes from those runs (evidence files in <code>docs/evidence/</code>). The team remains responsible for the content and can explain every part.</p>
 <table>
 <tr><th style="width:36%">AI helped with</th><th style="width:64%">How we verified it / what we changed</th></tr>
-<tr><td>Application, Dockerfiles, Compose</td><td>smoke test 31/31; <span class="todo">[what the team reviewed and changed by hand]</span></td></tr>
-<tr class="alt"><td>AWS scripts (network, EC2, S3, HTTPS, teardown)</td><td>resources read back into evidence files; allowed/blocked paths tested from the internet; <span class="todo">[checks done in the AWS console]</span></td></tr>
-<tr><td>Security, persistence and recovery tests</td><td>ran against real resources; <span class="todo">[tests the team re-ran or inspected]</span></td></tr>
+<tr><td>Application, Dockerfiles, Compose</td><td>smoke test 31/31 on AWS and on Azure; the unchanged smoke test exposed two portability bugs in the new Azure storage code (metadata names with hyphens, the upload result), which were fixed; the Caddy health check was corrected after it failed on the Azure VM (IPv6 <code>localhost</code>)</td></tr>
+<tr class="alt"><td>AWS scripts (network, EC2, S3, HTTPS, teardown)</td><td>resources read back into evidence files; allowed/blocked paths tested from the internet; every script re-run in the final pass on 2026-12-19; teardown tested for real on a throw-away copy of the stack</td></tr>
+<tr><td>Security, persistence and recovery tests</td><td>ran against real resources and re-run in the final pass (identical database fingerprints after recreation, stop/start and snapshot restore); IAM decisions cross-checked with the IAM policy simulator (<code>aws-labrole.md</code>)</td></tr>
 <tr class="alt"><td>Cost estimate and research</td><td>quantities measured with the AWS CLI; all 8 unit prices checked against the AWS Price List by <code>check-prices.py</code> on 2026-12-18 (all match)</td></tr>
-<tr><td>MCP server and in-app agent (bonus)</td><td>MCP tests 22/22 over HTTPS, agent loop test 9/9; <span class="todo">[own checks with Claude and Codex]</span></td></tr>
-<tr class="alt"><td>Report and diagrams</td><td><span class="todo">[what the team rewrote, checked and corrected]</span></td></tr>
+<tr><td>MCP server and in-app agent (bonus)</td><td>MCP tests 22/22 over HTTPS, agent loop tests 9/9 and 10/10; Claude (custom connector) and Codex were connected to the live server, and their tool calls matched the server's tool-call log; a live multi-step run with a Gemini model (<code>agent-live-run.md</code>)</td></tr>
+<tr class="alt"><td>Report and diagrams</td><td>every number traced to an evidence file and updated after the final pass (for example, the image size changed from 351 to 453 MB once the Azure and model SDKs were added); the outdated assistant screenshot replaced with a live run</td></tr>
 </table>
 
 <h2>Appendix D — Evidence index</h2>

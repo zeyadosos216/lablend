@@ -23,7 +23,7 @@ LabLend lets university students find and book lab equipment (oscilloscopes, Ard
 | 10 | Bonus: in-app AI assistant (tool loop over MCP) | ✅ Live on the Gemini API free tier ([run](docs/evidence/agent-live-run.md)) |
 | 10b | Bonus: Claude / Codex runs and demo video | 🟡 Claude + Codex runs done ([Claude](docs/evidence/claude-connector-run.md), [Codex](docs/evidence/codex-run.md)); video to record |
 | 12 | Bonus: the same stack on Azure (VNet, NSG, VM, managed disk, Blob, RBAC) | ✅ Done ([report](docs/LabLend_Azure_Bonus_Report.pdf)); video to record |
-| 11 | Testing, report, diagrams, demo plan | ✅ Done (team placeholders to fill) |
+| 11 | Testing, report, diagrams, demo plan | ✅ Done |
 
 ## Architecture
 
