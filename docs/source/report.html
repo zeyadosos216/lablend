@@ -51,18 +51,19 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 <h3 style="margin-top:12pt">Team and responsibilities</h3>
 <table>
 <tr><th style="width:27%">Lead area</th><th style="width:48%">Primary responsibility</th><th style="width:25%">Member</th></tr>
-<tr><td>1. Solution architect / researcher</td><td>Problem framing, alternatives, architecture, trade-off analysis, integration review</td><td class="todo">[Name]</td></tr>
-<tr class="alt"><td>2. AWS compute &amp; networking</td><td>EC2 sizing, VPC and subnets, route tables, security groups, HTTPS</td><td class="todo">[Name]</td></tr>
-<tr><td>3. Identity &amp; storage</td><td>IAM (LabRole) tests, EBS and S3 integration, backup and recovery</td><td class="todo">[Name]</td></tr>
-<tr class="alt"><td>4. Docker &amp; deployment</td><td>Dockerfiles, Compose, container networking, deployment, persistence</td><td class="todo">[Name]</td></tr>
-<tr><td>5. Automation &amp; cost</td><td>AWS CLI scripts, monitoring, cost estimate, teardown</td><td class="todo">[Name]</td></tr>
-<tr class="alt"><td>6. Testing &amp; documentation</td><td>Test cases and results, README, report, contribution log</td><td class="todo">[Name]</td></tr>
+<tr><td>1. Solution architect &amp; research lead</td><td>Problem definition, architecture diagram, technical research, design decisions</td><td>Rahma Hamdy</td></tr>
+<tr class="alt"><td>2. AWS compute &amp; networking</td><td>EC2, VPC, subnets, Internet Gateway, routing, security groups</td><td>Zeyad Osama</td></tr>
+<tr><td>3. IAM &amp; security</td><td>IAM permissions, LabRole, access control, security testing</td><td>Haneen Ehab</td></tr>
+<tr class="alt"><td>4. Database &amp; backend developer</td><td>FastAPI, PostgreSQL, booking logic, REST API, double-booking prevention</td><td>Ahmed Sherif</td></tr>
+<tr><td>5. Docker &amp; deployment engineer</td><td>Dockerfiles, Docker Compose, Caddy, container networking, EC2 deployment</td><td>Ahmed Wael</td></tr>
+<tr class="alt"><td>6. Storage &amp; backup engineer</td><td>EBS, S3, persistent storage, versioning, snapshots, backup and recovery</td><td>Ahmed Mohamed</td></tr>
+<tr><td>7. Testing, automation &amp; documentation</td><td>AWS CLI scripts, testing, monitoring, cost estimation, README and final report</td><td>Fatema Fathy</td></tr>
 </table>
 
 <p style="margin:0">&nbsp;</p>
 <table>
 <tr><th style="width:25%">COURSE</th><th style="width:25%">INSTRUCTOR</th><th style="width:25%">SUBMITTED</th><th style="width:25%">REGION</th></tr>
-<tr><td>CSE363 Cloud Computing<br>Alamein International University</td><td class="todo">[Instructor name]</td><td class="todo">Week 14 · [Date]</td><td>AWS us-east-1 (AWS Academy Learner Lab)</td></tr>
+<tr><td>CSE363 Cloud Computing<br>Alamein International University</td><td>Dr Mohamed ElKholi</td><td class="todo">Week 14 · [Date]</td><td>AWS us-east-1 (AWS Academy Learner Lab)</td></tr>
 </table>
 
 <h3 style="margin-top:12pt">Contents</h3>
@@ -178,7 +179,7 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 <h3>3.4 Docker</h3>
 <p>The stack has five services: <code>caddy</code>, <code>app</code>, <code>db</code>, <code>backup</code> and <code>mcp</code>. The base <code>compose.yaml</code> runs unchanged on a laptop; <code>compose.ec2.yaml</code> adds the EBS bind mounts and the backup service, and <code>compose.https.yaml</code> adds Caddy. Two image improvements were implemented and measured (section 4, D2): a <b>multi-stage build on a slim base</b> with dependency-layer caching, and <b>non-root execution</b> (uid 10001). Every service has a health check; the app starts only after the database is healthy.</p>
 <h3>3.5 HTTPS, backups and the bonus extension</h3>
-<p>Caddy obtains and renews a Let's Encrypt certificate for the DuckDNS name, redirects HTTP with 308, accepts only TLS 1.2 and 1.3 and adds security headers. The backup container is the logical-backup half of the recovery design (section 5.3). <span class="todo">[The Elastic IP, HTTPS and automated backups are optional extensions; instructor approval: requested on [date] / approved on [date].]</span> For the bonus, an MCP server (FastMCP, Streamable HTTP at <code>/mcp</code>) exposes nine tools (six read, three write) that call the app's API with the caller's token, and the app's Assistant page runs a Claude tool-calling loop that discovers these tools at runtime (Appendix E).</p>
+<p>Caddy obtains and renews a Let's Encrypt certificate for the DuckDNS name, redirects HTTP with 308, accepts only TLS 1.2 and 1.3 and adds security headers. The backup container is the logical-backup half of the recovery design (section 5.3). The Elastic IP, HTTPS and automated backups are optional extensions, approved by the instructor. For the bonus, an MCP server (FastMCP, Streamable HTTP at <code>/mcp</code>) exposes nine tools (six read, three write) that call the app's API with the caller's token, and the app's Assistant page runs a Claude tool-calling loop that discovers these tools at runtime (Appendix E).</p>
 
 <!-- ============================== 4. RESEARCH ============================== -->
 <h2>4. Research and trade-offs</h2>
@@ -285,12 +286,13 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 <p>The detailed log (member, task, date, commit or evidence) is <code>docs/contribution-log.md</code>; the Git history records every change. Summary by member:</p>
 <table>
 <tr><th style="width:20%">Member</th><th style="width:30%">Lead area</th><th style="width:50%">Main contributions (with evidence)</th></tr>
-<tr><td class="todo">[Name]</td><td>Architect / researcher</td><td class="todo">[e.g. problem framing, architecture diagram v1/v2, research.md decisions]</td></tr>
-<tr class="alt"><td class="todo">[Name]</td><td>Compute &amp; networking</td><td class="todo">[e.g. 01/03/09 scripts, security group tests, HTTPS]</td></tr>
-<tr><td class="todo">[Name]</td><td>Identity &amp; storage</td><td class="todo">[e.g. 06/07/08/11 scripts, IAM and S3 tests, snapshot and backup restore]</td></tr>
-<tr class="alt"><td class="todo">[Name]</td><td>Docker &amp; deployment</td><td class="todo">[e.g. Dockerfiles, Compose files, 04-deploy.sh, Docker measurements]</td></tr>
-<tr><td class="todo">[Name]</td><td>Automation &amp; cost</td><td class="todo">[e.g. 12 ops script, cost estimate, 98/99 teardown]</td></tr>
-<tr class="alt"><td class="todo">[Name]</td><td>Testing &amp; documentation</td><td class="todo">[e.g. smoke/MCP tests, test-cases.md, README, this report]</td></tr>
+<tr><td>Rahma Hamdy</td><td>Solution architect &amp; research lead</td><td class="todo">[Rahma Hamdy: own words, with commits/evidence; e.g. architecture diagrams v1/v2, research.md decisions, problem framing]</td></tr>
+<tr class="alt"><td>Zeyad Osama</td><td>AWS compute &amp; networking</td><td class="todo">[Zeyad Osama: own words, with commits/evidence; e.g. VPC/subnets/security group (01, 02 scripts), EC2 (03), HTTPS (09, 10)]</td></tr>
+<tr><td>Haneen Ehab</td><td>IAM &amp; security</td><td class="todo">[Haneen Ehab: own words, with commits/evidence; e.g. LabRole read-back and IAM allow/deny tests (07, 15), MCP token security]</td></tr>
+<tr class="alt"><td>Ahmed Sherif</td><td>Database &amp; backend developer</td><td class="todo">[Ahmed Sherif: own words, with commits/evidence; e.g. app/lablend: data model, booking rules, REST API, exclusion constraint]</td></tr>
+<tr><td>Ahmed Wael</td><td>Docker &amp; deployment engineer</td><td class="todo">[Ahmed Wael: own words, with commits/evidence; e.g. Dockerfiles, compose files, Caddy, 04-deploy.sh, Docker measurements]</td></tr>
+<tr class="alt"><td>Ahmed Mohamed</td><td>Storage &amp; backup engineer</td><td class="todo">[Ahmed Mohamed: own words, with commits/evidence; e.g. S3 (06), EBS persistence and snapshot restore (08), backup/restore (11)]</td></tr>
+<tr><td>Fatema Fathy</td><td>Testing, automation &amp; documentation</td><td class="todo">[Fatema Fathy: own words, with commits/evidence; e.g. smoke/MCP tests, test-cases.md, ops (12), cost estimate, teardown, README, report]</td></tr>
 </table>
 
 <h2>Appendix B — Key commands</h2>
