@@ -107,8 +107,10 @@ class AzureBlobStorage(Storage):
     def put(self, key, data, content_type, metadata=None):
         from azure.storage.blob import ContentSettings
 
+        # Azure metadata names must be C# identifiers ("booking-id" is fine on S3, rejected here).
+        names_ok = {k.replace("-", "_"): v for k, v in (metadata or {}).items()}
         result = self.client.upload_blob(
-            key, data, overwrite=True, metadata=metadata or {}, content_settings=ContentSettings(content_type=content_type)
+            key, data, overwrite=True, metadata=names_ok, content_settings=ContentSettings(content_type=content_type)
         )
         return result.get("version_id") or "null"
 
