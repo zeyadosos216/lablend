@@ -3,7 +3,7 @@
 # Works in Git Bash on Windows, macOS/Linux terminals and Azure Cloud Shell.
 # Sign in first:  az login   (and, with several subscriptions, az account set -s <name>)
 
-export AZ_LOCATION="${AZ_LOCATION:-italynorth}"   # must be allowed by the subscription's policy
+export AZ_LOCATION="${AZ_LOCATION:-denmarkeast}"  # Azure for Students allows 5 EU regions; only denmarkeast offers B-series to us
 export MSYS_NO_PATHCONV=1    # Git Bash: keep /subscriptions/... resource ids as they are
 export AZURE_CORE_ONLY_SHOW_ERRORS=1
 

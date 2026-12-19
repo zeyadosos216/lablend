@@ -34,7 +34,7 @@ ok "$DATA_GB GiB StandardSSD_LRS"
 log "VM $VM"
 if ! exists azq vm show -g "$RG" -n "$VM"; then
   azq vm create -g "$RG" -n "$VM" -l "$AZ_LOCATION" --image Ubuntu2404 --size "$VM_SIZE" \
-    --admin-username "$ADMIN_USER" --ssh-key-values "$SSH_KEY.pub" --authentication-type ssh \
+    --admin-username "$ADMIN_USER" --ssh-key-values "$(cat "$SSH_KEY.pub")" --authentication-type ssh \
     --vnet-name "$VNET" --subnet "$PUBLIC_SUBNET" --public-ip-address "$PIP" --nsg "" \
     --assign-identity "[system]" --attach-data-disks "$DATA_DISK" \
     --os-disk-size-gb 30 --storage-sku StandardSSD_LRS \
