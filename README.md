@@ -179,6 +179,14 @@ bash scripts/aws/99-teardown.sh --yes --keep-data   # keep the data volume, snap
 
 It only touches resources tagged `Project=lablend` and checks afterwards that nothing is left. After teardown, release the DuckDNS name and check the remaining credit on the Learner Lab page.
 
+## Submission package
+
+```powershell
+.\scripts\make-submission.ps1
+```
+
+Builds `..\Submission\` (both reports as PDF and Word, the committed source code without secrets, a `Videos` folder and a `README.txt`) and zips it as `..\CSE363_LabLend_Final_Submission.zip`. Put the videos in `Submission\Videos` and run it again to include them.
+
 ## Useful commands
 
 ```bash
