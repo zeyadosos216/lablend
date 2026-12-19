@@ -60,7 +60,7 @@
     </div>
 
     <div class="panel reveal">
-      <div class="panel-head"><div><h2>Usage report</h2><p>Exports recent bookings as CSV to storage (Amazon S3 in production) and gives you a short-lived download link.</p></div></div>
+      <div class="panel-head"><div><h2>Usage report</h2><p>Exports recent bookings as CSV to {{ CLOUD.store }} and gives you a short-lived download link.</p></div></div>
       <form method="post" action="/tech/report" class="row-form">
         <label class="field" style="max-width:200px">Period in days <input type="number" name="days" value="7" min="1" max="90"></label>
         <button class="btn btn-dark">{{ icon("download", 17) }} Export CSV</button>

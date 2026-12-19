@@ -1,6 +1,6 @@
 # AWS network (R2 VPC, R7 AWS CLI)
 
-**Type of evidence:** measured. Created by `scripts/aws/01-network.sh`, read back by `scripts/aws/02-inspect-network.sh` on 2026-12-05 19:45 (region us-east-1). The admin IP is partly masked.
+**Type of evidence:** measured. Created by `scripts/aws/01-network.sh`, read back by `scripts/aws/02-inspect-network.sh` on 2026-12-19 15:55 (region us-east-1). The admin IP is partly masked.
 
 | Element | Design |
 |---|---|
@@ -73,7 +73,7 @@ $ aws ec2 describe-security-groups --filters Name=group-name,Values=lablend-web-
 |                    Description                    | Port  | Protocol  |       Source        |
 +---------------------------------------------------+-------+-----------+---------------------+
 |  HTTP: certificate issuance and redirect to HTTPS |  80   |  tcp      |  0.0.0.0/0          |
-|  SSH from admin IP only                           |  22   |  tcp      |  105.196.x.x/32  |
+|  SSH from admin IP only                           |  22   |  tcp      |  197.133.x.x/32  |
 |  HTTPS                                            |  443  |  tcp      |  0.0.0.0/0          |
 +---------------------------------------------------+-------+-----------+---------------------+
 ```

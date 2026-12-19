@@ -58,7 +58,7 @@
         <p>Shared lab equipment, booked by time slot and returned with a condition photo. Every instrument keeps its own history.</p>
       </div>
       <div><h2>Use</h2><ul><li><a href="/equipment">Find equipment</a></li><li><a href="/bookings">My bookings</a></li><li><a href="/assistant">Assistant</a></li><li><a href="/tokens">API tokens</a></li>{% if user and user.is_technician %}<li><a href="/tech">Technician dashboard</a></li>{% endif %}</ul></div>
-      <div><h2>Built with</h2><ul><li>FastAPI · PostgreSQL 16</li><li>Docker Compose</li><li>Amazon EC2 · EBS · S3</li></ul></div>
+      <div><h2>Built with</h2><ul><li>FastAPI · PostgreSQL 16</li><li>Docker Compose</li><li>{{ CLOUD.stack }}</li></ul></div>
       <div><h2>Project</h2><ul><li>CSE363 Cloud Computing</li><li>Alamein International University</li><li><a href="/health">Service health</a></li></ul></div>
     </div>
     <div class="wordmark" aria-hidden="true">LABLEND</div>

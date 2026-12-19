@@ -26,6 +26,8 @@ log "Tool list, MCP tests, agent loop test"
 TABLE=$(python tests/mcp_tools_table.py "$APP" "$MCP")
 MCPTEST=$(python tests/mcp_test.py "$APP" "$MCP" 2>&1)
 AGENTTEST=$("${SSH[@]}" 'docker exec -i lablend-app-1 python -' < tests/agent_offline_test.py 2>/dev/null)
+OPENAITEST=$("${SSH[@]}" 'docker exec -i lablend-app-1 python -' < tests/agent_openai_offline_test.py 2>/dev/null)
+PROVIDER=$("${SSH[@]}" 'docker exec lablend-app-1 python -c "from lablend import agent; print(agent.PROVIDER, agent.MODEL, agent.configured())"' 2>/dev/null)
 LOGS=$("${SSH[@]}" "docker logs --since 5m lablend-mcp-1 2>&1 | grep -E 'tool=|rejected' | tail -14 | cut -c1-160")
 STATUS=$("${SSH[@]}" '~/lablend/scripts/server/dc ps --format "table {{.Service}}\t{{.Status}}\t{{.Ports}}"')
 
@@ -72,12 +74,22 @@ STATUS=$("${SSH[@]}" '~/lablend/scripts/server/dc ps --format "table {{.Service}
   echo "$MCPTEST"
   echo '```'
   echo
-  echo "## Agent loop with tools discovered from the MCP server (\`tests/agent_offline_test.py\`)"
+  echo "## Agent loop with tools discovered from the MCP server"
   echo
-  echo "A scripted stand-in replaces the language model, so the test is free and repeatable. The MCP connection, discovery, tool calls, token handling and history are the real code paths."
+  echo "Deployed model provider, model and whether a key is set: \`$PROVIDER\` (live run: \`docs/evidence/agent-live-run.md\`)."
+  echo
+  echo "A scripted stand-in replaces the language model, so both tests are free and repeatable. The MCP connection, discovery, tool calls, token handling and history are the real code paths, once in Claude's Messages format and once in the OpenAI-compatible Chat Completions format (used for the Gemini free tier)."
+  echo
+  echo "Claude loop (\`tests/agent_offline_test.py\`):"
   echo
   echo '```'
   echo "$AGENTTEST"
+  echo '```'
+  echo
+  echo "OpenAI-compatible loop (\`tests/agent_openai_offline_test.py\`):"
+  echo
+  echo '```'
+  echo "$OPENAITEST"
   echo '```'
   echo
   echo "## Tool-call log (MCP server)"
@@ -89,4 +101,4 @@ STATUS=$("${SSH[@]}" '~/lablend/scripts/server/dc ps --format "table {{.Service}
   echo '```'
 } > "$OUT"
 ok "wrote $OUT"
-grep -E "checks passed|^FAIL" <<<"$MCPTEST"; grep -c "^PASS" <<<"$AGENTTEST" | sed 's/^/    agent test passes: /'
+grep -E "checks passed|^FAIL" <<<"$MCPTEST"; grep -c "^PASS" <<<"$AGENTTEST" | sed 's/^/    Claude agent test passes: /'; grep -c "^PASS" <<<"$OPENAITEST" | sed 's/^/    OpenAI-compatible agent test passes: /'

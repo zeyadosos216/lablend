@@ -125,6 +125,12 @@ scope_id = items[0]["id"]
 
 tomorrow = (datetime.now() + timedelta(days=1)).replace(minute=0, second=0, microsecond=0)
 busy_start, busy_end = tomorrow.replace(hour=10), tomorrow.replace(hour=12)
+# The seed data books tomorrow 10:00-12:00 relative to the day the database was seeded. On an older
+# database that booking is in the past, so the demo student books the slot first (a conflict either way).
+status, av = demo_student.json("GET", f"/api/v1/equipment/{scope_id}/availability?start_at={local(busy_start)}&end_at={local(busy_end)}")
+if status == 200 and av["available"]:
+    demo_student.json("POST", "/api/v1/bookings", {"equipment_id": scope_id, "start_at": local(busy_start),
+                                                   "end_at": local(busy_end), "purpose": "smoke test: busy slot"})
 status, av = student.json("GET", f"/api/v1/equipment/{scope_id}/availability?start_at={local(busy_start)}&end_at={local(busy_end)}")
 check(status == 200 and av["available"] is False and av["conflicts"], "W1  availability shows the existing 10:00-12:00 booking as a conflict")
 

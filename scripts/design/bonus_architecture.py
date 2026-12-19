@@ -71,7 +71,7 @@ card(930, 190, 130, 90, "db", ["PostgreSQL 16", "no published port", "never reac
 card(650, 440, 240, 120, "mcp (bonus)", ["FastMCP · Streamable HTTP /mcp", "9 tools: 6 read, 3 write", "valid LabLend token or 401", "input validation · call log", "127.0.0.1:8001 only"], "#FFFFFF", "#2E73B8", "#1E3A8A", "6 4", red={2})
 
 # Claude API (outside)
-card(1110, 40, 190, 80, "Claude API (Anthropic)", ["model for the in-app agent", "claude-opus-5-5"], "#FFFFFF", "#6B7280", "#374151", "6 4")
+card(1100, 34, 206, 90, "Model API (in-app agent)", ["deployed: Gemini free tier,", "gemini-3.5-flash-lite (OpenAI-", "compatible) · or Claude API"], "#FFFFFF", "#6B7280", "#374151", "6 4")
 
 # arrows
 arrow("M270 205 H340 V335 H436")                    # browser -> caddy
@@ -82,7 +82,7 @@ arrow("M586 380 H614 V500 H650")                    # caddy -> mcp
 arrow("M730 310 V440")                              # app -> mcp (agent)
 arrow("M810 440 V310")                              # mcp -> app (REST)
 arrow("M890 235 H930")                              # app -> db
-arrow("M770 160 V82 H1110", "#6B7280", True)        # app -> Claude API
+arrow("M770 160 V82 H1100", "#6B7280", True)        # app -> model API
 
 num(724, 345, 2); num(816, 345, 3)
 t(838, 372, "2  agent → mcp: tools/list + call_tool,", 10.5, 400, TXT)
@@ -102,7 +102,7 @@ badge(40, 686, "A3"); t(60, 690, "edge: TLS only; the mcp and app ports are not 
 
 t(30, 724, "Flows", 13, 700, INK)
 t(30, 744, "1  Browser → Caddy → app: the user chats; the agent loop runs inside the app.   2  App → MCP: tools are discovered at runtime (tools/list), then called.", 11)
-t(30, 762, "3  MCP → app API → PostgreSQL, always as the caller.   4  App <-> Claude API: the model chooses the next tool; Claude and Codex reach the same MCP endpoint through Caddy.", 11)
+t(30, 762, "3  MCP → app API → PostgreSQL, always as the caller.   4  App <-> model API: the model chooses the next tool; Claude and Codex reach the same MCP endpoint through Caddy.", 11)
 
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="Inter, Segoe UI, Arial, sans-serif">'
        '<defs>'

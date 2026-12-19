@@ -59,7 +59,7 @@ class ScriptedModel:
 
 async def main():
     model = ScriptedModel()
-    agent._client = model
+    agent.PROVIDER, agent._client = "anthropic", model   # this test scripts the Claude loop, whatever the server uses
     with SessionLocal() as db:
         user = db.scalar(select(User).where(User.email == "nour@lablend.test"))
     agent.reset(user)

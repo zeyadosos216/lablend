@@ -49,6 +49,11 @@ templates.env.globals["icon"] = _icons.icon
 templates.env.globals["cat_icon"] = _icons.cat_icon
 templates.env.globals["brand_mark"] = _icons.brand_mark
 templates.env.globals["tick"] = _icons.tick
+# Cloud names shown in the UI follow the storage backend, so the same image reads right on AWS and Azure.
+templates.env.globals["CLOUD"] = {
+    "azure": {"store": "Azure Blob Storage", "stack": "Azure VM · Managed Disk · Blob Storage"},
+    "s3": {"store": "Amazon S3", "stack": "Amazon EC2 · EBS · S3"},
+}.get(settings.storage_backend, {"store": "local storage", "stack": "Docker volumes"})
 templates.env.globals["CATEGORY_ICONS"] = ("oscilloscope", "microcontroller", "multimeter", "soldering", "power supply", "signal generator")
 
 

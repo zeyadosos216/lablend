@@ -1,0 +1,149 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
+<head>
+<meta charset="utf-8">
+<title>LabLend — Azure Bonus Technical Report</title>
+<style>
+@page Section1 { size: 8.27in 11.69in; margin: 0.75in 0.8in 0.7in 0.8in; }
+div.Section1 { page: Section1; }
+body { font-family: Aptos, Calibri, sans-serif; font-size: 9.5pt; color: #2C3743; }
+p { margin: 0 0 4pt 0; line-height: 1.22; }
+h1 { font-family: Calibri, sans-serif; font-size: 25pt; font-weight: bold; color: #1D2C41; margin: 0; text-align: center; }
+h2 { font-family: Calibri, sans-serif; font-size: 15pt; font-weight: bold; color: #1D2C41; margin: 12pt 0 3pt 0; page-break-after: avoid; border-bottom: 1pt solid #276D91; padding-bottom: 1pt; }
+h3 { font-family: Calibri, sans-serif; font-size: 11pt; font-weight: bold; color: #9F2333; margin: 7pt 0 2pt 0; page-break-after: avoid; }
+ul, ol { margin-top: 0; margin-bottom: 4pt; }
+li { margin: 0 0 1.5pt 0; line-height: 1.22; }
+table { border-collapse: collapse; width: 100%; margin: 2pt 0 5pt 0; }
+th { font-family: Aptos, Calibri, sans-serif; background: #243E55; color: #FFFFFF; font-size: 8pt; font-weight: bold; text-align: left; padding: 2pt 4pt; border: 0.75pt solid #243E55; }
+td { font-family: Aptos, Calibri, sans-serif; font-size: 8pt; padding: 2pt 4pt; border: 0.75pt solid #9AA5B1; vertical-align: top; color: #2C3743; }
+tr.alt td { background: #F3F6F9; }
+tr.total td { font-weight: bold; background: #E4EAF0; }
+table.plain td { border: none; padding: 0 3pt; }
+.cap { font-size: 7.5pt; color: #5A6C80; font-style: italic; text-align: center; margin: 1pt 0 6pt 0; }
+.kicker { font-family: Calibri, sans-serif; font-size: 11pt; color: #276D91; text-align: center; letter-spacing: 1pt; margin: 0 0 4pt 0; }
+.subtitle { font-family: Calibri, sans-serif; font-size: 13pt; color: #2C3743; text-align: center; margin: 4pt 0 0 0; }
+.rule { border-bottom: 1.5pt solid #276D91; margin: 8pt 0 8pt 0; }
+.milestone { font-family: Calibri, sans-serif; font-size: 15pt; font-weight: bold; color: #9F2333; text-align: center; margin: 2pt 0 14pt 0; }
+.lead { font-size: 10pt; text-align: center; color: #2C3743; margin: 0 30pt 14pt 30pt; line-height: 1.3; }
+.small { font-size: 8pt; color: #5A6C80; }
+.todo, td.todo, tr.alt td.todo, tr.alt td span.todo { background: #FFF3BF; }
+th code { color: #FFFFFF; }
+code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
+.pass { color: #2E7D32; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="Section1">
+
+<p class="kicker">CSE363 · CLOUD COMPUTING PROJECT · BONUS 2</p>
+<h1>LabLend on Microsoft Azure</h1>
+<p class="subtitle">The same containerized application, redeployed on an Azure VM with VNet, NSG, Managed Disk, Blob Storage and RBAC</p>
+<div class="rule"></div>
+
+<table>
+<tr><th style="width:25%">LIVE SYSTEM</th><th style="width:25%">REGION / SUBSCRIPTION</th><th style="width:25%">RESULT</th><th style="width:25%">COST</th></tr>
+<tr><td>https://lablend-a360154e.denmarkeast.cloudapp.azure.com<br><span class="small">(running until the bonus is graded)</span></td><td>Denmark East · Azure for Students<br><span class="small">resource group <code>lablend-rg</code></span></td><td>smoke test <b>31/31</b> · 3 blocked network paths · RBAC allow + 2 denies · snapshot restore identical · SAS 200/403</td><td>≈ $1.3 per day while running, from the student credit; ≈ $0.25 per day when the VM is deallocated</td></tr>
+</table>
+<p class="small">Team: Rahma Hamdy, Zeyad Osama, Haneen Ehab, Ahmed Sherif, Ahmed Wael, Ahmed Mohamed, Fatema Fathy · Instructor: Dr Mohamed ElKholi · Repository: github.com/zeyadosos216/lablend (<code>scripts/azure/</code>, <code>compose.azure.yaml</code>, <code>docs/azure/</code>) · Date: 19 December 2026</p>
+
+<h2>1. Goal and scope</h2>
+<p>The main project runs LabLend (FastAPI + PostgreSQL 16 + Caddy, plus the MCP server of bonus 1) on one EC2 instance with EBS and S3. For this bonus we moved the <b>same images and the same Compose stack</b> to Azure and replaced each AWS building block with its Azure counterpart. The goal was not a second copy of the AWS report but to find out, by doing it, what changes when the cloud changes: which parts of the design were portable, which were AWS-specific, and what Azure does differently.</p>
+<table>
+<tr><th style="width:22%">Concern</th><th style="width:39%">AWS (main project)</th><th style="width:39%">Azure (this bonus)</th></tr>
+<tr><td>Compute</td><td>EC2 t3.small, Amazon Linux 2023, user data</td><td>VM <code>Standard_B2s</code> (2 vCPU, 4 GiB), Ubuntu 24.04, cloud-init custom data</td></tr>
+<tr class="alt"><td>Network</td><td>VPC 10.0.0.0/16, public + private subnet, security group</td><td>VNet 10.20.0.0/16, public + private subnet, one NSG per subnet</td></tr>
+<tr><td>Block storage</td><td>EBS volume at <code>/data</code>, EBS snapshot</td><td>Managed Disk (StandardSSD, LUN 0) at <code>/data</code>, incremental snapshot</td></tr>
+<tr class="alt"><td>Object storage</td><td>S3 bucket, versioning, presigned URLs</td><td>Blob container <code>photos</code>, blob versioning, user-delegation SAS</td></tr>
+<tr><td>Identity</td><td>Instance profile <code>LabRole</code> (fixed by the lab, broad)</td><td>System-assigned managed identity with our own least-privilege role assignments</td></tr>
+<tr class="alt"><td>DNS + TLS</td><td>Elastic IP + DuckDNS, Caddy + Let's Encrypt</td><td>Static public IP + Azure DNS label, Caddy + Let's Encrypt</td></tr>
+<tr><td>Unchanged</td><td colspan="2">Dockerfiles, images, <code>compose.yaml</code>, <code>compose.https.yaml</code>, Caddyfile, application code except one new storage class, all tests</td></tr>
+</table>
+
+<h2>2. Architecture</h2>
+<p style="text-align:center; margin:4pt 0 0 0"><img src="../diagrams/azure-architecture.png" width="640" height="404"></p>
+<p class="cap">Figure 1 — LabLend on Azure. Red badges Z1–Z4 mark where access is checked: NSG (Z1), RBAC on the storage data plane (Z2), SAS (Z3) and the application itself (Z4). Source: <code>scripts/design/azure_architecture.py</code>.</p>
+<p>The internet reaches only Caddy on 443 (and 80 for the certificate challenge and redirect). Caddy forwards to the app and to the MCP server, which listen on <code>127.0.0.1</code> only; PostgreSQL publishes no port at all. All application state lives on the separate managed data disk, so the OS disk and the containers are replaceable. Condition photos and usage reports go to Blob Storage through the VM's managed identity — there is no storage key anywhere, and shared-key access is disabled on the account, so a key could not be used even if it leaked. Users download photos straight from Blob Storage with a short-lived, read-only SAS.</p>
+
+<h2>3. VM and Docker deployment</h2>
+<p><code>03-vm.sh</code> creates a static Standard public IP with a DNS label, the 16 GiB data disk and the VM in the public subnet (no NIC-level NSG: the subnet NSG applies), with a system-assigned identity and <code>vm-cloud-init.sh</code> as custom data. On first boot cloud-init installs <code>docker.io</code>, <code>docker-compose-v2</code> and <code>docker-buildx</code>, finds the data disk by its LUN (<code>/dev/disk/azure/data/by-lun/0</code>, so the temporary resource disk is never picked), formats it only if empty, mounts it at <code>/data</code> through <code>/etc/fstab</code> (by UUID) and gives the uploads folder to the app's non-root user 10001.</p>
+<p><code>05-deploy.sh</code> copies the committed code (<code>git archive HEAD</code>, so nothing uncommitted or secret leaves the laptop), writes a fresh <code>.env</code> on the VM with random secrets and <code>STORAGE_BACKEND=azure</code>, and starts the stack with <code>scripts/server/dc</code>, which picks <code>compose.yaml + compose.azure.yaml + compose.https.yaml</code>. The Azure override only bind-mounts <code>/data/postgres</code> and <code>/data/uploads</code>; the S3 backup sidecar is not used because the disk snapshot is the recovery mechanism here. The unchanged smoke test then passed <b>31/31</b> against the Azure URL (<code>docs/azure/evidence/smoke-test.md</code>): sign-in, search, booking with approval, double-booking refused (409), returns with photo upload to Blob Storage, access-control checks and every page.</p>
+
+<table class="plain"><tr>
+<td style="width:50%; text-align:center"><img src="../azure/screenshots/02-vm-overview.png" width="300" height="135"></td>
+<td style="width:50%; text-align:center"><img src="../azure/screenshots/06-app-on-azure.jpg" width="282" height="135"></td>
+</tr></table>
+<p class="cap">Figure 2 — The VM in the portal (B2s, Denmark East, public subnet, DNS name) and the application served from it over HTTPS.</p>
+
+<h2>4. Networking and security</h2>
+<p><code>01-network.sh</code> builds the VNet with two subnets. The <b>public subnet</b> (10.20.1.0/24) carries <code>lablend-web-nsg</code> with only three custom inbound rules; everything else is closed by Azure's default <code>DenyAllInBound</code> at priority 65500. The <b>private subnet</b> (10.20.2.0/24) has its own NSG that denies inbound traffic from the internet, and <i>default outbound access is switched off</i>, so a VM placed there could neither be reached from nor reach the internet. It is empty in this deployment and reserved for a database VM without a public IP — the same optional extension the AWS brief describes.</p>
+<table>
+<tr><th style="width:9%">Priority</th><th style="width:16%">Rule</th><th style="width:9%">Port</th><th style="width:22%">Source</th><th style="width:44%">Why</th></tr>
+<tr><td>100</td><td>allow-https</td><td>443</td><td>Internet</td><td>the only way users reach the application</td></tr>
+<tr class="alt"><td>110</td><td>allow-http</td><td>80</td><td>Internet</td><td>Let's Encrypt HTTP-01 challenge; Caddy answers with a 308 redirect to HTTPS</td></tr>
+<tr><td>120</td><td>allow-ssh</td><td>22</td><td>admin IP /32</td><td>administration; key-only login (no password authentication)</td></tr>
+<tr class="alt"><td>65500</td><td>DenyAllInBound</td><td>any</td><td>any</td><td>Azure default: closes 5432, 8000, 8001 and everything else</td></tr>
+</table>
+<p>Measured from the internet by <code>07-inspect.sh</code> (<code>docs/azure/evidence/azure-checks.md</code>): HTTPS <b>200</b>, HTTP <b>308</b>, and PostgreSQL 5432, app 8000 and MCP 8001 <b>blocked</b> (no answer in 6 s). On the VM, <code>ss</code> confirms the second layer: only SSH and Caddy listen on all interfaces, the app and MCP server on 127.0.0.1, PostgreSQL on no host port. A wrong NSG rule alone would therefore still not expose the database.</p>
+<p style="text-align:center; margin:2pt 0 0 0"><img src="../azure/screenshots/03-nsg-rules.png" width="560" height="252"></p>
+<p class="cap">Figure 3 — NSG <code>lablend-web-nsg</code>: three custom inbound rules above Azure's default rules, associated with one subnet and no NIC.</p>
+
+<h2>5. Storage, persistence and recovery</h2>
+<h3>Managed disk and snapshot restore</h3>
+<p><code>06-snapshot-restore.sh</code> tests the data disk twice, always comparing the same database fingerprint (row counts and newest booking id): <b>A.</b> <code>docker compose down</code> and <code>up</code> → identical; <b>B.</b> PostgreSQL runs a <code>CHECKPOINT</code>, <code>/data</code> is frozen with <code>fsfreeze</code>, an <b>incremental snapshot</b> is taken, the filesystem is thawed, a <b>new disk</b> is created from the snapshot and attached at LUN 1, mounted and opened by a scratch PostgreSQL 16 container → <code>users=7 equipment=12 bookings=9 waitlist=4 newest_booking=#9</code>, identical to the live database at snapshot time. To prove the restore returns the <i>snapshot's point in time</i> rather than a copy of the live disk, the script flips one flag on the live database after the snapshot: the restored copy still shows the old value (<code>t</code> vs <code>f</code>); the flag is then set back. The scratch disk is detached and deleted; the snapshot is kept as a backup.</p>
+<h3>Blob Storage: upload, retrieval, versioning and SAS</h3>
+<p>The storage account (<code>02-storage.sh</code>) has public blob access off, <b>shared-key access off</b>, HTTPS with TLS 1.2 minimum, blob versioning and 7-day soft delete. The application talks to it through a new <code>AzureBlobStorage</code> class in <code>app/lablend/storage.py</code>, next to the existing local and S3 classes; the rest of the code calls the same <code>put / presign / list_versions</code> interface, so no route or template changed. Photos of one item are versions of one blob, which gives the condition history exactly as S3 object versions do on AWS. Links are <b>user-delegation SAS</b>: signed with a key the managed identity obtains from Entra ID (cached for an hour), read-only, HTTPS-only, valid 5 minutes and bound to one blob version.</p>
+<table>
+<tr><th style="width:62%">Check (<code>07-inspect.sh</code>, from the admin laptop)</th><th style="width:38%">Result</th></tr>
+<tr><td>upload the same blob twice with the CLI, then list versions</td><td>previous contents kept as versions (4 listed)</td></tr>
+<tr class="alt"><td>download with a valid SAS (read, 5 min)</td><td><b>200</b>, correct body</td></tr>
+<tr><td>same URL without the SAS</td><td><b>409</b> — public access is disabled on the account</td></tr>
+<tr class="alt"><td>SAS valid for 60 s: used at once, then after expiry</td><td><b>200</b>, then <b>403</b></td></tr>
+<tr><td>SAS with <code>sp=r</code> edited to <code>sp=rw</code></td><td><b>403</b> — the signature no longer matches</td></tr>
+</table>
+<p style="text-align:center; margin:2pt 0 0 0"><img src="../azure/screenshots/05-disk-snapshot.png" width="520" height="175"></p>
+<p class="cap">Figure 4 — The incremental snapshot of <code>lablend-data</code> (16 GiB, Standard HDD storage, platform-managed encryption).</p>
+
+<h2>6. RBAC and least privilege</h2>
+<p>In the Learner Lab we could only use and inspect the fixed <code>LabRole</code> (seven attached policies, three of them hidden from students; roles cannot be created or changed, and <code>iam:CreateUser</code> is denied). On Azure we own the subscription, so <code>04-rbac.sh</code> grants the VM's identity <b>exactly</b> what the app needs and nothing at subscription, resource-group or VM scope:</p>
+<table>
+<tr><th style="width:30%">Role (built-in)</th><th style="width:32%">Scope</th><th style="width:38%">Why</th></tr>
+<tr><td>Storage Blob Data Contributor</td><td>container <code>photos</code> only</td><td>read and write photos and reports; no other container, no account settings, no keys</td></tr>
+<tr class="alt"><td>Storage Blob Delegator</td><td>storage account</td><td>only lets the identity request a user-delegation key to sign SAS links; grants no data access by itself</td></tr>
+<tr><td>Storage Blob Data Contributor</td><td>storage account (admin user)</td><td>for the CLI checks with <code>--auth-mode login</code>, since shared keys are disabled</td></tr>
+</table>
+<p>Tested <i>inside the app container</i> using only the managed identity: writing and reading a blob in <code>photos</code> → <b>allowed</b>; listing the <code>admin-only</code> container → <b>403 AuthorizationPermissionMismatch</b>; reading its own VM through Azure Resource Manager → <b>403 AuthorizationFailed</b>. The deny tests matter as much as the allow test: they show the scope is the container, not the account, and that the identity has no management-plane rights at all.</p>
+<p style="text-align:center; margin:2pt 0 0 0"><img src="../azure/screenshots/04-vm-identity-roles.png" width="560" height="137"></p>
+<p class="cap">Figure 5 — Every role assignment of the VM's managed identity (portal, VM → Identity → Azure role assignments): two, both on storage, one scoped to a single container.</p>
+
+<h2>7. Azure CLI operations</h2>
+<p>Everything was built with the Azure CLI from numbered, idempotent scripts (<code>scripts/azure/01</code>–<code>07</code>, <code>99-teardown.sh</code>); a script that finds a resource already present leaves it alone. Six representative operations across four services:</p>
+<table>
+<tr><th style="width:14%">Service</th><th style="width:45%">Command (abridged, from the scripts)</th><th style="width:41%">What it does and why</th></tr>
+<tr><td>Network</td><td><code>az network nsg rule create --nsg-name lablend-web-nsg -n allow-ssh --priority 120 --destination-port-ranges 22 --source-address-prefixes &lt;admin-ip&gt;/32 --access Allow</code></td><td>Opens SSH only from the admin's current IP. Re-running the script after the IP changes updates the rule in place.</td></tr>
+<tr class="alt"><td>Network</td><td><code>az network vnet subnet create -n lablend-private --address-prefixes 10.20.2.0/24 --network-security-group lablend-private-nsg --default-outbound-access false</code></td><td>Private subnet with its own NSG and no implicit internet egress (Azure's default outbound access switched off).</td></tr>
+<tr><td>Compute</td><td><code>az vm create -n lablend-vm --image Ubuntu2404 --size Standard_B2s --subnet lablend-public --nsg "" --assign-identity [system] --attach-data-disks lablend-data --custom-data vm-cloud-init.sh</code></td><td>One call creates the VM with a managed identity (no keys), the data disk at LUN 0 and the Docker bootstrap; <code>--nsg ""</code> avoids a second, NIC-level NSG.</td></tr>
+<tr class="alt"><td>Compute</td><td><code>az snapshot create --source lablend-data --incremental true</code> → <code>az disk create --source &lt;snapshot&gt;</code> → <code>az vm disk attach --lun 1</code></td><td>Point-in-time copy of the data disk (only changed blocks are stored) and its restore to a new disk for verification.</td></tr>
+<tr><td>Storage</td><td><code>az storage account create --allow-blob-public-access false --allow-shared-key-access false --min-tls-version TLS1_2</code>; <code>az storage account blob-service-properties update --enable-versioning true --enable-delete-retention true</code></td><td>A private account usable only with Entra ID identities, with version history and soft delete for accidental overwrites.</td></tr>
+<tr class="alt"><td>Authorization + Storage</td><td><code>az role assignment create --assignee-object-id &lt;vm-identity&gt; --role "Storage Blob Data Contributor" --scope …/containers/photos</code>; <code>az storage blob generate-sas --as-user --auth-mode login --permissions r --expiry …</code></td><td>Least-privilege role at container scope, and a user-delegation SAS signed with an Entra ID key instead of an account key.</td></tr>
+</table>
+
+<h2>8. AWS vs Azure — what we learned by doing both</h2>
+<table>
+<tr><th style="width:16%">Topic</th><th style="width:42%">What we saw</th><th style="width:42%">Consequence for the design</th></tr>
+<tr><td>Access to the cloud</td><td>Learner Lab: 4-hour sessions, temporary keys, IAM changes blocked. Azure for Students: a persistent subscription, Entra ID sign-in, full control including RBAC.</td><td>On AWS we had to analyse a fixed role; on Azure we could design least privilege ourselves and prove it with deny tests.</td></tr>
+<tr class="alt"><td>Regions and sizes</td><td>The student subscription's policy allows only five EU regions; the default region was refused, and in Germany West Central no small VM size was available to us. Only Denmark East offered <code>Standard_B2s</code>.</td><td>Region choice was decided by policy and capacity, not latency. We made the region a variable and recorded the reason.</td></tr>
+<tr><td>Firewall model</td><td>AWS security groups are stateful allow-lists attached to the instance, with an implicit deny. Azure NSGs attach to a subnet or NIC, use priorities, and show their default rules (including <code>DenyAllInBound</code>) explicitly.</td><td>NSG rules are easier to audit (the deny is visible); priorities add a way to make mistakes, so we kept only three custom rules.</td></tr>
+<tr class="alt"><td>Object storage access</td><td>S3 presigned URLs are signed with the caller's credentials — in the lab they die with the session. Azure user-delegation SAS needs an extra role (Delegator), but works with keys disabled. Anonymous access answers 403 on S3, <b>409</b> on Azure.</td><td>Both give short-lived links without public buckets; Azure let us also switch off account keys entirely.</td></tr>
+<tr><td>Portability bugs</td><td>Two things S3 accepts broke on Azure: metadata names with hyphens (<code>booking-id</code>) are rejected (<code>InvalidMetadata</code>), and <code>upload_blob</code> on a container returns a client object, not upload properties.</td><td>Found by the unchanged smoke test on the first runs; fixed in the storage class (hyphens mapped to underscores, upload through the blob client). Same tests on both clouds proved their value.</td></tr>
+<tr class="alt"><td>Disk handling</td><td>An EBS volume attached as <code>/dev/sdf</code> appears as an NVMe device on Nitro instances; Azure exposes stable LUN paths (<code>/dev/disk/azure/data/by-lun/0</code>). Both snapshots are incremental and restore to a new volume or disk.</td><td>The recovery procedure is the same on both clouds; only the device discovery differs.</td></tr>
+<tr><td>DNS and certificates</td><td>AWS needed an Elastic IP and a free external DNS (DuckDNS). Azure gives a DNS label on the public IP for free.</td><td>Fewer moving parts on Azure; Caddy obtained the Let's Encrypt certificate the same way.</td></tr>
+<tr class="alt"><td>Tooling</td><td>Azure CLI on Windows needed care: Windows paths instead of Git Bash paths, CRLF output stripped, the SSH key passed by value.</td><td>Captured once in <code>config.sh</code> helpers, so every script behaves the same.</td></tr>
+</table>
+
+<h2>9. Cost, cleanup and limitations</h2>
+<p><b>Cost</b> (Azure list prices, December 2026; Denmark East is not in the public price list, so the VM uses Sweden Central's $0.0432/h): VM B2s ≈ $1.04/day, static Standard IP $0.12/day, OS disk (E4) $0.08/day, data disk (E3) $0.04/day, incremental snapshot and blobs a few cents a month — about <b>$1.3 per day</b> while running, paid from the student credit. Deallocating the VM (<code>az vm deallocate</code>) stops the compute charge and leaves ≈ $0.25/day for disks and the IP. <b>Cleanup:</b> every resource lives in <code>lablend-rg</code> and is tagged <code>project=lablend</code>; <code>99-teardown.sh</code> deletes the group after the user types its name, which removes the VM, disks, snapshot, IP, network and storage in one step.</p>
+<p><b>Limitations:</b> one VM, no availability set or zone redundancy (same deliberate trade-off as on AWS); the private subnet is prepared but unused; recovery relies on disk snapshots, which we take on demand — a scheduled Azure Backup policy would be the production choice; storage is LRS (one datacentre).</p>
+<p class="small">Evidence: <code>docs/azure/evidence/</code> (smoke-test.md, disk-snapshot-restore.md, azure-checks.md — generated by the scripts, SAS signatures redacted) · screenshots: <code>docs/azure/screenshots/</code> · AI assistance: Claude Code helped write the scripts and this report; every result above comes from a script run against the real resources on 19 December 2026.</p>
+
+</div>
+</body>
+</html>
