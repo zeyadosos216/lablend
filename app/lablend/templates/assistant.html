@@ -13,7 +13,7 @@
   <div class="wrap chat-wrap">
     {% if not configured %}
     <div class="note warn">{{ icon("alert", 20) }}
-      <div><strong>The assistant is not set up on this server.</strong> An administrator must set <code>ANTHROPIC_API_KEY</code> in the server's <code>.env</code> file and restart the app.</div>
+      <div><strong>The assistant is not set up on this server.</strong> An administrator must set <code>ANTHROPIC_API_KEY</code> (or <code>AGENT_PROVIDER=openai</code> with <code>AGENT_BASE_URL</code> and <code>AGENT_API_KEY</code>) in the server's <code>.env</code> file and restart the app.</div>
     </div>
     {% endif %}
 

@@ -47,6 +47,10 @@ services:
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
       # In-app AI assistant (bonus). Empty key = assistant page shows "not set up".
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # ... or any OpenAI-compatible API (free tiers such as Gemini or Groq): AGENT_PROVIDER=openai
+      AGENT_PROVIDER: ${AGENT_PROVIDER:-anthropic}
+      AGENT_BASE_URL: ${AGENT_BASE_URL:-}
+      AGENT_API_KEY: ${AGENT_API_KEY:-}
       AGENT_MODEL: ${AGENT_MODEL:-claude-opus-5-5}
       AGENT_EFFORT: ${AGENT_EFFORT:-medium}
       MCP_URL: http://mcp:8001/mcp

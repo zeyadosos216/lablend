@@ -1,4 +1,10 @@
-"""In-app AI assistant (bonus): a Claude tool-calling loop over the LabLend MCP server.
+"""In-app AI assistant (bonus): a tool-calling loop over the LabLend MCP server.
+
+Model providers (AGENT_PROVIDER):
+  anthropic  Claude through the Anthropic API (default; ANTHROPIC_API_KEY)
+  openai     any OpenAI-compatible Chat Completions API (AGENT_BASE_URL + AGENT_API_KEY):
+             e.g. the Gemini API free tier, Groq, OpenRouter or Azure OpenAI. The bonus
+             guide allows any LLM provider, including free tiers.
 
 How it works
   1. When a signed-in user starts a chat, the app creates a write-scoped API token
@@ -6,8 +12,8 @@ How it works
   2. Every turn, the agent connects to the MCP server *with that token* and asks it
      which tools exist (tools/list). No tool is hard-coded here: the model sees
      exactly the tools the MCP server offers.
-  3. Loop: Claude decides -> the agent calls the chosen tool on the MCP server ->
-     the result goes back to Claude -> repeat until Claude answers (max MAX_STEPS).
+  3. Loop: the model decides -> the agent calls the chosen tool on the MCP server ->
+     the result goes back to the model -> repeat until it answers (max MAX_STEPS).
   4. The MCP server calls the LabLend API with the same token, so the assistant can
      only see and change the user's own data, under the same rules as the website.
 
@@ -34,7 +40,9 @@ from .models import User
 
 log = logging.getLogger("lablend.agent")
 
-MODEL = os.environ.get("AGENT_MODEL", "claude-opus-5-5").strip()
+PROVIDER = (os.environ.get("AGENT_PROVIDER") or "anthropic").strip().lower()   # anthropic | openai
+MODEL = (os.environ.get("AGENT_MODEL") or "claude-opus-5-5").strip()
+BASE_URL = (os.environ.get("AGENT_BASE_URL") or "").strip().rstrip("/")         # openai provider only
 EFFORT = os.environ.get("AGENT_EFFORT", "medium").strip()        # low | medium | high
 MCP_URL = os.environ.get("MCP_URL", "http://mcp:8001/mcp").strip()
 MAX_STEPS = 8            # model calls per user message: bounds cost and runaway loops
@@ -57,7 +65,13 @@ Use the tools to answer and to act. Work in steps: find equipment, check the slo
 
 
 def configured() -> bool:
+    if PROVIDER == "openai":
+        return bool(BASE_URL and os.environ.get("AGENT_API_KEY"))
     return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+
+
+class ModelError(Exception):
+    """A model-API failure on the openai provider, with the message the page shows."""
 
 
 @dataclass
@@ -157,22 +171,31 @@ async def ask(user: User, text: str) -> None:
                     listed = await mcp.list_tools()            # discovery: tools come from the server
                     tools = [{"name": t.name, "description": t.description or "", "input_schema": t.inputSchema}
                              for t in listed.tools]
-                    await _loop(conv, mcp, tools, user)
-    except anthropic.AuthenticationError:
-        _fail(conv, mark, "The assistant's API key is not valid. Ask the administrator to check ANTHROPIC_API_KEY.")
-    except anthropic.RateLimitError:
-        _fail(conv, mark, "The assistant is busy right now (rate limit). Please try again in a minute.")
-    except anthropic.APIStatusError as e:
-        log.warning("agent: model API error status=%s user=%s", e.status_code, user.id)
-        _fail(conv, mark, f"The language model returned an error ({e.status_code}). Please try again.")
-    except anthropic.APIConnectionError:
-        _fail(conv, mark, "Could not reach the language model. Please try again.")
-    except Exception as e:   # MCP server down, network errors inside the task group, ...
+                    await (_loop_openai if PROVIDER == "openai" else _loop)(conv, mcp, tools, user)
+    except Exception as e:
+        # Errors raised inside the MCP client's task group arrive wrapped in exception groups
+        # (anyio): unwrap first, then pick the message, so model errors are not mistaken for MCP outages.
         inner = e
-        while isinstance(inner, BaseExceptionGroup) and inner.exceptions:   # anyio wraps errors in groups
+        while isinstance(inner, BaseExceptionGroup) and inner.exceptions:
             inner = inner.exceptions[0]
-        log.warning("agent: failure user=%s error=%s: %s", user.id, type(inner).__name__, str(inner)[:200])
-        _fail(conv, mark, "The assistant could not reach LabLend's tool server. Please try again shortly.")
+        _fail(conv, mark, _error_message(inner, user))
+
+
+def _error_message(err: BaseException, user: User) -> str:
+    if isinstance(err, ModelError):
+        return str(err)
+    if isinstance(err, anthropic.AuthenticationError):
+        return "The assistant's API key is not valid. Ask the administrator to check ANTHROPIC_API_KEY."
+    if isinstance(err, anthropic.RateLimitError):
+        return "The assistant is busy right now (rate limit). Please try again in a minute."
+    if isinstance(err, anthropic.APIStatusError):
+        log.warning("agent: model API error status=%s user=%s", err.status_code, user.id)
+        return f"The language model returned an error ({err.status_code}). Please try again."
+    if isinstance(err, anthropic.APIConnectionError):
+        return "Could not reach the language model. Please try again."
+    # MCP server down, network errors inside the task group, ...
+    log.warning("agent: failure user=%s error=%s: %s", user.id, type(err).__name__, str(err)[:200])
+    return "The assistant could not reach LabLend's tool server. Please try again shortly."
 
 
 def _fail(conv: Conversation, mark: int, message: str) -> None:
@@ -229,4 +252,88 @@ async def _loop(conv: Conversation, mcp: ClientSession, tools: list, user: User)
 
     conv.events.append({"kind": "error", "text": f"Stopped after {MAX_STEPS} steps. Try a simpler request."})
     # The history ends with tool results; close the turn so the next user message is valid.
+    conv.messages.append({"role": "assistant", "content": "(stopped: step limit reached)"})
+
+
+# ---------------------------------------------------------------- OpenAI-compatible provider
+
+def _plain_schema(schema):
+    """MCP input schemas as most OpenAI-compatible APIs accept them: no titles or $schema, and
+    optional fields as their plain type (anyOf [X, null] -> X; "required" already says what is optional)."""
+    if isinstance(schema, list):
+        return [_plain_schema(x) for x in schema]
+    if not isinstance(schema, dict):
+        return schema
+    options = schema.get("anyOf")
+    if isinstance(options, list):
+        non_null = [o for o in options if not (isinstance(o, dict) and o.get("type") == "null")]
+        if len(non_null) == 1:
+            merged = {k: v for k, v in schema.items() if k not in ("anyOf", "default")}
+            return _plain_schema({**non_null[0], **merged})
+    return {k: _plain_schema(v) for k, v in schema.items() if k not in ("title", "$schema", "default")}
+
+
+_http: httpx.AsyncClient | None = None
+
+
+async def _chat(messages: list, tools: list) -> dict:
+    global _http
+    if _http is None:
+        _http = httpx.AsyncClient(timeout=httpx.Timeout(30, read=120))
+    try:
+        r = await _http.post(f"{BASE_URL}/chat/completions",
+                             headers={"Authorization": f"Bearer {os.environ.get('AGENT_API_KEY', '')}"},
+                             json={"model": MODEL, "messages": messages, "tools": tools, "tool_choice": "auto"})
+    except httpx.HTTPError as e:
+        raise ModelError("Could not reach the language model. Please try again.") from e
+    if r.status_code in (401, 403):
+        raise ModelError("The assistant's API key is not valid. Ask the administrator to check AGENT_API_KEY.")
+    if r.status_code == 429:
+        raise ModelError("The assistant is busy right now (free-tier rate limit). Please try again in a minute.")
+    if r.status_code >= 400:
+        log.warning("agent: model API error status=%s body=%s", r.status_code, r.text[:300])
+        raise ModelError(f"The language model returned an error ({r.status_code}). Please try again.")
+    return r.json()
+
+
+async def _loop_openai(conv: Conversation, mcp: ClientSession, tools: list, user: User) -> None:
+    """The same loop as _loop, in the Chat Completions format (role "tool" messages carry the results)."""
+    fn_tools = [{"type": "function", "function": {"name": t["name"], "description": t["description"],
+                                                  "parameters": _plain_schema(t["input_schema"])}} for t in tools]
+    for step in range(MAX_STEPS):
+        data = await _chat([{"role": "system", "content": conv.system}, *conv.messages], fn_tools)
+        choice = (data.get("choices") or [{}])[0]
+        msg = choice.get("message") or {}
+        calls = msg.get("tool_calls") or []
+        kept = {"role": "assistant", "content": msg.get("content") or ""}
+        if calls:
+            kept["tool_calls"] = calls
+        conv.messages.append(kept)
+        if (msg.get("content") or "").strip():
+            conv.events.append({"kind": "assistant", "text": msg["content"].strip()})
+
+        if not calls:
+            if choice.get("finish_reason") == "length":
+                conv.events.append({"kind": "error", "text": "The answer was cut off; please ask a narrower question."})
+            return    # stop: done
+
+        for call in calls:
+            fn = call.get("function") or {}
+            name = fn.get("name", "")
+            started = time.perf_counter()
+            try:
+                args = json.loads(fn.get("arguments") or "{}")
+                result = await mcp.call_tool(name, args)
+                output, is_error = _result_text(result), bool(result.isError)
+            except json.JSONDecodeError:
+                args, output, is_error = fn.get("arguments"), "Tool call failed: arguments were not valid JSON", True
+            except Exception as e:    # transport problem for this one call: report it to the model
+                args, output, is_error = fn.get("arguments"), f"Tool call failed: {type(e).__name__}", True
+            ms = (time.perf_counter() - started) * 1000
+            log.info("agent tool=%s user=%s status=%s duration_ms=%.0f", name, user.id, "error" if is_error else "ok", ms)
+            conv.events.append({"kind": "tool", "name": name, "args": _short(args), "ok": not is_error,
+                                "result": _short(output, 220), "ms": round(ms)})
+            conv.messages.append({"role": "tool", "tool_call_id": call.get("id", ""), "content": output})
+
+    conv.events.append({"kind": "error", "text": f"Stopped after {MAX_STEPS} steps. Try a simpler request."})
     conv.messages.append({"role": "assistant", "content": "(stopped: step limit reached)"})
