@@ -1,6 +1,8 @@
 # End-to-end smoke test on the deployed site (T1)
 
-**Type of evidence:** measured. `python tests/smoke_test.py https://lablend.duckdns.org` run from the admin laptop over the internet on 2026-12-05 19:50. The test signs in as the synthetic demo users and runs both key workflows, the access-control rules and every page. The password comes from the server's `.env` and is never printed.
+**Type of evidence:** measured. `python tests/smoke_test.py https://lablend.duckdns.org` run from the admin laptop over the internet on 2026-12-19 20:25, deployed commit `f33d0f1`. The test signs in as the synthetic demo users and runs both key workflows, the access-control rules and every page. The password comes from the server's `.env` and is never printed.
+
+The test books its slots relative to today, so it can be re-run on any day; the condition-photo count grows with every run because each run adds two versions.
 
 ```
 PASS T2  /health reports app + database healthy
@@ -10,7 +12,7 @@ PASS T1  technician can log in
 PASS T1  new student can register
 PASS W1  search 'oscilloscope' finds items (3)
 PASS W1  availability shows the existing 10:00-12:00 booking as a conflict
-PASS W1  11 Dec 13:00-15:00 is available
+PASS W1  22 Dec 13:00-15:00 is available
 PASS W1  booking a high-value item -> 'pending' (needs approval)
 PASS W1  double booking the same slot is refused (409)
 PASS W1  end before start is rejected (422)
@@ -24,7 +26,7 @@ PASS W2  booking #2 of a normal item is approved immediately
 PASS W2  return #2 with condition photo succeeds
 PASS W2  returning the same booking twice is refused (409)
 PASS W2  a fake 'image' is rejected by content check (415)
-PASS W2  condition history has 8 versions (2 new)
+PASS W2  condition history has 16 versions (2 new)
 PASS W2  presigned link downloads the latest photo
 PASS TECH usage report exported to storage
 PASS TECH report download link returns the CSV

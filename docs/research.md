@@ -25,14 +25,14 @@ Each decision lists the options considered, the choice, why, and the evidence be
 
 | Option | Image size | Rebuild after a 1-line code change | Runs as |
 |---|---|---|---|
-| Naive: `python:3.12`, one stage, `COPY . .` first (`docs/experiments/Dockerfile.naive`) | 1808 MB | 34.6 s | root |
-| **Optimized: multi-stage, `python:3.12-slim`, dependencies installed before the code is copied, non-root user (chosen)** | **351 MB** | **2.2 s** | uid 10001 |
+| Naive: `python:3.12`, one stage, `COPY . .` first (`docs/experiments/Dockerfile.naive`) | 1924 MB | 81.3 s | root |
+| **Optimized: multi-stage, `python:3.12-slim`, dependencies installed before the code is copied, non-root user (chosen)** | **453 MB** | **2.4 s** | uid 10001 |
 
 **Decision:** multi-stage build on a slim base, with dependency-layer caching and a non-root user. Docker's documentation recommends multi-stage builds to keep build tools out of the final image [R9], and ordering layers from least- to most-frequently changed so the cache is reused [R10].
 
 **Measured result:**
-- The image is 81% smaller.
-- Rebuilds after a code change are 15.7× faster.
+- The image is 76% smaller (measured 2026-12-19, `docs/evidence/docker-measurements.md`). Both images grew by about 100 MB since the first measurement on 2026-12-05 (351 MB vs 1808 MB), when the Azure Blob and model-provider SDKs were added; the ratio stayed about the same.
+- Rebuilds after a code change are about 34× faster.
 - A compromised process does not run as root.
 
 Source: `scripts/measure-docker.ps1` → `docs/evidence/docker-measurements.md`.

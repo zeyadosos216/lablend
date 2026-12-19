@@ -194,8 +194,8 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 <p><b>Measured experiment (D2).</b> We built the same application from a naive Dockerfile and from the optimized one and measured both with <code>scripts/measure-docker.ps1</code>:</p>
 <table>
 <tr><th>Variant</th><th>Image size</th><th>Cold build</th><th>Rebuild after a 1-line code change</th><th>Runs as</th></tr>
-<tr><td>Naive (<code>docs/experiments/Dockerfile.naive</code>)</td><td>1808 MB</td><td>48.2 s</td><td>34.6 s</td><td>root</td></tr>
-<tr class="total"><td>Optimized (<code>app/Dockerfile</code>)</td><td>351 MB (−81%)</td><td>38.6 s</td><td>2.2 s (15.7× faster)</td><td>uid 10001</td></tr>
+<tr><td>Naive (<code>docs/experiments/Dockerfile.naive</code>)</td><td>1924 MB</td><td>104.4 s</td><td>81.3 s</td><td>root</td></tr>
+<tr class="total"><td>Optimized (<code>app/Dockerfile</code>)</td><td>453 MB (−76%)</td><td>75.2 s</td><td>2.4 s (34× faster)</td><td>uid 10001</td></tr>
 </table>
 <p>The size gain comes from the slim base and copying only the virtual environment into the final stage; the rebuild gain comes from installing dependencies before copying the code, so the dependency layer is reused. Further decisions (instance role vs keys, database-level double-booking protection, no NAT Gateway, MCP through the API) are discussed with sources in <code>docs/research.md</code>.</p>
 
