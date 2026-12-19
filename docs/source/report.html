@@ -353,8 +353,8 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 <tr class="alt"><td><code>cancel_booking</code></td><td>write</td><td>cancel one of the caller's own bookings</td></tr>
 <tr><td><code>join_waitlist</code></td><td>write</td><td>queue for a taken slot</td></tr>
 </table>
-<p style="text-align:center; margin:4pt 0 0 0"><img src="../report-figures/fig-assistant.png" width="520" height="259"></p>
-<p class="cap">Figure 4. The in-app Assistant page. The agent lists the MCP server's tools at every message and shows each tool call it makes.</p>
+<p style="text-align:center; margin:4pt 0 0 0"><img src="../report-figures/fig-assistant.png" width="430" height="340"></p>
+<p class="cap">Figure 4. The in-app Assistant on AWS with <code>gemini-3.5-flash-lite</code> (2026-12-19): the agent discovered the tools from the MCP server and chained <code>search_equipment</code> and two <code>check_availability</code> calls, each shown with its arguments, status and time.</p>
 <p>Live runs on 2026-12-19 against the deployed server (full logs in <code>docs/evidence/</code>):</p>
 <table>
 <tr><th style="width:22%">Client</th><th style="width:58%">What happened</th><th style="width:20%">Evidence</th></tr>

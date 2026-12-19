@@ -132,6 +132,23 @@ try {
   await go("/assistant");
   await shot("08-assistant");
 
+  // Optional: one real question to the agent (needs a model key on the server), so the
+  // screenshot shows its tool calls. Set ASSISTANT_PROMPT to enable; it starts a new chat.
+  if (process.env.ASSISTANT_PROMPT) {
+    const reset = await evaluate(`!!document.querySelector('form[action="/assistant/reset"]')`);
+    if (reset) {
+      const done = once("Page.loadEventFired");
+      await evaluate(`document.querySelector('form[action="/assistant/reset"]').submit()`);
+      await done;
+    }
+    const answered = once("Page.loadEventFired");
+    await evaluate(`(() => { const f = document.querySelector('form.chat-form');
+      f.message.value = ${JSON.stringify(process.env.ASSISTANT_PROMPT)}; f.submit(); })()`);
+    await answered;
+    await sleep(1400);
+    await shot("09-assistant-run");
+  }
+
   await login("tech@lablend.test");
   await go("/tech", 1800);
   await shot("07-technician-dashboard");
