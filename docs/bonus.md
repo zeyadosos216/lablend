@@ -9,7 +9,7 @@ Maps the bonus guide (CSE363 Project Bonus, §7 grading and §9 self-check) to w
 | MCP server design and deployment (3) | ≥ 3 tools on real data, read and write, typed schemas, remote HTTPS, Streamable HTTP | `mcp_server/server.py`: 9 tools (6 read, 3 write), each with a description and a typed schema (README table); single endpoint `/mcp` behind Caddy on 443 with a Let's Encrypt certificate; tools call the app API, never the database | Measured |
 | AI agent behavior (2) | tool-calling loop, tools discovered from the MCP server, multi-step task | `app/lablend/agent.py`: `tools/list` on every message, no hard-coded tool; max 8 steps; tool calls shown on the Assistant page; scripted-model test `tests/agent_offline_test.py` 9/9 (2 chained calls) | Loop measured with a scripted model. **Open: live run with a real model and API key** |
 | Security (2) | token auth, input validation, per-user protection, no secrets in repo | Bearer token checked before any MCP message (401 otherwise); read/write token scopes; ownership enforced by the app API with the caller's token; validation in the MCP server and the app; calls logged with a token fingerprint only; `.env` ignored, `.env.example` committed; secret scan of the repo found nothing | Measured (`mcp_test.py` 22/22) |
-| Portability (2) | same server from Claude (custom connector) and Codex | Connector steps and Codex `config.toml` snippet in the README; server uses the standard `Authorization: Bearer` header | **Open: no recorded run from Claude or Codex yet** |
+| Portability (2) | same server from Claude (custom connector) and Codex | Connector steps and Codex `config.toml` snippet in the README; server uses the standard `Authorization: Bearer` header | Codex measured 2026-12-19 (`evidence/codex-run.md`). **Open: Claude connector run** |
 | README, diagram, demo video (1) | complete, reproducible, consistent with what is deployed | README bonus section (tools, schemas, variables, token, Claude and Codex steps, troubleshooting); `docs/diagrams/bonus-architecture.png` and `architecture-v2.png`; `docs/demo-script.md` §2 | **Open: record the video** |
 
 ## Final self-check (guide §9)
@@ -20,7 +20,7 @@ Maps the bonus guide (CSE363 Project Bonus, §7 grading and §9 self-check) to w
 - [x] Requests without a valid token rejected (401 with and without a header; shown by `14-inspect-mcp.sh`) — **still to be shown in the video**
 - [x] Tools scoped per user, inputs validated on the server
 - [x] Agent discovers tools from the MCP server and chains calls (scripted model) — **live model run open**
-- [ ] Same server works from the app, Claude and Codex — **Claude and Codex runs open**
+- [ ] Same server works from the app, Claude and Codex — **Codex done (2026-12-19); Claude run open**
 - [x] README with setup, deployment, Claude steps and the Codex snippet
 - [x] Architecture diagram (`docs/diagrams/bonus-architecture.png`)
 - [ ] Demo video
@@ -42,5 +42,5 @@ Maps the bonus guide (CSE363 Project Bonus, §7 grading and §9 self-check) to w
 |---|---|---|---|---|---|
 | | In-app agent (live model) | | | | |
 | | Claude custom connector | | | | |
-| | Codex (`/mcp` lists 9 tools) | | | | |
-| | Request with missing/invalid token | | | 401 | |
+| 2026-12-19 | Codex CLI 0.160.1 (`codex exec`, read-only token) | whoami, then search_equipment for "oscilloscope" | `whoami` → `search_equipment` | acts as Nour (student, read); 3 oscilloscopes found | [`evidence/codex-run.md`](evidence/codex-run.md) (output + server log); **still to show `/mcp` and a call on video** |
+| 2026-12-19 | `tests/mcp_test.py` (no header; invalid token) | `initialize` | none (rejected before any tool) | 401 and 401; full test 22/22 | [`evidence/codex-run.md`](evidence/codex-run.md); **still to show on video** |
