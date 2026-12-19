@@ -3,75 +3,67 @@
 <meta charset="utf-8">
 <title>LabLend — Final Technical Report</title>
 <style>
-@page Section1 { size: 8.27in 11.69in; margin: 0.75in 0.8in 0.7in 0.8in; }
+@page Section1 { size: 8.27in 11.69in; margin: 1in 1in 1in 1in; }
 div.Section1 { page: Section1; }
-body { font-family: Aptos, Calibri, sans-serif; font-size: 9.5pt; color: #2C3743; }
-p { margin: 0 0 4pt 0; line-height: 1.22; }
-h1 { font-family: Calibri, sans-serif; font-size: 25pt; font-weight: bold; color: #1D2C41; margin: 0; text-align: center; }
-h2 { font-family: Calibri, sans-serif; font-size: 15pt; font-weight: bold; color: #1D2C41; margin: 12pt 0 3pt 0; page-break-after: avoid; border-bottom: 1pt solid #276D91; padding-bottom: 1pt; }
-h3 { font-family: Calibri, sans-serif; font-size: 11pt; font-weight: bold; color: #9F2333; margin: 7pt 0 2pt 0; page-break-after: avoid; }
-ul, ol { margin-top: 0; margin-bottom: 4pt; }
-li { margin: 0 0 1.5pt 0; line-height: 1.22; }
-table { border-collapse: collapse; width: 100%; margin: 2pt 0 5pt 0; }
-th { font-family: Aptos, Calibri, sans-serif; background: #243E55; color: #FFFFFF; font-size: 8pt; font-weight: bold; text-align: left; padding: 2pt 4pt; border: 0.75pt solid #243E55; }
-td { font-family: Aptos, Calibri, sans-serif; font-size: 8pt; padding: 2pt 4pt; border: 0.75pt solid #9AA5B1; vertical-align: top; color: #2C3743; }
-tr.alt td { background: #F3F6F9; }
-tr.total td { font-weight: bold; background: #E4EAF0; }
-table.plain td { border: none; padding: 0 3pt; }
-.cap { font-size: 7.5pt; color: #5A6C80; font-style: italic; text-align: center; margin: 1pt 0 6pt 0; }
-.kicker { font-family: Calibri, sans-serif; font-size: 11pt; color: #276D91; text-align: center; letter-spacing: 1pt; margin: 0 0 4pt 0; }
-.subtitle { font-family: Calibri, sans-serif; font-size: 13pt; color: #2C3743; text-align: center; margin: 4pt 0 0 0; }
-.rule { border-bottom: 1.5pt solid #276D91; margin: 8pt 0 8pt 0; }
-.milestone { font-family: Calibri, sans-serif; font-size: 15pt; font-weight: bold; color: #9F2333; text-align: center; margin: 2pt 0 14pt 0; }
-.lead { font-size: 10pt; text-align: center; color: #2C3743; margin: 0 30pt 14pt 30pt; line-height: 1.3; }
-.small { font-size: 8pt; color: #5A6C80; }
-.todo, td.todo, tr.alt td.todo, tr.alt td span.todo { background: #FFF3BF; }
-th code { color: #FFFFFF; }
-code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
-.pass { color: #2E7D32; font-weight: bold; }
+body { font-family: "Times New Roman", serif; font-size: 12pt; color: #000000; }
+p { font-family: "Times New Roman", serif; font-size: 12pt; margin: 0 0 6pt 0; text-align: justify; }
+h1 { font-family: "Times New Roman", serif; font-size: 18pt; font-weight: bold; color: #000000; margin: 0; text-align: center; }
+h2 { font-family: "Times New Roman", serif; font-size: 14pt; font-weight: bold; color: #000000; margin: 14pt 0 6pt 0; page-break-after: avoid; }
+h3 { font-family: "Times New Roman", serif; font-size: 12pt; font-weight: bold; color: #000000; margin: 10pt 0 4pt 0; page-break-after: avoid; }
+ul, ol { margin-top: 0; margin-bottom: 6pt; }
+li { font-family: "Times New Roman", serif; font-size: 12pt; margin: 0; text-align: justify; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt 0; }
+th { font-family: "Times New Roman", serif; background: #D9D9D9; color: #000000; font-size: 10pt; font-weight: bold; text-align: left; padding: 2pt 4pt; border: 0.5pt solid #000000; }
+td { font-family: "Times New Roman", serif; font-size: 10pt; padding: 2pt 4pt; border: 0.5pt solid #000000; vertical-align: top; color: #000000; text-align: left; }
+tr.alt td { background: #FFFFFF; }
+tr.total td { font-weight: bold; background: #F2F2F2; }
+table.plain td { border: none; padding: 0 3pt; font-size: 12pt; }
+table.title td, table.title th { text-align: center; font-size: 12pt; }
+.cap { font-family: "Times New Roman", serif; font-size: 10pt; font-style: italic; text-align: center; margin: 2pt 0 10pt 0; }
+.small { font-size: 10pt; }
+.tp { text-align: center; margin: 0; }
+th code { color: #000000; }
+code { font-family: Consolas, monospace; font-size: 10pt; color: #000000; }
+td code { font-size: 9pt; }
+.pass { font-weight: bold; }
 </style>
 </head>
 <body>
 <div class="Section1">
 
-<!-- ============================== COVER ============================== -->
-<p style="margin:0 0 60pt 0">&nbsp;</p>
-<p class="kicker">CSE363 · CLOUD COMPUTING PROJECT</p>
-<h1>LabLend</h1>
-<p class="subtitle">Lab Equipment Booking — Designed, Deployed, Secured and Operated on AWS</p>
-<div class="rule"></div>
-<p class="milestone">Milestone C — Final Technical Report</p>
-<p class="lead">A containerized web application that lets students find and book shared lab equipment by time slot and return it with a condition photo, while lab technicians approve high-value bookings, follow overdue returns and see the full condition history of every instrument. Deployed on Amazon EC2 in a custom VPC, with PostgreSQL on Amazon EBS, files on Amazon S3, HTTPS, automated backups, and an MCP server with an in-app AI assistant.</p>
+<!-- ============================== TITLE PAGE ============================== -->
+<p class="tp" style="margin-top:40pt"><b><span style="font-size:16pt">Alamein International University (AIU)</span></b></p>
+<p class="tp">Faculty of Computer Science and Engineering</p>
+<p class="tp" style="margin-top:24pt"><b><span style="font-size:15pt">CSE363 – Cloud Computing</span></b></p>
+<p class="tp">Fall 2026</p>
+<p class="tp" style="margin-top:36pt"><b><span style="font-size:18pt">Final Project – Milestone C</span></b></p>
+<p class="tp" style="margin-top:4pt"><b><span style="font-size:16pt">LabLend: Lab Equipment Booking on AWS</span></b></p>
+<p class="tp" style="margin:6pt 30pt 0 30pt"><i>A containerized web application designed, deployed, secured and operated on Amazon EC2, EBS and S3, with HTTPS, automated backups and an MCP server with an in-app AI assistant</i></p>
+<p class="tp" style="margin-top:36pt"><b>Submitted by</b></p>
+<table class="title">
+<tr><th style="width:8%">#</th><th style="width:42%">Student Name</th><th style="width:50%">Lead Area</th></tr>
+<tr><td style="width:8%">1</td><td style="width:42%">Rahma Hamdy</td><td style="width:50%">Solution architect &amp; research lead</td></tr>
+<tr><td style="width:8%">2</td><td style="width:42%">Zeyad Osama</td><td style="width:50%">AWS compute &amp; networking</td></tr>
+<tr><td style="width:8%">3</td><td style="width:42%">Haneen Ehab</td><td style="width:50%">IAM &amp; security</td></tr>
+<tr><td style="width:8%">4</td><td style="width:42%">Ahmed Sherif</td><td style="width:50%">Database &amp; backend developer</td></tr>
+<tr><td style="width:8%">5</td><td style="width:42%">Ahmed Wael</td><td style="width:50%">Docker &amp; deployment engineer</td></tr>
+<tr><td style="width:8%">6</td><td style="width:42%">Ahmed Mohamed</td><td style="width:50%">Storage &amp; backup engineer</td></tr>
+<tr><td style="width:8%">7</td><td style="width:42%">Fatema Fathy</td><td style="width:50%">Testing, automation &amp; documentation</td></tr>
+</table>
+<p class="tp" style="margin-top:30pt">Lecturer: Dr Mohamed ElKholi</p>
+<p class="tp">Submission: Week 14</p>
 
+<br clear="all" style="page-break-before:always">
+<h3 style="margin-top:0">Project at a glance</h3>
 <table>
-<tr><th style="width:25%">LIVE SYSTEM</th><th style="width:25%">REPOSITORY</th><th style="width:25%">RESULT</th><th style="width:25%">ESTIMATED COST</th></tr>
+<tr><th style="width:25%">Live system</th><th style="width:25%">Repository</th><th style="width:25%">Result</th><th style="width:25%">Estimated cost</th></tr>
 <tr><td>https://lablend.duckdns.org<br><span class="small">(online during lab sessions)</span></td><td>github.com/zeyadosos216/lablend</td><td>20 of 20 test cases passed, each with a script and an evidence file</td><td>≈ $6 / month in the lab pattern, ≈ $20 always on</td></tr>
-</table>
-
-<h3 style="margin-top:12pt">Team and responsibilities</h3>
-<table>
-<tr><th style="width:27%">Lead area</th><th style="width:48%">Primary responsibility</th><th style="width:25%">Member</th></tr>
-<tr><td>1. Solution architect &amp; research lead</td><td>Problem definition, architecture diagram, technical research, design decisions</td><td>Rahma Hamdy</td></tr>
-<tr class="alt"><td>2. AWS compute &amp; networking</td><td>EC2, VPC, subnets, Internet Gateway, routing, security groups</td><td>Zeyad Osama</td></tr>
-<tr><td>3. IAM &amp; security</td><td>IAM permissions, LabRole, access control, security testing</td><td>Haneen Ehab</td></tr>
-<tr class="alt"><td>4. Database &amp; backend developer</td><td>FastAPI, PostgreSQL, booking logic, REST API, double-booking prevention</td><td>Ahmed Sherif</td></tr>
-<tr><td>5. Docker &amp; deployment engineer</td><td>Dockerfiles, Docker Compose, Caddy, container networking, EC2 deployment</td><td>Ahmed Wael</td></tr>
-<tr class="alt"><td>6. Storage &amp; backup engineer</td><td>EBS, S3, persistent storage, versioning, snapshots, backup and recovery</td><td>Ahmed Mohamed</td></tr>
-<tr><td>7. Testing, automation &amp; documentation</td><td>AWS CLI scripts, testing, monitoring, cost estimation, README and final report</td><td>Fatema Fathy</td></tr>
-</table>
-
-<p style="margin:0">&nbsp;</p>
-<table>
-<tr><th style="width:25%">COURSE</th><th style="width:25%">INSTRUCTOR</th><th style="width:25%">SUBMITTED</th><th style="width:25%">REGION</th></tr>
-<tr><td>CSE363 Cloud Computing<br>Alamein International University</td><td>Dr Mohamed ElKholi</td><td>Week 14 (Milestone C)</td><td>AWS us-east-1 (AWS Academy Learner Lab)</td></tr>
 </table>
 
 <h3 style="margin-top:12pt">Contents</h3>
 <table class="plain">
-<tr><td style="width:50%">1. Introduction<br>2. Architecture<br>3. Implementation<br>4. Research and trade-offs</td><td>5. Verification and recovery<br>6. Cost, reflection and conclusion<br>References<br>Appendices A–F: contributions, commands, AI declaration, evidence index, MCP bonus, Azure bonus</td></tr>
+<tr><td style="width:50%">1. Introduction<br>2. Architecture<br>3. Implementation<br>4. Research and trade-offs</td><td>5. Verification and recovery<br>6. Cost, reflection and conclusion<br>References<br>Appendices A–G: contributions, commands, AI declaration, evidence index, MCP bonus, Azure bonus, supporting tables</td></tr>
 </table>
-
-<br clear="all" style="page-break-before:always">
 
 <!-- ============================== 1. INTRODUCTION ============================== -->
 <h2>1. Introduction</h2>
@@ -130,16 +122,7 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 <!-- ============================== 3. IMPLEMENTATION ============================== -->
 <h2>3. Implementation</h2>
 <p>Everything is created by numbered, idempotent AWS CLI scripts in <code>scripts/aws/</code> (Git Bash on Windows). Resources are found again by their <code>Name</code> and <code>Project=lablend</code> tags, so every script can be re-run safely. Each inspect script writes a Markdown evidence file with the real command output (personal data masked).</p>
-<table>
-<tr><th style="width:21%">Script</th><th style="width:47%">What it does</th><th style="width:32%">Evidence</th></tr>
-<tr><td><code>01-network.sh</code></td><td>VPC, subnets, IGW, route tables, security group (SSH rule = current admin IP)</td><td><code>aws-network.md</code></td></tr>
-<tr class="alt"><td><code>03-ec2.sh</code></td><td>launches or starts the instance with the profile, IMDSv2 and the data volume; user data installs Docker</td><td><code>aws-ec2.md</code></td></tr>
-<tr><td><code>04-deploy.sh</code></td><td>copies the committed code (<code>git archive</code>), creates the server <code>.env</code> with random secrets on the server only, builds and starts the stack, checks <code>/health</code> from the internet</td><td><code>aws-ec2.md</code>, <code>smoke-test.md</code></td></tr>
-<tr class="alt"><td><code>06-s3.sh</code></td><td>bucket, versioning, encryption, policy, lifecycle; switches the app to S3</td><td><code>aws-s3-iam.md</code></td></tr>
-<tr><td><code>09-https.sh</code></td><td>Elastic IP, then DOMAIN + Caddy once DNS points at it</td><td><code>aws-https.md</code></td></tr>
-<tr class="alt"><td><code>08</code>, <code>11</code>, <code>12</code>, <code>14</code></td><td>persistence and snapshot restore; backup restore; failure scenarios; MCP tests</td><td><code>aws-ebs-persistence.md</code>, <code>aws-backup.md</code>, <code>aws-operations.md</code>, <code>mcp-server.md</code></td></tr>
-<tr><td><code>99-teardown.sh</code></td><td>dry run by default; <code>--yes</code> deletes everything tagged; tested by <code>98-teardown-test.sh</code></td><td><code>aws-cleanup-test.md</code></td></tr>
-</table>
+<p>The scripts and the evidence file each one writes are listed in Table G1 (Appendix G).</p>
 <p><b>AWS CLI compared with the Management Console (R7).</b> The scripts use the CLI across EC2, EBS, VPC, S3, STS, IAM and CloudWatch (for example <code>ec2 describe-instances</code>, <code>ec2 create-snapshot</code>, <code>s3api list-object-versions</code>, <code>cloudwatch get-metric-statistics</code>). <i>Advantage:</i> the CLI is repeatable. The same commands rebuilt the stack at the start of every 4-hour lab session, their output became the evidence files, and a full teardown of a throw-away copy ran unattended in 86 s (measured). In the console each of these steps would be dozens of clicks that cannot be repeated or reviewed exactly. <i>Limitation:</i> the CLI has no visual overview and few guard-rails. You must already know the resource IDs and parameters, it does not show how resources depend on each other, and a destructive command runs immediately without asking. The console shows a VPC's resource map or a CloudWatch graph at a glance and asks for confirmation before it deletes anything. We reduced this risk by finding resources by tag and making <code>99-teardown.sh</code> a dry run unless <code>--yes</code> is given.</p>
 
 <h3>3.1 EC2 and VPC</h3>
@@ -147,35 +130,10 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 <h3>3.2 IAM</h3>
 <p>The Learner Lab does not allow creating roles, so the app uses the existing LabRole through LabInstanceProfile. boto3 reads temporary credentials from the instance metadata service; no key exists in the code, the images, the server <code>.env</code> or Git. We tested both sides: the role lists and writes the bucket (allowed) and calling <code>iam:CreateUser</code> returns <b>AccessDenied</b>.</p>
 <p><b>LabRole policy summary.</b> LabRole is created by AWS Academy; students can attach it through LabInstanceProfile but cannot change it. <code>scripts/aws/15-inspect-labrole.sh</code> read it back (<code>docs/evidence/aws-labrole.md</code>, measured 2026-12-18). It has no inline policies and seven attached ones: three AWS Academy policies (<code>VocLabPolicy1–3</code>) and four AWS-managed policies (<code>AmazonSSMManagedInstanceCore</code>, <code>AmazonEKSClusterPolicy</code>, <code>AmazonEKSWorkerNodePolicy</code>, <code>AmazonEC2ContainerRegistryReadOnly</code>). The text of the three VocLab policies is hidden from students: <code>iam:GetPolicy</code> returns <b>AccessDenied</b> through an explicit deny in the lab's <code>Pvoclabs1</code> policy. As the brief allows for restricted accounts, we therefore analysed the role with the <b>IAM policy simulator</b>, which returns the effective decision for each action without running it. The result: LabRole is a broad lab role trusted by more than 50 AWS services. It allows every S3 and EC2 action we checked, including ones LabLend never uses (deleting objects or the bucket, launching or terminating instances), while <code>iam:CreateUser</code> and <code>iam:CreateRole</code> are denied. It is therefore <b>not least privilege</b> on its own. We narrowed what the workload can actually reach with controls the team does own: one private bucket, Block Public Access, an HTTPS-only bucket policy, presigned URLs instead of public objects, and IMDSv2.</p>
-<table>
-<tr><th style="width:32%">Action (resource)</th><th style="width:17%">Team (voclabs role)</th><th style="width:17%">EC2 workload (LabRole)</th><th style="width:34%">Used by / evidence</th></tr>
-<tr><td><code>s3:PutObject</code> (bucket/*)</td><td>allowed</td><td><b>allowed, used</b></td><td>app (photos, reports), backup container (dumps)</td></tr>
-<tr class="alt"><td><code>s3:GetObject</code>, <code>GetObjectVersion</code> (bucket/*)</td><td>allowed</td><td><b>allowed, used</b></td><td>app signs 5-minute presigned links for users (T4)</td></tr>
-<tr><td><code>s3:ListBucket</code>, <code>ListBucketVersions</code> (bucket)</td><td>allowed</td><td><b>allowed, used</b></td><td>app (condition history), inspect scripts (T4)</td></tr>
-<tr class="alt"><td><code>s3:PutBucketPolicy</code>, <code>PutBucketVersioning</code> (bucket)</td><td>allowed, used</td><td>allowed, not needed</td><td>team, script 06</td></tr>
-<tr><td><code>s3:DeleteObject</code>, <code>DeleteBucket</code></td><td>allowed, used</td><td>allowed, not needed</td><td>team, teardown only (E9)</td></tr>
-<tr class="alt"><td><code>ec2:RunInstances</code>, <code>TerminateInstances</code>, <code>AllocateAddress</code></td><td>allowed, used</td><td>allowed, not needed</td><td>team, scripts 03/09/99</td></tr>
-<tr><td><code>ec2:CreateVolume</code>, <code>CreateSnapshot</code></td><td>allowed, used</td><td>allowed, not needed</td><td>team, scripts 03/08 (T5)</td></tr>
-<tr class="alt"><td><code>cloudwatch:GetMetricStatistics</code></td><td>allowed, used</td><td>allowed, not needed</td><td>team, script 12 (R8)</td></tr>
-<tr><td><code>iam:PassRole</code> (LabRole)</td><td>allowed, used</td><td>allowed</td><td>team, to launch the instance with the role</td></tr>
-<tr class="alt"><td><code>iam:CreateUser</code>, <code>CreateRole</code></td><td><b>denied</b></td><td><b>denied</b></td><td>simulator; <code>CreateUser</code> also run on EC2: AccessDenied (T6)</td></tr>
-<tr><td><code>iam:CreatePolicy</code></td><td>allowed (simulator)</td><td>allowed (simulator)</td><td>never used; not run, because it would create a resource</td></tr>
-<tr class="alt"><td>any S3 request over plain HTTP, or without credentials</td><td><b>denied</b></td><td><b>denied</b></td><td>bucket policy and Block Public Access (T4)</td></tr>
-</table>
-<p class="cap">Table: IAM permission matrix. Decisions from the IAM policy simulator (<code>aws-labrole.md</code>) and live tests (<code>aws-s3-iam.md</code>). Browser users have no AWS identity; they reach objects only through presigned URLs signed by LabRole. In an account that allows custom roles, the workload role would keep only the three "allowed, used" rows, limited to <code>arn:aws:s3:::lablend-photos-&lt;account&gt;</code> and its <code>/*</code> objects.</p>
+<p>The full permission matrix, with each allowed and denied action and its evidence, is Table G2 (Appendix G).</p>
 <h3>3.3 EBS and S3</h3>
 <p>PostgreSQL's data directory and Caddy's certificates are bind mounts on <code>/data</code>, a separate gp3 volume that is not deleted with the instance. Photos, CSV reports and database dumps go to S3. One object key per item (<code>equipment/&lt;id&gt;/condition</code>) plus Versioning turns every return photo into a version, so the condition history needs no extra database table. Downloads use presigned URLs with a 5-minute lifetime (300 s, configurable).</p>
-<p><b>Container storage, Docker volumes and EBS (R4).</b> These three are often confused, but they behave differently when something is removed. LabLend keeps no state in the container layer, uses named volumes only on a laptop, and puts all persistent data on EBS on EC2:</p>
-<table>
-<tr><th style="width:24%"></th><th style="width:25%">Container writable layer</th><th style="width:25%">Docker named volume</th><th style="width:26%">EBS volume (bind mount at <code>/data</code>)</th></tr>
-<tr><td>Where the bytes are</td><td>a layer on top of the image, inside <code>/var/lib/docker</code> on the root disk</td><td><code>/var/lib/docker/volumes</code> on the root disk, managed by Docker</td><td>a separate network block device, formatted XFS, mounted by the host</td></tr>
-<tr class="alt"><td>Container restart</td><td>kept</td><td>kept</td><td>kept</td></tr>
-<tr><td>Container recreated (<code>compose down</code>/<code>up</code>, new image)</td><td><b>lost</b></td><td>kept</td><td>kept (T3, measured)</td></tr>
-<tr class="alt"><td><code>docker compose down -v</code></td><td><b>lost</b></td><td><b>lost</b></td><td>kept (Docker does not manage it)</td></tr>
-<tr><td>EC2 instance terminated</td><td><b>lost</b></td><td><b>lost</b> (root disk has <code>DeleteOnTermination=true</code>)</td><td>kept (<code>DeleteOnTermination=false</code>); can be attached to a new instance</td></tr>
-<tr class="alt"><td>Backup</td><td>none</td><td>manual (<code>docker cp</code>, tar)</td><td>EBS snapshots, restored to a new volume (T5)</td></tr>
-<tr><td>Used in LabLend for</td><td>nothing persistent (code comes from the image)</td><td>local development: <code>pgdata</code>, <code>uploads</code></td><td>EC2: PostgreSQL files, uploads, Caddy certificates</td></tr>
-</table>
+<p><b>Container storage, Docker volumes and EBS (R4).</b> These three are often confused, but they behave differently when something is removed. LabLend keeps no state in the container layer, uses named volumes only on a laptop, and puts all persistent data on EBS on EC2; Table G3 (Appendix G) compares the three.</p>
 <h3>3.4 Docker</h3>
 <p>The stack has five services: <code>caddy</code>, <code>app</code>, <code>db</code>, <code>backup</code> and <code>mcp</code>. The base <code>compose.yaml</code> runs unchanged on a laptop; <code>compose.ec2.yaml</code> adds the EBS bind mounts and the backup service, and <code>compose.https.yaml</code> adds Caddy. Two image improvements were implemented and measured (section 4, D2): a <b>multi-stage build on a slim base</b> with dependency-layer caching, and <b>non-root execution</b> (uid 10001). Every service has a health check; the app starts only after the database is healthy.</p>
 <h3>3.5 HTTPS, backups and the bonus extension</h3>
@@ -260,7 +218,7 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 
 <!-- ============================== REFERENCES ============================== -->
 <h2>References</h2>
-<p class="small">[1] AWS, Amazon EBS volume types — docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html<br>
+<p class="small" style="text-align:left">[1] AWS, Amazon EBS volume types — docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html<br>
 [2] AWS, Amazon EBS snapshots — docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html<br>
 [3] AWS, Amazon EC2 On-Demand pricing — aws.amazon.com/ec2/pricing/on-demand/<br>
 [4] AWS, Retaining multiple versions of objects with S3 Versioning — docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html<br>
@@ -365,7 +323,7 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 </table>
 
 <h2>Appendix F — The same stack on Microsoft Azure (bonus)</h2>
-<p>To compare the two clouds by doing, the unchanged Compose stack was deployed on Azure for Students with numbered Azure CLI scripts (<code>scripts/azure/01</code>–<code>07</code>, <code>99-teardown.sh</code>). The full write-up is the separate <i>LabLend Azure Bonus Report</i> (<code>docs/LabLend_Azure_Bonus_Report.pdf</code>).</p>
+<p style="text-align:left">To compare the two clouds by doing, the unchanged Compose stack was deployed on Azure for Students with numbered Azure CLI scripts (<code>scripts/azure/01</code>–<code>07</code>, <code>99-teardown.sh</code>). The full write-up is the separate <i>LabLend Azure Bonus Report</i> (<code>docs/LabLend_Azure_Bonus_Report.pdf</code>).</p>
 <p style="text-align:center; margin:4pt 0 0 0"><img src="../diagrams/azure-architecture.png" width="620" height="392"></p>
 <p class="cap">Figure 5. LabLend on Azure: VNet with public and private subnets and NSGs, one Ubuntu VM with a managed data disk, Blob Storage reached through the VM's managed identity.</p>
 <table>
@@ -377,6 +335,47 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 <tr><td>LabRole (fixed)</td><td>managed identity + least-privilege RBAC</td><td>allowed: read/write in <code>photos</code>; denied: list <code>admin-only</code> (403), read its own VM (403)</td></tr>
 </table>
 <p>Lessons: the student subscription's region policy decided the region, two S3 behaviours the code relied on broke on Azure and were caught by the unchanged smoke test, and Azure let us design and prove least privilege that the Learner Lab does not allow. Cost while running: about $1.3/day; <code>99-teardown.sh</code> deletes the whole resource group.</p>
+
+<br clear="all" style="page-break-before:always">
+<h2>Appendix G — Supporting tables</h2>
+<p class="cap" style="font-style:normal; text-align:left; page-break-after:avoid"><b>Table G1.</b> AWS CLI scripts (<code>scripts/aws/</code>) and the evidence they write.</p>
+<table>
+<tr><th style="width:21%">Script</th><th style="width:47%">What it does</th><th style="width:32%">Evidence</th></tr>
+<tr><td><code>01-network.sh</code></td><td>VPC, subnets, IGW, route tables, security group (SSH rule = current admin IP)</td><td><code>aws-network.md</code></td></tr>
+<tr class="alt"><td><code>03-ec2.sh</code></td><td>launches or starts the instance with the profile, IMDSv2 and the data volume; user data installs Docker</td><td><code>aws-ec2.md</code></td></tr>
+<tr><td><code>04-deploy.sh</code></td><td>copies the committed code (<code>git archive</code>), creates the server <code>.env</code> with random secrets on the server only, builds and starts the stack, checks <code>/health</code> from the internet</td><td><code>aws-ec2.md</code>, <code>smoke-test.md</code></td></tr>
+<tr class="alt"><td><code>06-s3.sh</code></td><td>bucket, versioning, encryption, policy, lifecycle; switches the app to S3</td><td><code>aws-s3-iam.md</code></td></tr>
+<tr><td><code>09-https.sh</code></td><td>Elastic IP, then DOMAIN + Caddy once DNS points at it</td><td><code>aws-https.md</code></td></tr>
+<tr class="alt"><td><code>08</code>, <code>11</code>, <code>12</code>, <code>14</code></td><td>persistence and snapshot restore; backup restore; failure scenarios; MCP tests</td><td><code>aws-ebs-persistence.md</code>, <code>aws-backup.md</code>, <code>aws-operations.md</code>, <code>mcp-server.md</code></td></tr>
+<tr><td><code>99-teardown.sh</code></td><td>dry run by default; <code>--yes</code> deletes everything tagged; tested by <code>98-teardown-test.sh</code></td><td><code>aws-cleanup-test.md</code></td></tr>
+</table>
+<p class="cap" style="font-style:normal; text-align:left; page-break-after:avoid"><b>Table G2.</b> IAM permission matrix. Decisions from the IAM policy simulator (<code>aws-labrole.md</code>) and live tests (<code>aws-s3-iam.md</code>). Browser users have no AWS identity; they reach objects only through presigned URLs signed by LabRole. In an account that allows custom roles, the workload role would keep only the three "allowed, used" rows, limited to <code>arn:aws:s3:::lablend-photos-&lt;account&gt;</code> and its <code>/*</code> objects.</p>
+<table>
+<tr><th style="width:32%">Action (resource)</th><th style="width:17%">Team (voclabs role)</th><th style="width:17%">EC2 workload (LabRole)</th><th style="width:34%">Used by / evidence</th></tr>
+<tr><td><code>s3:PutObject</code> (bucket/*)</td><td>allowed</td><td><b>allowed, used</b></td><td>app (photos, reports), backup container (dumps)</td></tr>
+<tr class="alt"><td><code>s3:GetObject</code>, <code>GetObjectVersion</code> (bucket/*)</td><td>allowed</td><td><b>allowed, used</b></td><td>app signs 5-minute presigned links for users (T4)</td></tr>
+<tr><td><code>s3:ListBucket</code>, <code>ListBucketVersions</code> (bucket)</td><td>allowed</td><td><b>allowed, used</b></td><td>app (condition history), inspect scripts (T4)</td></tr>
+<tr class="alt"><td><code>s3:PutBucketPolicy</code>, <code>PutBucketVersioning</code> (bucket)</td><td>allowed, used</td><td>allowed, not needed</td><td>team, script 06</td></tr>
+<tr><td><code>s3:DeleteObject</code>, <code>DeleteBucket</code></td><td>allowed, used</td><td>allowed, not needed</td><td>team, teardown only (E9)</td></tr>
+<tr class="alt"><td><code>ec2:RunInstances</code>, <code>TerminateInstances</code>, <code>AllocateAddress</code></td><td>allowed, used</td><td>allowed, not needed</td><td>team, scripts 03/09/99</td></tr>
+<tr><td><code>ec2:CreateVolume</code>, <code>CreateSnapshot</code></td><td>allowed, used</td><td>allowed, not needed</td><td>team, scripts 03/08 (T5)</td></tr>
+<tr class="alt"><td><code>cloudwatch:GetMetricStatistics</code></td><td>allowed, used</td><td>allowed, not needed</td><td>team, script 12 (R8)</td></tr>
+<tr><td><code>iam:PassRole</code> (LabRole)</td><td>allowed, used</td><td>allowed</td><td>team, to launch the instance with the role</td></tr>
+<tr class="alt"><td><code>iam:CreateUser</code>, <code>CreateRole</code></td><td><b>denied</b></td><td><b>denied</b></td><td>simulator; <code>CreateUser</code> also run on EC2: AccessDenied (T6)</td></tr>
+<tr><td><code>iam:CreatePolicy</code></td><td>allowed (simulator)</td><td>allowed (simulator)</td><td>never used; not run, because it would create a resource</td></tr>
+<tr class="alt"><td>any S3 request over plain HTTP, or without credentials</td><td><b>denied</b></td><td><b>denied</b></td><td>bucket policy and Block Public Access (T4)</td></tr>
+</table>
+<p class="cap" style="font-style:normal; text-align:left; page-break-after:avoid"><b>Table G3.</b> Container writable layer, Docker named volume and EBS volume compared (R4).</p>
+<table>
+<tr><th style="width:24%"></th><th style="width:25%">Container writable layer</th><th style="width:25%">Docker named volume</th><th style="width:26%">EBS volume (bind mount at <code>/data</code>)</th></tr>
+<tr><td>Where the bytes are</td><td>a layer on top of the image, inside <code>/var/lib/docker</code> on the root disk</td><td><code>/var/lib/docker/volumes</code> on the root disk, managed by Docker</td><td>a separate network block device, formatted XFS, mounted by the host</td></tr>
+<tr class="alt"><td>Container restart</td><td>kept</td><td>kept</td><td>kept</td></tr>
+<tr><td>Container recreated (<code>compose down</code>/<code>up</code>, new image)</td><td><b>lost</b></td><td>kept</td><td>kept (T3, measured)</td></tr>
+<tr class="alt"><td><code>docker compose down -v</code></td><td><b>lost</b></td><td><b>lost</b></td><td>kept (Docker does not manage it)</td></tr>
+<tr><td>EC2 instance terminated</td><td><b>lost</b></td><td><b>lost</b> (root disk has <code>DeleteOnTermination=true</code>)</td><td>kept (<code>DeleteOnTermination=false</code>); can be attached to a new instance</td></tr>
+<tr class="alt"><td>Backup</td><td>none</td><td>manual (<code>docker cp</code>, tar)</td><td>EBS snapshots, restored to a new volume (T5)</td></tr>
+<tr><td>Used in LabLend for</td><td>nothing persistent (code comes from the image)</td><td>local development: <code>pgdata</code>, <code>uploads</code></td><td>EC2: PostgreSQL files, uploads, Caddy certificates</td></tr>
+</table>
 
 </div>
 </body>

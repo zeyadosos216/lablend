@@ -3,47 +3,64 @@
 <meta charset="utf-8">
 <title>LabLend — Azure Bonus Technical Report</title>
 <style>
-@page Section1 { size: 8.27in 11.69in; margin: 0.75in 0.8in 0.7in 0.8in; }
+@page Section1 { size: 8.27in 11.69in; margin: 1in 1in 1in 1in; }
 div.Section1 { page: Section1; }
-body { font-family: Aptos, Calibri, sans-serif; font-size: 9.5pt; color: #2C3743; }
-p { margin: 0 0 4pt 0; line-height: 1.22; }
-h1 { font-family: Calibri, sans-serif; font-size: 25pt; font-weight: bold; color: #1D2C41; margin: 0; text-align: center; }
-h2 { font-family: Calibri, sans-serif; font-size: 15pt; font-weight: bold; color: #1D2C41; margin: 12pt 0 3pt 0; page-break-after: avoid; border-bottom: 1pt solid #276D91; padding-bottom: 1pt; }
-h3 { font-family: Calibri, sans-serif; font-size: 11pt; font-weight: bold; color: #9F2333; margin: 7pt 0 2pt 0; page-break-after: avoid; }
-ul, ol { margin-top: 0; margin-bottom: 4pt; }
-li { margin: 0 0 1.5pt 0; line-height: 1.22; }
-table { border-collapse: collapse; width: 100%; margin: 2pt 0 5pt 0; }
-th { font-family: Aptos, Calibri, sans-serif; background: #243E55; color: #FFFFFF; font-size: 8pt; font-weight: bold; text-align: left; padding: 2pt 4pt; border: 0.75pt solid #243E55; }
-td { font-family: Aptos, Calibri, sans-serif; font-size: 8pt; padding: 2pt 4pt; border: 0.75pt solid #9AA5B1; vertical-align: top; color: #2C3743; }
-tr.alt td { background: #F3F6F9; }
-tr.total td { font-weight: bold; background: #E4EAF0; }
-table.plain td { border: none; padding: 0 3pt; }
-.cap { font-size: 7.5pt; color: #5A6C80; font-style: italic; text-align: center; margin: 1pt 0 6pt 0; }
-.kicker { font-family: Calibri, sans-serif; font-size: 11pt; color: #276D91; text-align: center; letter-spacing: 1pt; margin: 0 0 4pt 0; }
-.subtitle { font-family: Calibri, sans-serif; font-size: 13pt; color: #2C3743; text-align: center; margin: 4pt 0 0 0; }
-.rule { border-bottom: 1.5pt solid #276D91; margin: 8pt 0 8pt 0; }
-.milestone { font-family: Calibri, sans-serif; font-size: 15pt; font-weight: bold; color: #9F2333; text-align: center; margin: 2pt 0 14pt 0; }
-.lead { font-size: 10pt; text-align: center; color: #2C3743; margin: 0 30pt 14pt 30pt; line-height: 1.3; }
-.small { font-size: 8pt; color: #5A6C80; }
-.todo, td.todo, tr.alt td.todo, tr.alt td span.todo { background: #FFF3BF; }
-th code { color: #FFFFFF; }
-code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
-.pass { color: #2E7D32; font-weight: bold; }
+body { font-family: "Times New Roman", serif; font-size: 12pt; color: #000000; }
+p { font-family: "Times New Roman", serif; font-size: 12pt; margin: 0 0 6pt 0; text-align: justify; }
+h1 { font-family: "Times New Roman", serif; font-size: 18pt; font-weight: bold; color: #000000; margin: 0; text-align: center; }
+h2 { font-family: "Times New Roman", serif; font-size: 14pt; font-weight: bold; color: #000000; margin: 14pt 0 6pt 0; page-break-after: avoid; }
+h3 { font-family: "Times New Roman", serif; font-size: 12pt; font-weight: bold; color: #000000; margin: 10pt 0 4pt 0; page-break-after: avoid; }
+ul, ol { margin-top: 0; margin-bottom: 6pt; }
+li { font-family: "Times New Roman", serif; font-size: 12pt; margin: 0; text-align: justify; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt 0; }
+th { font-family: "Times New Roman", serif; background: #D9D9D9; color: #000000; font-size: 10pt; font-weight: bold; text-align: left; padding: 2pt 4pt; border: 0.5pt solid #000000; }
+td { font-family: "Times New Roman", serif; font-size: 10pt; padding: 2pt 4pt; border: 0.5pt solid #000000; vertical-align: top; color: #000000; text-align: left; }
+tr.alt td { background: #FFFFFF; }
+tr.total td { font-weight: bold; background: #F2F2F2; }
+table.plain td { border: none; padding: 0 3pt; font-size: 12pt; }
+table.title td, table.title th { text-align: center; font-size: 12pt; }
+.cap { font-family: "Times New Roman", serif; font-size: 10pt; font-style: italic; text-align: center; margin: 2pt 0 10pt 0; }
+.small { font-size: 10pt; }
+.tp { text-align: center; margin: 0; }
+th code { color: #000000; }
+code { font-family: Consolas, monospace; font-size: 10pt; color: #000000; }
+td code { font-size: 9pt; }
+.pass { font-weight: bold; }
 </style>
 </head>
 <body>
 <div class="Section1">
 
-<p class="kicker">CSE363 · CLOUD COMPUTING PROJECT · BONUS 2</p>
-<h1>LabLend on Microsoft Azure</h1>
-<p class="subtitle">The same containerized application, redeployed on an Azure VM with VNet, NSG, Managed Disk, Blob Storage and RBAC</p>
-<div class="rule"></div>
+<!-- ============================== TITLE PAGE ============================== -->
+<p class="tp" style="margin-top:40pt"><b><span style="font-size:16pt">Alamein International University (AIU)</span></b></p>
+<p class="tp">Faculty of Computer Science and Engineering</p>
+<p class="tp" style="margin-top:24pt"><b><span style="font-size:15pt">CSE363 – Cloud Computing</span></b></p>
+<p class="tp">Fall 2026</p>
+<p class="tp" style="margin-top:36pt"><b><span style="font-size:18pt">Bonus 2 – Technical Report</span></b></p>
+<p class="tp" style="margin-top:4pt"><b><span style="font-size:16pt">LabLend on Microsoft Azure</span></b></p>
+<p class="tp" style="margin:6pt 30pt 0 30pt"><i>The same containerized application, redeployed on an Azure VM with VNet, NSG, Managed Disk, Blob Storage and RBAC</i></p>
+<p class="tp" style="margin-top:36pt"><b>Submitted by</b></p>
+<table class="title">
+<tr><th style="width:8%">#</th><th style="width:42%">Student Name</th><th style="width:50%">Lead Area</th></tr>
+<tr><td style="width:8%">1</td><td style="width:42%">Rahma Hamdy</td><td style="width:50%">Solution architect &amp; research lead</td></tr>
+<tr><td style="width:8%">2</td><td style="width:42%">Zeyad Osama</td><td style="width:50%">AWS compute &amp; networking</td></tr>
+<tr><td style="width:8%">3</td><td style="width:42%">Haneen Ehab</td><td style="width:50%">IAM &amp; security</td></tr>
+<tr><td style="width:8%">4</td><td style="width:42%">Ahmed Sherif</td><td style="width:50%">Database &amp; backend developer</td></tr>
+<tr><td style="width:8%">5</td><td style="width:42%">Ahmed Wael</td><td style="width:50%">Docker &amp; deployment engineer</td></tr>
+<tr><td style="width:8%">6</td><td style="width:42%">Ahmed Mohamed</td><td style="width:50%">Storage &amp; backup engineer</td></tr>
+<tr><td style="width:8%">7</td><td style="width:42%">Fatema Fathy</td><td style="width:50%">Testing, automation &amp; documentation</td></tr>
+</table>
+<p class="tp" style="margin-top:30pt">Lecturer: Dr Mohamed ElKholi</p>
+<p class="tp">Submission: Week 14</p>
+
+<br clear="all" style="page-break-before:always">
+<h3 style="margin-top:0">Project at a glance</h3>
 
 <table>
-<tr><th style="width:25%">LIVE SYSTEM</th><th style="width:25%">REGION / SUBSCRIPTION</th><th style="width:25%">RESULT</th><th style="width:25%">COST</th></tr>
+<tr><th style="width:25%">Live system</th><th style="width:25%">Region / subscription</th><th style="width:25%">Result</th><th style="width:25%">Cost</th></tr>
 <tr><td>https://lablend-a360154e.denmarkeast.cloudapp.azure.com<br><span class="small">(running until the bonus is graded)</span></td><td>Denmark East · Azure for Students<br><span class="small">resource group <code>lablend-rg</code></span></td><td>smoke test <b>31/31</b> · 3 blocked network paths · RBAC allow + 2 denies · snapshot restore identical · SAS 200/403</td><td>≈ $1.3 per day while running, from the student credit; ≈ $0.25 per day when the VM is deallocated</td></tr>
 </table>
-<p class="small">Team: Rahma Hamdy, Zeyad Osama, Haneen Ehab, Ahmed Sherif, Ahmed Wael, Ahmed Mohamed, Fatema Fathy · Instructor: Dr Mohamed ElKholi · Repository: github.com/zeyadosos216/lablend (<code>scripts/azure/</code>, <code>compose.azure.yaml</code>, <code>docs/azure/</code>) · Date: 19 December 2026</p>
+<p class="small">Repository: github.com/zeyadosos216/lablend (<code>scripts/azure/</code>, <code>compose.azure.yaml</code>, <code>docs/azure/</code>)</p>
 
 <h2>1. Goal and scope</h2>
 <p>The main project runs LabLend (FastAPI + PostgreSQL 16 + Caddy, plus the MCP server of bonus 1) on one EC2 instance with EBS and S3. For this bonus we moved the <b>same images and the same Compose stack</b> to Azure and replaced each AWS building block with its Azure counterpart. The goal was not a second copy of the AWS report but to find out, by doing it, what changes when the cloud changes: which parts of the design were portable, which were AWS-specific, and what Azure does differently.</p>
