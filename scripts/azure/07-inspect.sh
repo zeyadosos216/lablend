@@ -78,22 +78,25 @@ ROLES=$(azq role assignment list --assignee "$(azq vm show -g "$RG" -n "$VM" --q
 # ---- S: storage ------------------------------------------------------------------------
 log "S: blob versioning and SAS (as you, signed in with az login)"
 TMP=$(mktemp -d); KEY="cli-test/hello.txt"
+winpath() { command -v cygpath >/dev/null && cygpath -w "$1" || echo "$1"; }   # Windows az.exe cannot read /tmp/...
 for v in 1 2; do
   echo "LabLend Azure check, version $v, $(date -u +%FT%TZ)" > "$TMP/hello.txt"
-  azq storage blob upload --auth-mode login --account-name "$STORAGE" -c "$CONTAINER" -n "$KEY" -f "$TMP/hello.txt" --overwrite -o none
+  azq storage blob upload --auth-mode login --account-name "$STORAGE" -c "$CONTAINER" -n "$KEY" -f "$(winpath "$TMP/hello.txt")" --overwrite -o none
 done
 VERSIONS=$(azq storage blob list --auth-mode login --account-name "$STORAGE" -c "$CONTAINER" --prefix "$KEY" --include v \
   --query '[].{name:name, versionId:versionId, isCurrent:isCurrentVersion, size:properties.contentLength}' -o table)
 ok "$(grep -c "$KEY" <<<"$VERSIONS") versions of $KEY"
-in5=$(date -u -d '+5 minutes' +%Y-%m-%dT%H:%MZ); ago10=$(date -u -d '-10 minutes' +%Y-%m-%dT%H:%MZ); ago5=$(date -u -d '-5 minutes' +%Y-%m-%dT%H:%MZ)
+in5=$(date -u -d '+5 minutes' +%Y-%m-%dT%H:%M:%SZ); in60s=$(date -u -d '+60 seconds' +%Y-%m-%dT%H:%M:%SZ)
 SAS_URL=$(azq storage blob generate-sas --auth-mode login --as-user --account-name "$STORAGE" -c "$CONTAINER" -n "$KEY" \
   --permissions r --expiry "$in5" --https-only --full-uri -o tsv)
-OLD_URL=$(azq storage blob generate-sas --auth-mode login --as-user --account-name "$STORAGE" -c "$CONTAINER" -n "$KEY" \
-  --permissions r --start "$ago10" --expiry "$ago5" --https-only --full-uri -o tsv)
+SHORT_URL=$(azq storage blob generate-sas --auth-mode login --as-user --account-name "$STORAGE" -c "$CONTAINER" -n "$KEY" \
+  --permissions r --expiry "$in60s" --https-only --full-uri -o tsv)   # valid for 60 s
 PLAIN="${SAS_URL%%\?*}"
 S_OK=$(code "$SAS_URL"); S_BODY=$(curl -s --max-time 10 "$SAS_URL")
-S_PLAIN=$(code "$PLAIN"); S_OLD=$(code "$OLD_URL"); S_TAMPER=$(code "${SAS_URL/sp=r/sp=rw}")
-ok "SAS -> $S_OK | no SAS -> $S_PLAIN | expired SAS -> $S_OLD | SAS with edited permissions -> $S_TAMPER"
+S_PLAIN=$(code "$PLAIN"); S_TAMPER=$(code "${SAS_URL/sp=r/sp=rw}"); S_SHORT1=$(code "$SHORT_URL")
+while [[ $(date -u +%s) -le $(( $(date -u -d "$in60s" +%s) + 20 )) ]]; do sleep 5; done   # past expiry (+20 s clock margin)
+S_OLD=$(code "$SHORT_URL")
+ok "SAS -> $S_OK | no SAS -> $S_PLAIN | 60-s SAS before expiry -> $S_SHORT1, after -> $S_OLD | SAS with edited permissions -> $S_TAMPER"
 rm -rf "$TMP"
 
 # ---- report ----------------------------------------------------------------------------
@@ -116,7 +119,7 @@ rm -rf "$TMP"
   md "$NSG_RULES"
   echo "Subnets:"
   md "$SUBNETS"
-  echo "Listening sockets on the VM (only Caddy listens on all interfaces):"
+  echo "Listening sockets on the VM: only SSH (22, NSG: admin IP only) and Caddy (80, 443) listen on all interfaces; the app and MCP server listen on 127.0.0.1 only, PostgreSQL on no host port at all:"
   md "$LISTEN"
   echo
   echo "## RBAC: least privilege for the VM's managed identity"
@@ -128,13 +131,14 @@ rm -rf "$TMP"
   echo
   echo "## Storage: versioning and SAS"
   echo
-  echo "Two uploads of the same blob name kept two versions (blob versioning):"
+  echo "Every upload to the same blob name keeps the previous content as a version (blob versioning; this run uploaded twice):"
   md "$VERSIONS"
   echo "| Request | HTTP status |"
   echo "|---|---|"
   echo "| user-delegation SAS (read, 5 min, HTTPS only) | **$S_OK** — body: \`$S_BODY\` |"
   echo "| same URL without the SAS | **$S_PLAIN** (no anonymous access) |"
-  echo "| SAS that expired 5 minutes ago | **$S_OLD** |"
+  echo "| SAS valid for 60 s, used straight away | **$S_SHORT1** |"
+  echo "| the same 60-s SAS, used again after it expired | **$S_OLD** |"
   echo "| SAS with \`sp=r\` edited to \`sp=rw\` (signature no longer matches) | **$S_TAMPER** |"
   echo
   echo "SAS URL used (signature redacted): \`$(echo "$SAS_URL" | redact)\`"
