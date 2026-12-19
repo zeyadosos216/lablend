@@ -4,7 +4,7 @@
 
 The same test as on AWS (`docs/evidence/smoke-test.md`), unchanged: both workflows, the security rules and every page.
 
-**Re-run** on 2026-12-19 20:34 after redeploying commit `07b1a49` (Caddy health check fix): **31/31 checks passed**.
+**Re-run** on 2026-12-19 20:34 after redeploying commit `2b1a82d` (Caddy health check fix): **31/31 checks passed**.
 
 Two earlier runs that day stopped at the first photo upload and exposed two portability bugs in the new Azure backend: Azure rejects metadata names with hyphens (`booking-id`, accepted by S3), and `ContainerClient.upload_blob` returns a client instead of the version id. Both were fixed in `app/lablend/storage.py` before this run (commits on 2026-12-19).
 
