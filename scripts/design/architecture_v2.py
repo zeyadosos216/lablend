@@ -148,7 +148,7 @@ card(960, 96, 280, 150, "Amazon S3 bucket", ["lablend-photos-<account-id>", "Blo
      "#F2F8E6", "#7AA116", "#4D6B0E")
 auth(976, 106, "A3")
 card(960, 284, 280, 80, "IAM · LabInstanceProfile (LabRole)", ["temporary credentials via IMDSv2", "no access keys in code, image or Git",
-     "least privilege: iam:CreateUser denied"], "#FDECEF", "#DD344C", "#B91C35")
+     "iam:CreateUser denied (LabRole is broad)"], "#FDECEF", "#DD344C", "#B91C35")
 card(960, 400, 280, 62, "EBS snapshots", ["incremental · restored to a new volume", "and checked (data identical)"], "#FFF5EB", "#ED7100", "#B45309")
 card(960, 498, 280, 80, "Monitoring & logs", ["EC2 status checks · CloudWatch metrics", "container health checks + restart policy",
      "Caddy JSON access logs · docker logs"], "#FCE7F3", "#BE185D", "#9D174D")

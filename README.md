@@ -20,7 +20,8 @@ LabLend lets university students find and book lab equipment (oscilloscopes, Ard
 | 7 | HTTPS: Elastic IP, DuckDNS, Caddy + Let's Encrypt | ✅ Done |
 | 8 | Operations: backups, failure recovery, cost, cleanup | ✅ Done |
 | 9 | Bonus: MCP server (Streamable HTTP, bearer auth, 9 tools) | ✅ Done |
-| 10 | Bonus: in-app AI assistant (Claude tool loop over MCP) | ✅ Done (needs an API key to run live) |
+| 10 | Bonus: in-app AI assistant (Claude tool loop over MCP) | ✅ Built, loop tested; live run needs an API key |
+| 10b | Bonus: Claude / Codex runs and demo video | ⬜ To record, see [`docs/bonus.md`](docs/bonus.md) |
 | 11 | Testing, report, diagrams, demo plan | ✅ Done (team placeholders to fill) |
 
 ## Architecture
@@ -222,19 +223,31 @@ One token therefore only ever reaches its own user's data.
 
 ### Tools
 
-| Tool | Access | Purpose |
-|---|---|---|
-| `whoami` | read | which user, role and scope this connection acts for |
-| `search_equipment` | read | search by text and/or category |
-| `check_availability` | read | is one item free for a slot; conflicting windows if not |
-| `find_free_equipment` | read | everything free for a slot |
-| `list_my_bookings` | read | the caller's own bookings and waitlist entries |
-| `get_equipment_history` | read | condition-photo history of an item |
-| `create_booking` | write | book (high-value items wait for technician approval) |
-| `cancel_booking` | write | cancel one of the caller's own bookings |
-| `join_waitlist` | write | queue for a taken slot |
+| Tool | Access | Inputs (`?` = optional) | Purpose |
+|---|---|---|---|
+| `whoami` | read | none | which user, role and scope this connection acts for |
+| `search_equipment` | read | `query?` string ≤100, `category?` string ≤50 | search by text and/or category |
+| `check_availability` | read | `equipment_id` int >0, `start`, `end` (ISO 8601, e.g. `2026-12-07T10:00`) | is one item free for a slot; conflicting windows if not |
+| `find_free_equipment` | read | `start`, `end`, `query?` string ≤100 | everything free for a slot |
+| `list_my_bookings` | read | none | the caller's own bookings and waitlist entries |
+| `get_equipment_history` | read | `equipment_id` int >0 | condition-photo history of an item |
+| `create_booking` | **write** | `equipment_id` int >0, `start`, `end`, `purpose?` string ≤200 | book (max 8 h; high-value items wait for technician approval) |
+| `cancel_booking` | **write** | `booking_id` int >0 | cancel one of the caller's own bookings |
+| `join_waitlist` | **write** | `equipment_id` int >0, `start`, `end` | queue for a taken slot |
 
-Each tool has a description and a typed input schema with limits; the full generated table is in [`docs/evidence/mcp-server.md`](docs/evidence/mcp-server.md). Inputs are validated again on the server: date format, end after start, positive ids, lengths, ownership. Each call is logged with the tool name, a token fingerprint, the status and the duration. Tokens themselves are never logged.
+Each tool has a description and a typed input schema with limits; the full generated table (descriptions as the server sends them) is in [`docs/evidence/mcp-server.md`](docs/evidence/mcp-server.md). Inputs are validated again on the server: date format, end after start, positive ids, lengths, ownership. Each call is logged with the tool name, a token fingerprint, the status and the duration. Tokens themselves are never logged.
+
+### Bonus configuration
+
+| Variable | Where | Default | Meaning |
+|---|---|---|---|
+| `DOMAIN` | `.env` (EC2) | empty | public host name; the MCP server only accepts requests for this host (DNS-rebinding protection) |
+| `MCP_PORT` | `.env` | `8001` | MCP container port, published on `127.0.0.1` only; the internet reaches `/mcp` through Caddy on 443 |
+| `LABLEND_API_URL` | compose (`mcp` service) | `http://app:8000` | the app API the MCP server calls; it never connects to the database |
+| `MCP_URL` | compose (`app` service) | `http://mcp:8001/mcp` | where the in-app agent discovers and calls tools (inside the Compose network) |
+| `ANTHROPIC_API_KEY`, `AGENT_MODEL`, `AGENT_EFFORT` | `.env` | see "In-app assistant" | the model behind the in-app agent |
+
+Bonus-only architecture diagram (clients, agent, MCP server, EC2 / security group / proxy, where authentication happens): [`docs/diagrams/bonus-architecture.png`](docs/diagrams/bonus-architecture.png). Rubric self-check and live-run log: [`docs/bonus.md`](docs/bonus.md).
 
 ### Create a token
 

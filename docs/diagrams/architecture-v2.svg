@@ -133,7 +133,7 @@
   <text x="1100.0" y="308.5" font-size="13" font-weight="700" fill="#B91C35" text-anchor="middle">IAM · LabInstanceProfile (LabRole)</text>
   <text x="1100.0" y="326.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">temporary credentials via IMDSv2</text>
   <text x="1100.0" y="341.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">no access keys in code, image or Git</text>
-  <text x="1100.0" y="356.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">least privilege: iam:CreateUser denied</text>
+  <text x="1100.0" y="356.5" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">iam:CreateUser denied (LabRole is broad)</text>
   <rect x="960" y="400" width="280" height="62" rx="8" fill="#FFF5EB" stroke="#ED7100" stroke-width="1.5"/>
   <text x="1100.0" y="423.0" font-size="13" font-weight="700" fill="#B45309" text-anchor="middle">EBS snapshots</text>
   <text x="1100.0" y="441.0" font-size="10.5" font-weight="400" fill="#374151" text-anchor="middle">incremental · restored to a new volume</text>
