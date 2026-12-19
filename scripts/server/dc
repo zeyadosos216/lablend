@@ -1,9 +1,12 @@
 #!/bin/sh
 # docker compose with the right files for this server:
-#   always compose.yaml + compose.ec2.yaml (data on EBS),
+#   compose.yaml + compose.ec2.yaml (data on EBS)               on the AWS EC2 host,
+#   compose.yaml + compose.azure.yaml (data on the managed disk) on the Azure VM
+#                                                                (STORAGE_BACKEND=azure in .env),
 #   plus compose.https.yaml once DOMAIN is set in .env (Caddy + HTTPS).
 # Usage on the server: ~/lablend/scripts/server/dc up -d   |   dc ps   |   dc logs caddy
 cd "$HOME/lablend" || exit 1
 FILES="-f compose.yaml -f compose.ec2.yaml"
+grep -q '^STORAGE_BACKEND=azure' .env 2>/dev/null && FILES="-f compose.yaml -f compose.azure.yaml"
 grep -q '^DOMAIN=.' .env 2>/dev/null && FILES="$FILES -f compose.https.yaml"
 exec docker compose $FILES "$@"

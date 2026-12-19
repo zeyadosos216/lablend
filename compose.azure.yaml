@@ -1,0 +1,20 @@
+# Azure VM overrides (Azure bonus): the same images and services as on EC2, with all
+# persistent data on the separate managed data disk mounted at /data.
+#
+#   docker compose -f compose.yaml -f compose.azure.yaml [-f compose.https.yaml] up -d --build
+#   (scripts/server/dc picks these files when STORAGE_BACKEND=azure)
+#
+# /data/postgres  -> PostgreSQL data files
+# /data/uploads   -> only used if STORAGE_BACKEND=local
+# Photos go to Azure Blob Storage through the VM's managed identity (no keys).
+# Recovery on Azure is the managed-disk snapshot (scripts/azure/06-snapshot-restore.sh),
+# so the S3 backup sidecar from compose.ec2.yaml is not used here.
+
+services:
+  db:
+    volumes:
+      - /data/postgres:/var/lib/postgresql/data
+
+  app:
+    volumes:
+      - /data/uploads:/data/uploads

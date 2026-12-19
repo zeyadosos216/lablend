@@ -1,11 +1,13 @@
 """Object storage for photos and reports.
 
-Two interchangeable backends with the same interface:
+Three interchangeable backends with the same interface:
 
 * S3Storage    — used on AWS. Objects go to a private S3 bucket with
                  versioning enabled; credentials come from the EC2 instance
                  role (no access keys in code or config). Users get access
                  through short-lived presigned URLs.
+* AzureBlobStorage — used on the Azure VM (bonus). Same behaviour on Blob
+                 Storage: blob versioning, managed identity, user-delegation SAS.
 * LocalStorage — used on a laptop without AWS. Mimics the same behaviour
                  (versions + expiring links) using a folder on disk.
 """
@@ -81,6 +83,76 @@ class S3Storage(Storage):
         return self.client.generate_presigned_url("get_object", Params=params, ExpiresIn=settings.presign_seconds)
 
 
+class AzureBlobStorage(Storage):
+    """Azure bonus: the same contract as S3Storage, on Azure Blob Storage.
+
+    S3 -> Azure mapping: bucket -> container, object versions -> blob versioning,
+    instance role (LabRole) -> the VM's system-assigned managed identity,
+    presigned URL -> user-delegation SAS (signed with a key obtained by the identity,
+    so no storage account key exists anywhere in the app or its config).
+    """
+
+    def __init__(self, account_url: str, container: str):
+        # Imported here so the other backends do not need the Azure SDK at all.
+        from azure.identity import ManagedIdentityCredential
+        from azure.storage.blob import BlobServiceClient
+
+        self.container = container
+        # Credentials come only from the VM's managed identity (IMDS) - never from keys or connection strings.
+        self.service = BlobServiceClient(account_url, credential=ManagedIdentityCredential())
+        self.client = self.service.get_container_client(container)
+        self._delegation_key = None
+        self._delegation_key_expiry = datetime.min.replace(tzinfo=timezone.utc)
+
+    def put(self, key, data, content_type, metadata=None):
+        from azure.storage.blob import ContentSettings
+
+        result = self.client.upload_blob(
+            key, data, overwrite=True, metadata=metadata or {}, content_settings=ContentSettings(content_type=content_type)
+        )
+        return result.get("version_id") or "null"
+
+    def list_versions(self, key):
+        versions = [
+            ObjectVersion(b.version_id, b.last_modified, b.size)
+            for b in self.client.list_blobs(name_starts_with=key, include=["versions"])
+            if b.name == key and b.version_id
+        ]
+        return sorted(versions, key=lambda v: v.last_modified, reverse=True)
+
+    def _user_delegation_key(self):
+        """One delegation key per hour, reused for every SAS signed in that hour."""
+        from datetime import timedelta
+
+        now = datetime.now(timezone.utc)
+        if self._delegation_key is None or now > self._delegation_key_expiry - timedelta(minutes=10):
+            self._delegation_key = self.service.get_user_delegation_key(now - timedelta(minutes=5), now + timedelta(hours=1))
+            self._delegation_key_expiry = now + timedelta(hours=1)
+        return self._delegation_key
+
+    def presign(self, key, version_id=None, filename=None):
+        from datetime import timedelta
+        from urllib.parse import quote
+
+        from azure.storage.blob import BlobSasPermissions, generate_blob_sas
+
+        now = datetime.now(timezone.utc)
+        version = version_id if version_id and version_id != "null" else None
+        sas = generate_blob_sas(
+            account_name=self.service.account_name,
+            container_name=self.container,
+            blob_name=key,
+            user_delegation_key=self._user_delegation_key(),
+            permission=BlobSasPermissions(read=True),       # read only, this one blob (or version)
+            start=now - timedelta(minutes=5),                # tolerate small clock differences
+            expiry=now + timedelta(seconds=settings.presign_seconds),
+            version_id=version,
+            content_disposition=f'attachment; filename="{filename}"' if filename else None,
+        )
+        url = f"{self.client.url}/{quote(key)}?{sas}"
+        return url + (f"&versionid={quote(version)}" if version else "")
+
+
 class LocalStorage(Storage):
     def __init__(self, base_dir: str, secret_key: str):
         self.base = Path(base_dir).resolve()
@@ -143,4 +215,6 @@ class LocalStorage(Storage):
 def get_storage() -> Storage:
     if settings.storage_backend == "s3":
         return S3Storage(settings.s3_bucket, settings.aws_region)
+    if settings.storage_backend == "azure":
+        return AzureBlobStorage(settings.azure_account_url, settings.azure_container)
     return LocalStorage(settings.local_storage_dir, settings.secret_key)
