@@ -20,8 +20,9 @@ LabLend lets university students find and book lab equipment (oscilloscopes, Ard
 | 7 | HTTPS: Elastic IP, DuckDNS, Caddy + Let's Encrypt | ✅ Done |
 | 8 | Operations: backups, failure recovery, cost, cleanup | ✅ Done |
 | 9 | Bonus: MCP server (Streamable HTTP, bearer auth, 9 tools) | ✅ Done |
-| 10 | Bonus: in-app AI assistant (Claude tool loop over MCP) | ✅ Built, loop tested; live run needs an API key |
-| 10b | Bonus: Claude / Codex runs and demo video | ⬜ To record, see [`docs/bonus.md`](docs/bonus.md) |
+| 10 | Bonus: in-app AI assistant (tool loop over MCP) | ✅ Live on the Gemini API free tier ([run](docs/evidence/agent-live-run.md)) |
+| 10b | Bonus: Claude / Codex runs and demo video | 🟡 Claude + Codex runs done ([Claude](docs/evidence/claude-connector-run.md), [Codex](docs/evidence/codex-run.md)); video to record |
+| 12 | Bonus: the same stack on Azure (VNet, NSG, VM, managed disk, Blob, RBAC) | ✅ Done ([report](docs/LabLend_Azure_Bonus_Report.pdf)); video to record |
 | 11 | Testing, report, diagrams, demo plan | ✅ Done (team placeholders to fill) |
 
 ## Architecture
@@ -56,7 +57,9 @@ caddy/Caddyfile      reverse proxy: TLS, redirect, security headers
 compose.yaml         base stack (app + db), used locally and on EC2
 compose.ec2.yaml     EC2 overrides: data on EBS (/data), backup sidecar
 compose.https.yaml   EC2 overrides: Caddy in front, app on loopback only
+compose.azure.yaml   Azure VM overrides: data on the managed data disk (/data), photos in Blob Storage
 scripts/aws/         numbered AWS CLI scripts (see below)
+scripts/azure/       numbered Azure CLI scripts for the Azure bonus (see below)
 scripts/server/dc    on the server: docker compose with the right files
 tests/smoke_test.py  31 end-to-end checks against any base URL
 tests/mcp_test.py    22 MCP checks: auth, discovery, read/write tools, isolation, validation
@@ -185,6 +188,33 @@ docker compose restart app          # restart one service
 docker compose down                 # stop (data is kept)
 docker compose down -v              # stop AND delete local data (local only)
 ```
+
+## Azure deployment (bonus)
+
+The same Compose stack runs on an Azure VM, with Azure equivalents for each AWS service. The full write-up is in [`docs/LabLend_Azure_Bonus_Report.pdf`](docs/LabLend_Azure_Bonus_Report.pdf), and the diagram is [`docs/diagrams/azure-architecture.png`](docs/diagrams/azure-architecture.png).
+
+| AWS | Azure |
+|---|---|
+| VPC, subnets, security group | VNet `lablend-vnet` with a public and a private subnet, each with its own NSG |
+| EC2 t3.small + EBS data volume | VM `lablend-vm` (Ubuntu 24.04, Standard_B2s) + managed data disk `lablend-data` at `/data` |
+| LabRole instance profile | system-assigned managed identity with least-privilege RBAC roles |
+| S3 bucket, versioning, presigned URLs | storage account with blob versioning and soft delete, user-delegation SAS links; shared keys disabled |
+| EBS snapshot | incremental managed-disk snapshot, restored to a new disk |
+
+Run the scripts in Git Bash with the Azure CLI after `az login`. Shared settings (region, names) are in `scripts/azure/config.sh`. The Azure for Students policy only allows a few EU regions, so the default region is `denmarkeast`.
+
+| Step | Script | What it does |
+|---|---|---|
+| 1 | `01-network.sh` | resource group, VNet, public/private subnets, NSGs (443/80 from the internet, 22 from your IP only) |
+| 2 | `02-storage.sh` | storage account (HTTPS only, TLS 1.2+, no public or shared-key access), containers `photos` and `admin-only`, versioning + soft delete |
+| 3 | `03-vm.sh` | the VM with a static public IP and DNS name, managed identity, separate data disk; cloud-init installs Docker |
+| 4 | `04-rbac.sh` | role assignments: Blob Data Contributor on the `photos` container only, Blob Delegator for SAS signing |
+| 5 | `05-deploy.sh` | copies the committed code, creates the VM `.env` (`STORAGE_BACKEND=azure`), starts the stack with Caddy HTTPS |
+| 6 | `06-snapshot-restore.sh` | persistence and recovery tests → `docs/azure/evidence/disk-snapshot-restore.md` |
+| 7 | `07-inspect.sh` | network, RBAC allowed/denied and storage checks → `docs/azure/evidence/azure-checks.md` |
+| — | `99-teardown.sh` | deletes the whole resource group `lablend-rg` (cannot be undone) |
+
+On the VM, `scripts/server/dc` picks `compose.azure.yaml` because `STORAGE_BACKEND=azure`. Azure portal screenshots are in [`docs/azure/screenshots/`](docs/azure/screenshots/), and the smoke test against the Azure deployment is in [`docs/azure/evidence/smoke-test.md`](docs/azure/evidence/smoke-test.md).
 
 ## MCP server and AI assistant (bonus)
 
@@ -327,6 +357,7 @@ docker compose exec -T app python - < tests/agent_offline_test.py   # agent loop
 |---|---|
 | [`docs/LabLend_Final_Report.pdf`](docs/LabLend_Final_Report.pdf) (`.docx` next to it) | final technical report (Milestone C) |
 | [`docs/diagrams/architecture-v2.png`](docs/diagrams/architecture-v2.png) | architecture as deployed, with data flows and authentication points |
+| [`docs/LabLend_Azure_Bonus_Report.pdf`](docs/LabLend_Azure_Bonus_Report.pdf) (`.docx` next to it) | Azure bonus report: architecture, service mapping, security, persistence and recovery tests, AWS comparison |
 | [`docs/test-cases.md`](docs/test-cases.md) | T1–T8 and E1–E12: goal, steps, expected, actual, result, evidence |
 | [`docs/research.md`](docs/research.md) | engineering decisions, alternatives, measurements and sources |
 | [`docs/cost-estimate.md`](docs/cost-estimate.md) | monthly cost, assumptions, hidden charges, cleanup |

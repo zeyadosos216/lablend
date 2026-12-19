@@ -1,6 +1,6 @@
 # LabLend: demonstration scripts
 
-Two scripts: the **live team demonstration** (12–15 min, brief §9) and the **bonus demo video** (bonus guide §6). Presenters follow the lead areas in the proposal (7 members); every member must present a part and be ready for questions on any part.
+Three scripts: the **live team demonstration** (12–15 min, brief §9), the **bonus demo video** (bonus guide §6) and the **Azure bonus video** (5–8 min). Presenters follow the lead areas in the proposal (7 members); every member must present a part and be ready for questions on any part.
 
 ## 0. Before the demonstration (about 20 minutes ahead)
 
@@ -34,17 +34,36 @@ Presigned URLs signed with lab credentials stop working when the session ends, s
 
 Record the screen at 1080p. Tokens must never be visible. Paste them from a password manager into fields that mask them, or blur them in editing.
 
-| # | Segment (bonus guide §6) | Steps | Must be visible |
-|---|---|---|---|
-| 1 | **App's agent, multi-step task** (≈ 2 min) | Sign in as a student → **Assistant** → *"Is an Arduino kit free tomorrow 14:00–16:00? If so, book it for my embedded systems lab."* → open each tool chip | chips `search_equipment` → `check_availability` → `create_booking` with arguments and status; then *My bookings* shows the booking |
-| 2 | **Claude with the custom connector** (≈ 1.5 min) | Claude settings → connectors → the *LabLend* custom connector (URL `https://lablend.duckdns.org/mcp`, header `Authorization: Bearer …` already set off-camera) → new chat → *"What are my upcoming LabLend bookings?"* then *"Which oscilloscopes are free Thursday 9–11?"* | Claude's tool-call blocks (`list_my_bookings`, `find_free_equipment`) and the answer |
-| 3 | **Codex with the MCP server** (≈ 1.5 min) | Terminal with `LABLEND_MCP_TOKEN` already exported (off-camera) → show `~/.codex/config.toml` (contains no token) → `codex` → `/mcp` → *"Use the lablend tools to search for multimeters"* | `/mcp` lists *lablend* with 9 tools; the tool call and result |
-| 4 | **Rejected request** (≈ 30 s) | Terminal: `curl -i -X POST https://lablend.duckdns.org/mcp -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`, then again with `-H 'Authorization: Bearer wrong'` | `HTTP/1.1 401 Unauthorized` both times |
-| 5 | Wrap-up (≈ 30 s) | Show `docker logs lablend-mcp-1 --tail 10` on the server | one log line per tool call, no tokens |
+The presenter split is a proposal; change it if the team prefers another one.
+
+| # | Segment (bonus guide §6) | Proposed presenter | Steps | Must be visible |
+|---|---|---|---|---|
+| 0 | **Intro** (≈ 20 s) | Rahma Hamdy | Show `docs/diagrams/bonus-architecture.png` | clients → MCP server → app API; where the token is checked |
+| 1 | **App's agent, multi-step task** (≈ 2 min) | Ahmed Sherif | Sign in as a student → **Assistant** → *"Is an Arduino kit free tomorrow 14:00–16:00? If so, book it for my embedded systems lab."* → open each tool chip | chips `search_equipment` → `check_availability` → `create_booking` with arguments and status; then *My bookings* shows the booking |
+| 2 | **Claude with the custom connector** (≈ 1.5 min) | Zeyad Osama | Claude settings → connectors → the *LabLend* custom connector (URL `https://lablend.duckdns.org/mcp`, header `Authorization: Bearer …` already set off-camera) → new chat → *"What are my upcoming LabLend bookings?"* then *"Which oscilloscopes are free Thursday 9–11?"* | Claude's tool-call blocks (`list_my_bookings`, `find_free_equipment`) and the answer |
+| 3 | **Codex with the MCP server** (≈ 1.5 min) | Ahmed Wael | Terminal with `LABLEND_MCP_TOKEN` already exported (off-camera) → show `~/.codex/config.toml` (contains no token) → `codex` → `/mcp` → *"Use the lablend tools to search for multimeters"* | `/mcp` lists *lablend* with 9 tools; the tool call and result |
+| 4 | **Rejected request** (≈ 30 s) | Haneen Ehab | Terminal: `curl -i -X POST https://lablend.duckdns.org/mcp -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`, then again with `-H 'Authorization: Bearer wrong'` | `HTTP/1.1 401 Unauthorized` both times |
+| 5 | Wrap-up (≈ 30 s) | Haneen Ehab | Show `docker logs lablend-mcp-1 --tail 10` on the server | one log line per tool call, no tokens |
 
 After recording: revoke the tokens used in the video (API tokens page), then create new ones for any later use.
 
-## 3. Likely oral questions: short answers
+## 3. Azure bonus video: 5–8 minutes
+
+The same stack on Azure (`docs/LabLend_Azure_Bonus_Report.pdf`). Before recording: `az login`, the VM running (`bash scripts/azure/03-vm.sh` starts it if it was deallocated), `bash scripts/azure/01-network.sh` if your IP changed, and the portal open on resource group `lablend-rg`. Hide the subscription ID and your e-mail address (blur in editing). The presenter split is a proposal.
+
+| # | Segment | Proposed presenter | Show | Say (key points) |
+|---|---|---|---|---|
+| 1 | **Network** (≈ 1 min) | Zeyad Osama | Portal: VNet `lablend-vnet`, two subnets, NSG `lablend-web-nsg` rules. Terminal: `curl -I https://lablend-a360154e.denmarkeast.cloudapp.azure.com/health`, then `bash -c 'echo > /dev/tcp/9.205.24.93/5432'` (fails) | VNet = VPC, NSG = security group. 443/80 from the internet, 22 from the admin /32 only. The private subnet has no internet path. 5432, 8000 and 8001 are blocked (`azure-checks.md`). |
+| 2 | **VM and Docker** (≈ 1 min) | Ahmed Wael | Portal: VM overview (B2s, static IP, DNS name). SSH: `~/lablend/scripts/server/dc ps`; the site in the browser | Same Compose images as on EC2; `dc` adds `compose.azure.yaml` because `STORAGE_BACKEND=azure`. Caddy gets a Let's Encrypt certificate for the Azure DNS name. |
+| 3 | **Managed disk and snapshot** (≈ 1.5 min) | Ahmed Mohamed | Portal: data disk `lablend-data`, the snapshot. `docs/azure/evidence/disk-snapshot-restore.md` | PostgreSQL lives on a separate managed disk at `/data` = EBS. Incremental snapshot → new disk → attached at LUN 1 → throw-away PostgreSQL reads the same data. |
+| 4 | **Blob Storage and SAS** (≈ 1 min) | Ahmed Sherif | Return equipment with a photo on the site; portal: container `photos`, blob versions; open the photo link, then show it expire or change one character → 403 | Blob = S3 object; versioning keeps the condition history. Shared keys are disabled, so links are user-delegation SAS signed through the managed identity. |
+| 5 | **RBAC and managed identity** (≈ 1 min) | Haneen Ehab | Portal: VM → Identity → Azure role assignments. `azure-checks.md` RBAC section | Managed identity = LabRole, no keys on the VM. Blob Data Contributor only on `photos`; listing `admin-only` → 403; reading its own VM → 403. |
+| 6 | **Automation (CLI)** (≈ 1 min) | Fatema Fathy | `scripts/azure/` in the editor; run `bash scripts/azure/07-inspect.sh` | Every resource is created by numbered, re-runnable Azure CLI scripts; evidence is generated by script. `99-teardown.sh` deletes the resource group. |
+| 7 | **AWS vs Azure** (≈ 1 min) | Rahma Hamdy | Section 8 of the Azure report ("AWS vs Azure") | Service mapping, what was easier or harder (EU-only region policy, no shared keys, RBAC delay), cost of the VM vs EC2. |
+
+After recording: `bash scripts/azure/99-teardown.sh` (deletes everything; the VM costs about $1.3/day).
+
+## 4. Likely oral questions: short answers
 
 | Question | Answer (and where to point) |
 |---|---|

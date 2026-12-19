@@ -68,7 +68,7 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 
 <h3 style="margin-top:12pt">Contents</h3>
 <table class="plain">
-<tr><td style="width:50%">1. Introduction<br>2. Architecture<br>3. Implementation<br>4. Research and trade-offs</td><td>5. Verification and recovery<br>6. Cost, reflection and conclusion<br>References<br>Appendices A–E: contributions, commands, AI declaration, evidence index, MCP tools</td></tr>
+<tr><td style="width:50%">1. Introduction<br>2. Architecture<br>3. Implementation<br>4. Research and trade-offs</td><td>5. Verification and recovery<br>6. Cost, reflection and conclusion<br>References<br>Appendices A–F: contributions, commands, AI declaration, evidence index, MCP bonus, Azure bonus</td></tr>
 </table>
 
 <br clear="all" style="page-break-before:always">
@@ -110,7 +110,7 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 <li><b>Backups:</b> a backup container runs <code>pg_dump</code> after each start and every 24 h, verifies the archive, and uploads it to <code>backups/</code>.</li>
 <li><b>AI clients:</b> Claude and Codex call <code>/mcp</code>; Caddy routes it to the MCP container, which calls the app's REST API with the caller's own token.</li>
 <li><b>Downloads:</b> users download photos and reports directly from S3 through presigned URLs valid for 5 minutes; the bucket itself stays private.</li>
-<li><b>In-app agent:</b> the app sends the conversation and the tools discovered from MCP to the Claude API and executes the tool calls it returns.</li>
+<li><b>In-app agent:</b> the app sends the conversation and the tools discovered from MCP to the language model (deployed: Gemini API free tier through its OpenAI-compatible endpoint; the Claude API is also supported) and executes the tool calls it returns.</li>
 </ol>
 
 <h3>2.2 AWS services</h3>
@@ -179,7 +179,7 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 <h3>3.4 Docker</h3>
 <p>The stack has five services: <code>caddy</code>, <code>app</code>, <code>db</code>, <code>backup</code> and <code>mcp</code>. The base <code>compose.yaml</code> runs unchanged on a laptop; <code>compose.ec2.yaml</code> adds the EBS bind mounts and the backup service, and <code>compose.https.yaml</code> adds Caddy. Two image improvements were implemented and measured (section 4, D2): a <b>multi-stage build on a slim base</b> with dependency-layer caching, and <b>non-root execution</b> (uid 10001). Every service has a health check; the app starts only after the database is healthy.</p>
 <h3>3.5 HTTPS, backups and the bonus extension</h3>
-<p>Caddy obtains and renews a Let's Encrypt certificate for the DuckDNS name, redirects HTTP with 308, accepts only TLS 1.2 and 1.3 and adds security headers. The backup container is the logical-backup half of the recovery design (section 5.3). The Elastic IP, HTTPS and automated backups are optional extensions, approved by the instructor. For the bonus, an MCP server (FastMCP, Streamable HTTP at <code>/mcp</code>) exposes nine tools (six read, three write) that call the app's API with the caller's token, and the app's Assistant page runs a Claude tool-calling loop that discovers these tools at runtime (Appendix E).</p>
+<p>Caddy obtains and renews a Let's Encrypt certificate for the DuckDNS name, redirects HTTP with 308, accepts only TLS 1.2 and 1.3 and adds security headers. The backup container is the logical-backup half of the recovery design (section 5.3). The Elastic IP, HTTPS and automated backups are optional extensions, approved by the instructor. For the bonus, an MCP server (FastMCP, Streamable HTTP at <code>/mcp</code>) exposes nine tools (six read, three write) that call the app's API with the caller's token, and the app's Assistant page runs a tool-calling loop that discovers these tools at runtime (Appendix E). As a second bonus, the same stack was deployed on Microsoft Azure (Appendix F).</p>
 
 <!-- ============================== 4. RESEARCH ============================== -->
 <h2>4. Research and trade-offs</h2>
@@ -228,7 +228,7 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 <h3>5.4 Limitations</h3>
 <ul>
 <li>Single instance in one Availability Zone: an AZ or instance failure means minutes of downtime while restoring.</li>
-<li>The in-app agent was verified with a scripted model; a live run needs a paid Claude API key.</li>
+<li>The live in-app agent runs on a free Gemini model: answers depend on the model's choices, and the free tier has per-minute limits and occasional overload. The agent loop itself is also tested with a scripted model (9/9).</li>
 <li>No load testing; capacity is judged from resource use (CPU under 15% in normal use).</li>
 <li>Learner Lab limits: no custom IAM roles, no Pricing or Cost Explorer access, sessions end after about 4 h.</li>
 </ul>
@@ -333,9 +333,13 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 <tr><td>aws-cleanup-test.md</td><td>real teardown of a throw-away stack</td><td>R6, R8</td></tr>
 <tr class="alt"><td>docker-checks.md · docker-measurements.md</td><td>health, networking, non-root, crash recovery; image experiment</td><td>R5</td></tr>
 <tr><td>smoke-test.md · mcp-server.md</td><td>end-to-end workflow; MCP and agent tests (bonus)</td><td>T1, bonus</td></tr>
+<tr class="alt"><td>agent-live-run.md · claude-connector-run.md · codex-run.md</td><td>live runs of the in-app agent, the Claude connector and Codex (bonus)</td><td>bonus</td></tr>
+<tr><td><code>docs/azure/evidence/</code></td><td>Azure smoke test, managed-disk snapshot restore, network/RBAC/storage checks</td><td>Azure bonus</td></tr>
 </table>
 
-<h2>Appendix E — MCP tools (bonus)</h2>
+<h2>Appendix E — AI agent and MCP server (bonus)</h2>
+<p style="text-align:center; margin:4pt 0 0 0"><img src="../diagrams/bonus-architecture.png" width="620" height="366"></p>
+<p class="cap">Figure 3. Bonus architecture: the three clients (in-app agent, Claude, Codex), the MCP server behind Caddy on the EC2 host, and where authentication happens.</p>
 <p>Endpoint <code>https://lablend.duckdns.org/mcp</code> (Streamable HTTP, port 443, <code>Authorization: Bearer &lt;LabLend API token&gt;</code>). Each tool has a description and a typed input schema; inputs are validated again on the server.</p>
 <table>
 <tr><th style="width:24%">Tool</th><th style="width:10%">Access</th><th style="width:66%">Purpose</th></tr>
@@ -350,7 +354,29 @@ code { font-family: Consolas, monospace; font-size: 8pt; color: #1D2C41; }
 <tr><td><code>join_waitlist</code></td><td>write</td><td>queue for a taken slot</td></tr>
 </table>
 <p style="text-align:center; margin:4pt 0 0 0"><img src="../report-figures/fig-assistant.png" width="520" height="259"></p>
-<p class="cap">Figure 3. The in-app Assistant page. The agent lists the MCP server's tools at every message and shows each tool call it makes.</p>
+<p class="cap">Figure 4. The in-app Assistant page. The agent lists the MCP server's tools at every message and shows each tool call it makes.</p>
+<p>Live runs on 2026-12-19 against the deployed server (full logs in <code>docs/evidence/</code>):</p>
+<table>
+<tr><th style="width:22%">Client</th><th style="width:58%">What happened</th><th style="width:20%">Evidence</th></tr>
+<tr><td>In-app agent</td><td>model <code>gemini-3.5-flash-lite</code> (Gemini API free tier) answered <i>"Is an Arduino kit free tomorrow 14:00–16:00? If it is, book it"</i> by chaining <code>search_equipment</code> → <code>check_availability</code> → <code>create_booking</code> in 2.9 s, with the student's own token</td><td>agent-live-run.md</td></tr>
+<tr class="alt"><td>Claude (custom connector)</td><td>unauthenticated probe rejected (401); with the read-only token in the <code>Authorization</code> header Claude listed the nine tools and called <code>whoami</code> and <code>search_equipment</code></td><td>claude-connector-run.md</td></tr>
+<tr><td>Codex CLI</td><td>configured with <code>bearer_token_env_var</code> (no token in the config); called <code>whoami</code> and <code>search_equipment</code></td><td>codex-run.md</td></tr>
+<tr class="alt"><td>No / wrong token</td><td><code>POST /mcp</code> without a token or with an invalid one: 401 with <code>WWW-Authenticate: Bearer</code></td><td>mcp-server.md</td></tr>
+</table>
+
+<h2>Appendix F — The same stack on Microsoft Azure (bonus)</h2>
+<p>To compare the two clouds by doing, the unchanged Compose stack was deployed on Azure for Students with numbered Azure CLI scripts (<code>scripts/azure/01</code>–<code>07</code>, <code>99-teardown.sh</code>). The full write-up is the separate <i>LabLend Azure Bonus Report</i> (<code>docs/LabLend_Azure_Bonus_Report.pdf</code>).</p>
+<p style="text-align:center; margin:4pt 0 0 0"><img src="../diagrams/azure-architecture.png" width="620" height="392"></p>
+<p class="cap">Figure 5. LabLend on Azure: VNet with public and private subnets and NSGs, one Ubuntu VM with a managed data disk, Blob Storage reached through the VM's managed identity.</p>
+<table>
+<tr><th style="width:22%">AWS</th><th style="width:30%">Azure</th><th style="width:48%">Tested result (2026-12-19)</th></tr>
+<tr><td>VPC, security group</td><td>VNet, NSG per subnet</td><td>443 allowed; 5432, 8000, 8001 blocked from the internet; SSH from the admin /32 only</td></tr>
+<tr class="alt"><td>EC2 t3.small</td><td>VM Standard_B2s, Denmark East</td><td>smoke test <b>31/31</b> over HTTPS (Let's Encrypt for the Azure DNS name)</td></tr>
+<tr><td>EBS volume + snapshot</td><td>managed data disk + incremental snapshot</td><td>database identical after container recreation and after restoring the snapshot to a new disk</td></tr>
+<tr class="alt"><td>S3 + presigned URLs</td><td>Blob Storage, versioning, user-delegation SAS; shared keys disabled</td><td>blob versions kept; SAS link 200, 403 after expiry or if edited; no anonymous access</td></tr>
+<tr><td>LabRole (fixed)</td><td>managed identity + least-privilege RBAC</td><td>allowed: read/write in <code>photos</code>; denied: list <code>admin-only</code> (403), read its own VM (403)</td></tr>
+</table>
+<p>Lessons: the student subscription's region policy decided the region, two S3 behaviours the code relied on broke on Azure and were caught by the unchanged smoke test, and Azure let us design and prove least privilege that the Learner Lab does not allow. Cost while running: about $1.3/day; <code>99-teardown.sh</code> deletes the whole resource group.</p>
 
 </div>
 </body>
