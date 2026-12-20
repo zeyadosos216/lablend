@@ -10,20 +10,20 @@ Maps the bonus guide (CSE363 Project Bonus, §7 grading and §9 self-check) to w
 | AI agent behavior (2) | tool-calling loop, tools discovered from the MCP server, multi-step task | `app/lablend/agent.py`: `tools/list` on every message, no hard-coded tool; max 8 steps; tool calls shown on the Assistant page; scripted-model test `tests/agent_offline_test.py` 9/9 (2 chained calls) | Loop measured with a scripted model. Live run with a real model measured 2026-12-19 (Gemini free tier, `evidence/agent-live-run.md`) |
 | Security (2) | token auth, input validation, per-user protection, no secrets in repo | Bearer token checked before any MCP message (401 otherwise); read/write token scopes; ownership enforced by the app API with the caller's token; validation in the MCP server and the app; calls logged with a token fingerprint only; `.env` ignored, `.env.example` committed; secret scan of the repo found nothing | Measured (`mcp_test.py` 22/22) |
 | Portability (2) | same server from Claude (custom connector) and Codex | Connector steps and Codex `config.toml` snippet in the README; server uses the standard `Authorization: Bearer` header | Both measured 2026-12-19: Codex (`evidence/codex-run.md`) and the Claude connector (`evidence/claude-connector-run.md`) |
-| README, diagram, demo video (1) | complete, reproducible, consistent with what is deployed | README bonus section (tools, schemas, variables, token, Claude and Codex steps, troubleshooting); `docs/diagrams/bonus-architecture.png` and `architecture-v2.png`; `docs/demo-script.md` §2 | **Open: record the video** |
+| README, diagram, demo video (1) | complete, reproducible, consistent with what is deployed | README bonus section (tools, schemas, variables, token, Claude and Codex steps, troubleshooting); `docs/diagrams/bonus-architecture.png` and `architecture-v2.png`; `docs/demo-script.md` §2 | Done: captioned video `Videos/LabLend_MCP_Bonus_Video.mp4` in the submission (1:12), built from the recorded runs of 2026-12-19 below |
 
 ## Final self-check (guide §9)
 
 - [x] At least 3 tools, including read and create/update (9 tools; 3 write)
 - [x] Each tool has a name, description and typed input schema
 - [x] Deployed over HTTPS on port 443, Streamable HTTP (`https://lablend.duckdns.org/mcp`)
-- [x] Requests without a valid token rejected (401 with and without a header; shown by `14-inspect-mcp.sh`) — **still to be shown in the video**
+- [x] Requests without a valid token rejected (401 with and without a header; shown by `14-inspect-mcp.sh` and in the video)
 - [x] Tools scoped per user, inputs validated on the server
 - [x] Agent discovers tools from the MCP server and chains calls (scripted model) — live model run done 2026-12-19 (Gemini free tier)
-- [ ] Same server works from the app, Claude and Codex — **Codex done (2026-12-19); Claude run open**
+- [x] Same server works from the app, Claude and Codex (all three on 2026-12-19)
 - [x] README with setup, deployment, Claude steps and the Codex snippet
 - [x] Architecture diagram (`docs/diagrams/bonus-architecture.png`)
-- [ ] Demo video
+- [x] Demo video (`LabLend_MCP_Bonus_Video.mp4`: agent multi-step task, Claude connector, Codex, 401 rejections, server log)
 - [x] No secrets committed; `.env.example` provided
 
 ## Before recording or demonstrating
@@ -40,7 +40,7 @@ Maps the bonus guide (CSE363 Project Bonus, §7 grading and §9 self-check) to w
 
 | Date | Client | Prompt | Tools called (in order) | Result | Who / evidence (video time, screenshot) |
 |---|---|---|---|---|---|
-| 2026-12-19 | In-app agent, live model `gemini-3.5-flash-lite` (Gemini free tier) | "Is an Arduino kit free tomorrow from 14:00 to 16:00? If it is, book it for my robotics project." then "Please cancel booking 30" | `search_equipment` → `check_availability` → `create_booking`; then `cancel_booking` | booking #30 approved in 2.9 s, then cancelled | [`evidence/agent-live-run.md`](evidence/agent-live-run.md) (page + server logs); **still to show on video** |
-| 2026-12-19 | Claude custom connector (claude.ai, Sonnet 5.5, read-only token) | "using lablend who am i and which oscilloscopes are available" | `whoami` → `search_equipment` | Nour Adel, student, read-only; 3 oscilloscopes listed | [`evidence/claude-connector-run.md`](evidence/claude-connector-run.md) + screenshot; **still to show on video** |
-| 2026-12-19 | Codex CLI 0.160.1 (`codex exec`, read-only token) | whoami, then search_equipment for "oscilloscope" | `whoami` → `search_equipment` | acts as Nour (student, read); 3 oscilloscopes found | [`evidence/codex-run.md`](evidence/codex-run.md) (output + server log); **still to show `/mcp` and a call on video** |
-| 2026-12-19 | `tests/mcp_test.py` (no header; invalid token) | `initialize` | none (rejected before any tool) | 401 and 401; full test 22/22 | [`evidence/codex-run.md`](evidence/codex-run.md); **still to show on video** |
+| 2026-12-19 | In-app agent, live model `gemini-3.5-flash-lite` (Gemini free tier) | "Is an Arduino kit free tomorrow from 14:00 to 16:00? If it is, book it for my robotics project." then "Please cancel booking 30" | `search_equipment` → `check_availability` → `create_booking`; then `cancel_booking` | booking #30 approved in 2.9 s, then cancelled | [`evidence/agent-live-run.md`](evidence/agent-live-run.md) (page + server logs); shown in the video |
+| 2026-12-19 | Claude custom connector (claude.ai, Sonnet 5.5, read-only token) | "using lablend who am i and which oscilloscopes are available" | `whoami` → `search_equipment` | Nour Adel, student, read-only; 3 oscilloscopes listed | [`evidence/claude-connector-run.md`](evidence/claude-connector-run.md) + screenshot; shown in the video |
+| 2026-12-19 | Codex CLI 0.160.1 (`codex exec`, read-only token) | whoami, then search_equipment for "oscilloscope" | `whoami` → `search_equipment` | acts as Nour (student, read); 3 oscilloscopes found | [`evidence/codex-run.md`](evidence/codex-run.md) (output + server log); shown in the video |
+| 2026-12-19 | `tests/mcp_test.py` (no header; invalid token) | `initialize` | none (rejected before any tool) | 401 and 401; full test 22/22 | [`evidence/codex-run.md`](evidence/codex-run.md); shown in the video |

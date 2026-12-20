@@ -75,7 +75,7 @@ $videoList
 
 Links
 -----
-Repository (private, teaching team added as collaborators): https://github.com/zeyadosos216/lablend
+Repository (public):                                        https://github.com/zeyadosos216/lablend
 Live system (while the AWS Learner Lab session runs):       https://lablend.duckdns.org
 MCP endpoint (bonus 1, Bearer token required):              https://lablend.duckdns.org/mcp
 
