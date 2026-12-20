@@ -19,7 +19,7 @@ Priority    Name                           Access    Port    Source
 ----------  -----------------------------  --------  ------  ------------------
 100         allow-https                    Allow     443     Internet
 110         allow-http                     Allow     80      Internet
-120         allow-ssh                      Allow     22      197.133.200.131/32
+120         allow-ssh                      Allow     22      <admin-ip>/32         
 65000       AllowVnetInBound               Allow     *       VirtualNetwork
 65000       AllowVnetOutBound              Allow     *       VirtualNetwork
 65001       AllowAzureLoadBalancerInBound  Allow     *       AzureLoadBalancer
